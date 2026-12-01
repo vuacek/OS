@@ -1,7 +1,10 @@
 'use strict';
 /* Cash flow – záznamy (měsíc, subjekt, částka) a součty podle subjektů, měsíců a období. */
 
-const API = '../api/cashflow';
+// Více možných adres API (přímo na projektu i za přesměrováním /os); první funkční se zapamatuje.
+const API_CANDIDATES = ['../api/cashflow/', '../api/cashflow', '/api/cashflow/', '/api/cashflow'];
+let API = API_CANDIDATES[0];
+let apiResolved = false;
 const LS = { data: 'cashflow.data.v1', pwd: 'cashflow.pwd' };
 const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
 
@@ -79,12 +82,26 @@ const state = {
 };
 
 /* ================= Server / uložení ================= */
-async function api(method, body) {
-  return fetch(API, {
+async function apiFetch(url, method, body) {
+  return fetch(url, {
     method,
     headers: { 'Content-Type': 'application/json', 'x-app-password': encodeURIComponent(state.pwd) },
     body: body ? JSON.stringify(body) : undefined,
   });
+}
+async function api(method, body) {
+  if (apiResolved) return apiFetch(API, method, body);
+  let last = null, lastErr = null;
+  for (const url of API_CANDIDATES) {
+    try {
+      const r = await apiFetch(url, method, body);
+      const isJson = (r.headers.get('content-type') || '').includes('json');
+      if (isJson) { API = url; apiResolved = true; return r; }
+      last = last || r;
+    } catch (e) { lastErr = e; }
+  }
+  if (last) return last;
+  throw lastErr || new Error('API nedostupné');
 }
 
 async function load() {
@@ -96,7 +113,7 @@ async function load() {
     const j = await r.json().catch(() => ({}));
     return startLocal(`Server není nastaven – chybí: ${(j.missing || []).join(', ')}. Viz README.`);
   }
-  if (!r.ok || !isJson) return startLocal('API není k dispozici (lokální náhled).');
+  if (!r.ok || !isJson) return startLocal(`API není k dispozici (HTTP ${r.status}). Zkontrolujte, že je na GitHubu složka api a projekt na Vercelu má Preset Other.`);
   const j = await r.json();
   state.entries = j.entries || [];
   state.subjects = j.subjects || [];
