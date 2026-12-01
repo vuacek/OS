@@ -1,0 +1,9 @@
+{
+  "name": "lyvus-os",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lyvus OS – dashboard aplikací (www.lyvus.eu/os) a Cash flow (www.lyvus.eu/os/cashflow)",
+  "engines": {
+    "node": "22.x"
+  }
+}

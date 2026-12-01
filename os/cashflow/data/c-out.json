@@ -1,0 +1,1766 @@
+{
+ "entries": [
+  {
+   "id": "02aeebe3-0dac-4cbd-8397-75e9fbad4605",
+   "ym": 202412,
+   "subjekt": "AL",
+   "castka": 16000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "a75666fc-1a4f-4e2a-b6b8-0503e316b1b9",
+   "ym": 202412,
+   "subjekt": "BA",
+   "castka": 24255,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "42090b42-31c0-4396-8f8b-c19186805bd4",
+   "ym": 202412,
+   "subjekt": "DA",
+   "castka": 77905,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "294d7a82-f7d3-4eb1-b8c9-2399f85d765b",
+   "ym": 202412,
+   "subjekt": "HA",
+   "castka": 22800,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "186800c0-ae0f-489d-9bf4-1c34fb195f97",
+   "ym": 202412,
+   "subjekt": "RI",
+   "castka": 44000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "7a566928-3a4b-44ee-9e6e-8279f7fddc59",
+   "ym": 202412,
+   "subjekt": "MZ",
+   "castka": 74000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "3f70f58a-694d-4a68-9a12-59cef436eb85",
+   "ym": 202501,
+   "subjekt": "BA",
+   "castka": 10597,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "9a06a807-6eb0-4afb-8652-093a375d94ac",
+   "ym": 202501,
+   "subjekt": "DE",
+   "castka": 160710,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "c3255c05-dc5d-4842-bb7a-a2fca1bd35ea",
+   "ym": 202501,
+   "subjekt": "HA",
+   "castka": 25000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "b6f68fdf-eda1-4b76-8d1d-06185ae2a4c5",
+   "ym": 202501,
+   "subjekt": "JP",
+   "castka": 21500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "839083d6-5f4b-41e2-a15f-27e87bc76648",
+   "ym": 202501,
+   "subjekt": "RA",
+   "castka": 8000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "301a72b4-5440-42fe-a6a4-1afe3ef1671e",
+   "ym": 202501,
+   "subjekt": "ST",
+   "castka": 26000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "b7108a4c-90b1-40bd-9a05-bda9c54b2fa2",
+   "ym": 202501,
+   "subjekt": "VE",
+   "castka": 46500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "6f83d8ea-d905-40d5-90b0-7dbde14190b8",
+   "ym": 202501,
+   "subjekt": "MZ",
+   "castka": 36386,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "de347fc3-4f47-44b5-98cc-e8b3eb62796b",
+   "ym": 202501,
+   "subjekt": "OS",
+   "castka": 1000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "7a779812-cff5-4809-a924-e42e25f2d92d",
+   "ym": 202502,
+   "subjekt": "AL",
+   "castka": 15000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "4232a75d-a5d0-4680-a462-c656758f2bf4",
+   "ym": 202502,
+   "subjekt": "BA",
+   "castka": 9757,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "3fdb7a91-3533-4241-bc79-f04bf023344f",
+   "ym": 202502,
+   "subjekt": "DE",
+   "castka": 65217,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "503c29ec-3cf1-4aa5-b529-f16fd5808dbe",
+   "ym": 202502,
+   "subjekt": "FR",
+   "castka": 23000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "3f805082-72f6-441d-aaa6-56810b716c80",
+   "ym": 202502,
+   "subjekt": "HA",
+   "castka": 10000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "a3a56b04-e116-45b6-8f7e-c78ceec60292",
+   "ym": 202502,
+   "subjekt": "PA",
+   "castka": 65500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "576784e8-347e-4410-992c-54cbcee131cc",
+   "ym": 202502,
+   "subjekt": "RI",
+   "castka": 21000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "916c56fc-de2a-4196-ba7f-69dba4dbc974",
+   "ym": 202502,
+   "subjekt": "MZ",
+   "castka": 65800,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "9f3857ab-f41b-47f3-b77f-8e36a31828c1",
+   "ym": 202503,
+   "subjekt": "AL",
+   "castka": 30000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "1ca36408-d31a-47d4-9556-6b1a1427705b",
+   "ym": 202503,
+   "subjekt": "BA",
+   "castka": 9835,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "96475057-778d-4353-a3ea-33fc10d6aca6",
+   "ym": 202503,
+   "subjekt": "DE",
+   "castka": 121718,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "f484dc04-ca98-43ea-8197-648d04ab8be2",
+   "ym": 202503,
+   "subjekt": "HA",
+   "castka": 18000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "016b74d1-3458-47b0-a412-3283714f625e",
+   "ym": 202503,
+   "subjekt": "SI",
+   "castka": 33400,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "86d2aa5b-b5b0-4337-9c2b-acfe96604817",
+   "ym": 202503,
+   "subjekt": "ST",
+   "castka": 28500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "173e58cc-8ac0-482c-b75d-ba0278a68130",
+   "ym": 202503,
+   "subjekt": "MZ",
+   "castka": 56753,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "e482f9f7-2c55-4917-b864-605923e937bd",
+   "ym": 202503,
+   "subjekt": "OS",
+   "castka": 375500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "222e8c0c-c717-4eb7-be14-9b3ad85a2fa5",
+   "ym": 202504,
+   "subjekt": "BA",
+   "castka": 20881,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "e3d721e1-96a1-458c-9f6f-642fb1699d85",
+   "ym": 202504,
+   "subjekt": "DE",
+   "castka": 104927,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "c5f038ec-07d6-4360-b7d2-e5b7f753ff4c",
+   "ym": 202504,
+   "subjekt": "HA",
+   "castka": 12500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "74424b1e-35ff-483b-ba33-947fdfee9039",
+   "ym": 202504,
+   "subjekt": "JP",
+   "castka": 20000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "2db7f1b4-add2-45ec-9a93-34c574242944",
+   "ym": 202504,
+   "subjekt": "RA",
+   "castka": 11000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "fbff9a10-a79f-4252-931c-19f1effb8449",
+   "ym": 202504,
+   "subjekt": "SI",
+   "castka": 31000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "000a11c6-afcf-49b0-b06a-62753a4072d1",
+   "ym": 202504,
+   "subjekt": "VE",
+   "castka": 14500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "0f2fd5ae-2f5a-40c3-a66b-9d02a8b892b1",
+   "ym": 202504,
+   "subjekt": "MZ",
+   "castka": 56168,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "c4c098b8-2865-406a-a5c4-dbac7c55e222",
+   "ym": 202504,
+   "subjekt": "OS",
+   "castka": 2500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "8e4b06d2-9db8-4101-803f-d9a449afa317",
+   "ym": 202505,
+   "subjekt": "AL",
+   "castka": 18000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "71714f32-12a4-4fbb-91c3-ca450f886af8",
+   "ym": 202505,
+   "subjekt": "BA",
+   "castka": 12873,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "2dcd484e-2f08-4f9c-8276-d1909221e4ab",
+   "ym": 202505,
+   "subjekt": "DA",
+   "castka": 30740,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "8a814b08-cf25-4cb0-932f-db34830a51ee",
+   "ym": 202505,
+   "subjekt": "DE",
+   "castka": 48638,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "b5fb1248-82fe-499e-a3aa-ca6ff66257d4",
+   "ym": 202505,
+   "subjekt": "FR",
+   "castka": 19954,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "2f89fe86-6a5d-46d4-a67f-3c57617aaa12",
+   "ym": 202505,
+   "subjekt": "HA",
+   "castka": 17700,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "fb395225-b865-4308-8748-52262b71657b",
+   "ym": 202505,
+   "subjekt": "RI",
+   "castka": 42000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "f792be2f-74f1-4387-b12f-335320505cbe",
+   "ym": 202505,
+   "subjekt": "MZ",
+   "castka": 50109,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "3bc7a345-01df-490a-9e14-389f12ef43a0",
+   "ym": 202506,
+   "subjekt": "BA",
+   "castka": 15820,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "927dc4c1-8653-48f0-a18a-e588ebdd517b",
+   "ym": 202506,
+   "subjekt": "DE",
+   "castka": 27956,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "cb0d7b26-e609-4b7d-aad9-239470cfa49c",
+   "ym": 202506,
+   "subjekt": "HA",
+   "castka": 10000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "0c689114-43d2-481f-845a-f3f7e26e838e",
+   "ym": 202506,
+   "subjekt": "ST",
+   "castka": 40000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "0da83051-3594-4515-8f93-04ca34f28480",
+   "ym": 202506,
+   "subjekt": "MZ",
+   "castka": 66960,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "71814d60-614f-4765-854c-7d469cc2db6b",
+   "ym": 202507,
+   "subjekt": "BA",
+   "castka": 10713,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "ba094179-230f-40fa-b947-ca655e334127",
+   "ym": 202507,
+   "subjekt": "MZ",
+   "castka": 23863,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "4113f7e5-81fe-42c7-ace1-61b1ed6e627f",
+   "ym": 202508,
+   "subjekt": "AL",
+   "castka": 47500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "06ece6d0-120e-481f-ba94-756412d14ad4",
+   "ym": 202508,
+   "subjekt": "BA",
+   "castka": 19615,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "cb0b277d-103b-4ee9-a72b-4dc64089371e",
+   "ym": 202508,
+   "subjekt": "DE",
+   "castka": 14098,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "516aa398-9174-4239-9ba5-018f67eeb8d9",
+   "ym": 202508,
+   "subjekt": "HA",
+   "castka": 20300,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "e2896db7-f848-406e-9e57-f5b5ffc83b9f",
+   "ym": 202508,
+   "subjekt": "PA",
+   "castka": 48000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "04a0cb40-70ba-4ede-863f-16fb7d9b29a5",
+   "ym": 202508,
+   "subjekt": "RI",
+   "castka": 41000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "d963f9c0-e608-4ad8-9cc9-82b79feeaaa2",
+   "ym": 202508,
+   "subjekt": "VE",
+   "castka": 8500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "0a30e75f-8740-4c38-b71b-39c00e4d5eab",
+   "ym": 202508,
+   "subjekt": "MZ",
+   "castka": 12500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "76869884-7380-4aea-bf60-8527dcc6601c",
+   "ym": 202509,
+   "subjekt": "AL",
+   "castka": 30000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "2bb21b20-b368-4890-ada1-7c35335c7024",
+   "ym": 202509,
+   "subjekt": "BA",
+   "castka": 12748,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "ac7a8efc-3257-4514-9e53-4878be1f1d59",
+   "ym": 202509,
+   "subjekt": "DE",
+   "castka": 11100,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "7fdc09e1-3674-4bc7-8027-08945977187f",
+   "ym": 202509,
+   "subjekt": "HA",
+   "castka": 21300,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "586949bd-69b1-4454-ba50-d5faeebdc5fe",
+   "ym": 202509,
+   "subjekt": "JP",
+   "castka": 15000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "f8785ef0-8552-48a5-8041-a3cd18393271",
+   "ym": 202509,
+   "subjekt": "MZ",
+   "castka": 48626,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "49ec8cbc-5b44-4341-a29c-21affc9e980e",
+   "ym": 202510,
+   "subjekt": "BA",
+   "castka": 15277,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "e55fb315-0cda-4790-a45b-0a34a253386a",
+   "ym": 202510,
+   "subjekt": "DE",
+   "castka": 52200,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "100cb7b2-211f-43dd-a3e7-b4608527e57d",
+   "ym": 202510,
+   "subjekt": "FR",
+   "castka": 33813,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "37280475-24d0-4648-921c-68c238e51253",
+   "ym": 202510,
+   "subjekt": "IS",
+   "castka": 26000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "48c10cf2-501d-4caa-b06c-4735092657ef",
+   "ym": 202510,
+   "subjekt": "HA",
+   "castka": 12000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "c89ce88d-e657-4cfa-a7e5-e435c3d8cd7d",
+   "ym": 202510,
+   "subjekt": "JP",
+   "castka": 19500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "4c77d201-a6c4-4bf7-966b-66f214bd1bdf",
+   "ym": 202510,
+   "subjekt": "RA",
+   "castka": 43650,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "9754d0cf-bb41-4067-93f5-fa9799bfdce8",
+   "ym": 202510,
+   "subjekt": "RI",
+   "castka": 50000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "38642a74-bf17-4c11-ab2e-5f2e00b714bb",
+   "ym": 202510,
+   "subjekt": "SI",
+   "castka": 70400,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "fbdbdd14-62de-4ba1-8445-f26034a4837c",
+   "ym": 202510,
+   "subjekt": "ST",
+   "castka": 55000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "b82cacdf-9bff-4af4-a34c-52e207eaf05e",
+   "ym": 202510,
+   "subjekt": "VE",
+   "castka": 14000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "80661688-0f1b-4776-ae22-cb48c85df0d1",
+   "ym": 202510,
+   "subjekt": "MZ",
+   "castka": 68940,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "f8ca2f66-878c-4642-a23d-3a2fe544afb2",
+   "ym": 202510,
+   "subjekt": "OS",
+   "castka": 167000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "ed529ad6-cdf3-43c1-89f1-6de9ac507306",
+   "ym": 202511,
+   "subjekt": "AL",
+   "castka": 32000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "f629cb8f-6957-4c2a-a08d-3d5dd4034260",
+   "ym": 202511,
+   "subjekt": "BA",
+   "castka": 13423,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "e5a27bb5-ef02-4d69-8d5a-fe8a610a3efa",
+   "ym": 202511,
+   "subjekt": "DA",
+   "castka": 12000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "fc3aa9c8-2646-4a6d-ad1c-1584067c4a58",
+   "ym": 202511,
+   "subjekt": "DE",
+   "castka": 88487,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "ed2f9948-420a-4057-b955-66e638b35789",
+   "ym": 202511,
+   "subjekt": "HA",
+   "castka": 33000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "acf97afb-ae1e-4ea9-8f0d-714c0673c01d",
+   "ym": 202511,
+   "subjekt": "MZ",
+   "castka": 73035,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "f1d8a61a-8c5d-4bbf-a166-c8ecab6a675b",
+   "ym": 202511,
+   "subjekt": "OS",
+   "castka": 464000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "7bb12f07-6aba-4530-ae99-037aa0442149",
+   "ym": 202512,
+   "subjekt": "BA",
+   "castka": 30098,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "b69767fc-3bd0-4491-a3d2-4f4054bf3353",
+   "ym": 202512,
+   "subjekt": "DE",
+   "castka": 37654,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "bbffd80e-4528-4a3b-8f52-1b9aea127a6c",
+   "ym": 202512,
+   "subjekt": "FR",
+   "castka": 14549,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "e9e6e92e-64de-47d9-aed0-3da5518024e3",
+   "ym": 202512,
+   "subjekt": "HA",
+   "castka": 90500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "6518da77-58ba-4bda-8928-879b0bdab578",
+   "ym": 202512,
+   "subjekt": "PA",
+   "castka": 60250,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "e766cf01-9eb2-405e-a810-232223734016",
+   "ym": 202512,
+   "subjekt": "MZ",
+   "castka": 83681,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "f447697f-cd6f-4a27-a8da-240c52f095a9",
+   "ym": 202512,
+   "subjekt": "OS",
+   "castka": 47000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "c9aeeb1b-603a-454d-8dcb-ee6409f1207b",
+   "ym": 202601,
+   "subjekt": "AL",
+   "castka": 28000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "f3b94b09-8d14-4958-8b06-9944553fc7ae",
+   "ym": 202601,
+   "subjekt": "BA",
+   "castka": 19403,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "5ade3309-9e90-4917-98d6-0d3716add68b",
+   "ym": 202601,
+   "subjekt": "CO",
+   "castka": 43152,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "e6c4aa12-03f8-4c7d-a365-3e3155d94a22",
+   "ym": 202601,
+   "subjekt": "DE",
+   "castka": 30803,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "982d3a4f-54fe-4b39-8718-d572386b2045",
+   "ym": 202601,
+   "subjekt": "EC",
+   "castka": 73251,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "13fa852b-64c1-4154-b990-3c1917aae6f0",
+   "ym": 202601,
+   "subjekt": "HA",
+   "castka": 20700,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "bed66f13-eada-4f79-b3ff-c570290884f9",
+   "ym": 202601,
+   "subjekt": "RA",
+   "castka": 26000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "a10fe4fd-30dc-4219-968a-d40fbcc3e906",
+   "ym": 202601,
+   "subjekt": "ST",
+   "castka": 55000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "47cf4bb9-9656-4c32-adea-f40b0cd8fdf6",
+   "ym": 202601,
+   "subjekt": "VE",
+   "castka": 13000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "96f7e122-ada5-4484-b8fa-0057100d8298",
+   "ym": 202601,
+   "subjekt": "MZ",
+   "castka": 60424,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "384e2519-2978-4159-8c22-a4cda8aa8a9a",
+   "ym": 202602,
+   "subjekt": "CO",
+   "castka": 12500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "dd70f337-6c93-4385-a6b7-61e23e4da599",
+   "ym": 202602,
+   "subjekt": "DE",
+   "castka": 18230,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "ddc01d00-7cef-4d23-84d3-9317badf90a7",
+   "ym": 202602,
+   "subjekt": "EC",
+   "castka": 36500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "3e235f6f-1528-4ee8-bc1c-fccf5b1f9e67",
+   "ym": 202602,
+   "subjekt": "HA",
+   "castka": 6500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "71f30a1f-70c5-492a-b39f-96d9c5f0307a",
+   "ym": 202602,
+   "subjekt": "JP",
+   "castka": 17000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "4d8476c2-ebe8-46e6-b1a2-fef6bc27071b",
+   "ym": 202602,
+   "subjekt": "RA",
+   "castka": 13800,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "57bbe77c-111f-45fe-a2ee-013ba22394b4",
+   "ym": 202602,
+   "subjekt": "RI",
+   "castka": 55000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "1a6ae107-3b49-48df-85b0-cd61a26884f5",
+   "ym": 202602,
+   "subjekt": "MZ",
+   "castka": 74328,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "719e479f-5aae-4a85-88ab-4162adac1643",
+   "ym": 202603,
+   "subjekt": "BA",
+   "castka": 13053,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "9c421210-108e-43e7-9e37-af038de83a58",
+   "ym": 202603,
+   "subjekt": "CO",
+   "castka": 24900,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "1973e98f-4bb8-422e-a35d-692cdedd4902",
+   "ym": 202603,
+   "subjekt": "DE",
+   "castka": 35650,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "47a3d52e-5650-43e4-b1bb-96d3a3c17576",
+   "ym": 202603,
+   "subjekt": "EC",
+   "castka": 20150,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "b04f4de9-8645-4c8c-8967-bbb3cb5966c2",
+   "ym": 202603,
+   "subjekt": "HA",
+   "castka": 9700,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "6cef823e-4ded-4476-b9ce-a2b370fac725",
+   "ym": 202603,
+   "subjekt": "ST",
+   "castka": 39000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "6c166cc1-1b33-4f11-b251-0c049e85125d",
+   "ym": 202603,
+   "subjekt": "TE",
+   "castka": 8500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "e223759a-d236-4cea-aae3-006312d81839",
+   "ym": 202603,
+   "subjekt": "MZ",
+   "castka": 63800,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "22aca752-e698-4ff2-b852-7f0ee54bc7cb",
+   "ym": 202603,
+   "subjekt": "OS",
+   "castka": 5000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "06dccbee-257c-460d-842a-bf68bcd1547a",
+   "ym": 202604,
+   "subjekt": "AL",
+   "castka": 20000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "0e01c35d-49fc-4f27-bf50-5b3896cffce9",
+   "ym": 202604,
+   "subjekt": "BA",
+   "castka": 16504,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "03ea1c1a-3a7f-4412-8697-b02759f71aee",
+   "ym": 202604,
+   "subjekt": "CH",
+   "castka": 11500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "5d54eb18-904d-4d6e-bf82-702ff7ecff04",
+   "ym": 202604,
+   "subjekt": "CO",
+   "castka": 34300,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "10bc6168-e806-43ad-9d08-de42cd275421",
+   "ym": 202604,
+   "subjekt": "DA",
+   "castka": 10000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "1cefc8d9-1b35-4c84-9179-6376e922dfe0",
+   "ym": 202604,
+   "subjekt": "DE",
+   "castka": 38433,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "a604209f-ed14-4460-9d66-341df7f1badd",
+   "ym": 202604,
+   "subjekt": "EC",
+   "castka": 32500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "7c35956d-6510-481c-b67f-edddd27f80e7",
+   "ym": 202604,
+   "subjekt": "IS",
+   "castka": 14000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "b0e52153-8e15-4016-ad18-4e070f5a1e6d",
+   "ym": 202604,
+   "subjekt": "HA",
+   "castka": 18900,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "84d5d3dc-cc45-4ab7-b539-3e3d6025146e",
+   "ym": 202604,
+   "subjekt": "JP",
+   "castka": 13116,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "fb17b8c0-0e27-49e3-bc4f-f7982f02317b",
+   "ym": 202604,
+   "subjekt": "RA",
+   "castka": 24000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "9568f1cd-fc9d-4757-8d86-a989e5e3cebf",
+   "ym": 202604,
+   "subjekt": "SI",
+   "castka": 81500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "c758ff4c-ef24-4242-b594-4f6a72bfba64",
+   "ym": 202604,
+   "subjekt": "SW",
+   "castka": 27500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "07561887-03d4-4e73-8d35-aba7b424a9a7",
+   "ym": 202604,
+   "subjekt": "TE",
+   "castka": 15100,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "4bd33997-7cc6-4560-b49e-86a609beb1da",
+   "ym": 202604,
+   "subjekt": "VE",
+   "castka": 25000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "3bf92c8f-8590-4cf1-8c2c-82a452daeed7",
+   "ym": 202604,
+   "subjekt": "MZ",
+   "castka": 49800,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "d8ec1620-3a0e-43bd-9c87-bb9ef732a307",
+   "ym": 202604,
+   "subjekt": "OS",
+   "castka": 9000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "0c673934-4589-4e69-aca2-f811e6307258",
+   "ym": 202605,
+   "subjekt": "BA",
+   "castka": 21650,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "176e003e-6c46-4dd4-9b8f-76924db57851",
+   "ym": 202605,
+   "subjekt": "CO",
+   "castka": 28500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "89fcfee5-c6ea-4e28-aba6-02920035bb37",
+   "ym": 202605,
+   "subjekt": "DE",
+   "castka": 40192,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "6633108f-cb3c-4f27-8104-3944bdbcc379",
+   "ym": 202605,
+   "subjekt": "EC",
+   "castka": 35392,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "9d68e738-73f6-4fc9-8492-d40350e684ac",
+   "ym": 202605,
+   "subjekt": "IS",
+   "castka": 5000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "acc91e72-72ad-454d-b5ec-6a8bbd3c3536",
+   "ym": 202605,
+   "subjekt": "HA",
+   "castka": 19750,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "a23cec0d-d660-4fb5-8ce3-2a3d59966efb",
+   "ym": 202605,
+   "subjekt": "RA",
+   "castka": 13000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "b8cc4543-b31a-4359-b663-8c2f0dbb6b51",
+   "ym": 202605,
+   "subjekt": "RI",
+   "castka": 48000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "ea5cb85c-9914-4117-b3ef-c81cb823989b",
+   "ym": 202605,
+   "subjekt": "ST",
+   "castka": 6900,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "d62b183f-caa0-48d4-83be-fdcf9d29a348",
+   "ym": 202605,
+   "subjekt": "SW",
+   "castka": 25700,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "0daebd9c-15ca-4a31-a671-bc7b7a5fb018",
+   "ym": 202605,
+   "subjekt": "TE",
+   "castka": 20250,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "173a3d14-66d8-4991-a72f-a13644ff0bd7",
+   "ym": 202605,
+   "subjekt": "MZ",
+   "castka": 64000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "b5d7e965-6d79-42b9-af8d-286be599399a",
+   "ym": 202606,
+   "subjekt": "AL",
+   "castka": 30000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "304c6b5a-bd89-4fde-890a-bed6927f5672",
+   "ym": 202606,
+   "subjekt": "BA",
+   "castka": 18459,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "288ff86d-5031-4026-8b92-a8234e29e88d",
+   "ym": 202606,
+   "subjekt": "CO",
+   "castka": 36900,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "c24ce12d-2694-4f0a-805e-7984151bdc05",
+   "ym": 202606,
+   "subjekt": "DA",
+   "castka": 10000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "1c3b477b-97bd-4877-a766-ba7774dec3ff",
+   "ym": 202606,
+   "subjekt": "DE",
+   "castka": 63807,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "7fb22c9a-9ed0-414e-8f35-29ae2e4910a9",
+   "ym": 202606,
+   "subjekt": "EC",
+   "castka": 33500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "52ecfe16-0c21-4895-b4ec-9f30eeb5b082",
+   "ym": 202606,
+   "subjekt": "FR",
+   "castka": 42600,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "8aa591ab-e4be-4ac0-b954-927090926b0a",
+   "ym": 202606,
+   "subjekt": "HA",
+   "castka": 15000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "482fa190-d226-4c78-8fbb-b2a77b80a7e7",
+   "ym": 202606,
+   "subjekt": "TE",
+   "castka": 14500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "e4fce6e3-fd37-4a23-92ba-01b54a1a1bcc",
+   "ym": 202606,
+   "subjekt": "MZ",
+   "castka": 66400,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "d63a8b46-f911-4083-91cf-7ffa8a06bb43",
+   "ym": 202607,
+   "subjekt": "AL",
+   "castka": 28000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "7fc8860e-28a5-4442-8aec-c8a21e2d6d8a",
+   "ym": 202607,
+   "subjekt": "BA",
+   "castka": 17521,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "a40e7c3a-b6aa-459b-a653-9922c37861e7",
+   "ym": 202607,
+   "subjekt": "CO",
+   "castka": 39274,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "405daef5-e189-4179-95ee-88419c9e478a",
+   "ym": 202607,
+   "subjekt": "DE",
+   "castka": 10767,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "1cff87ac-0fb9-4d7d-9ff6-5c4b6a885c3a",
+   "ym": 202607,
+   "subjekt": "EC",
+   "castka": 38475,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "dae12dc7-c757-4389-9665-e2faa48f41cb",
+   "ym": 202607,
+   "subjekt": "IS",
+   "castka": 6000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "a77a5597-4cb1-46eb-9be2-bb964808b663",
+   "ym": 202607,
+   "subjekt": "HA",
+   "castka": 13500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "25bca640-f3b8-4e9e-bb8b-e55da12fcbd0",
+   "ym": 202607,
+   "subjekt": "PA",
+   "castka": 80850,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "cf92082e-394f-40d2-81e0-92ab2a2abf3b",
+   "ym": 202607,
+   "subjekt": "RA",
+   "castka": 35100,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "38bc5edd-01db-4bad-96cf-0eff5d6d7b08",
+   "ym": 202607,
+   "subjekt": "RI",
+   "castka": 46000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "299020bf-04cf-426b-b6d1-204488b2e910",
+   "ym": 202607,
+   "subjekt": "TE",
+   "castka": 14800,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "ae8bae5e-c101-4936-8e10-544da096131b",
+   "ym": 202607,
+   "subjekt": "MZ",
+   "castka": 61400,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "9c81f356-b323-4974-9b5d-f307bc12e007",
+   "ym": 202607,
+   "subjekt": "OS",
+   "castka": 15000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "a367194c-450c-4a8e-be00-60aad50338f7",
+   "ym": 202608,
+   "subjekt": "AL",
+   "castka": 16000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "136d02bf-66a7-4a4e-a1ba-649da0bd58ef",
+   "ym": 202608,
+   "subjekt": "BA",
+   "castka": 13521,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "ac915d13-f88f-46e3-9182-72fb3f3abd74",
+   "ym": 202608,
+   "subjekt": "CO",
+   "castka": 39000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "43c1ed40-98b4-46d5-86fa-070d729cedd9",
+   "ym": 202608,
+   "subjekt": "DE",
+   "castka": 9360,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "d17ceca0-e9db-459a-b535-db095349dfef",
+   "ym": 202608,
+   "subjekt": "EC",
+   "castka": 20000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "8e736d7d-5d68-4707-a584-c40f3f82cff7",
+   "ym": 202608,
+   "subjekt": "HA",
+   "castka": 13000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "c5bfc8e8-861e-4996-90d6-ac189065d3e8",
+   "ym": 202608,
+   "subjekt": "RA",
+   "castka": 13969,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "a9e52bfc-69ef-4011-be06-a32472d8ed88",
+   "ym": 202608,
+   "subjekt": "ST",
+   "castka": 48000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "d519d26e-c9c5-4a9a-a55a-4caf2ba767fd",
+   "ym": 202608,
+   "subjekt": "TE",
+   "castka": 16500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "d2e2bc3c-2e41-4ad4-ba7f-50effaddd2f2",
+   "ym": 202608,
+   "subjekt": "VE",
+   "castka": 17000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "3654af28-761c-4163-856e-5d5569830e07",
+   "ym": 202608,
+   "subjekt": "MZ",
+   "castka": 70200,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "85176204-9237-411a-bafb-3850ad92c29a",
+   "ym": 202609,
+   "subjekt": "BA",
+   "castka": 11416,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "ace7b55e-4932-4346-b614-e0b1a783e0d5",
+   "ym": 202609,
+   "subjekt": "CO",
+   "castka": 25000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "e505209a-c8b1-4ea9-8d37-a1d841174566",
+   "ym": 202609,
+   "subjekt": "DA",
+   "castka": 93300,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "a6a43b91-ae75-41e9-aa6c-2ae095e37d1c",
+   "ym": 202609,
+   "subjekt": "DE",
+   "castka": 110030,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "a8458ff9-a447-4cb4-8ce1-3c2136dba7ac",
+   "ym": 202609,
+   "subjekt": "EC",
+   "castka": 27100,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "d09fd2a3-866b-4592-8ad9-9e42e5edce53",
+   "ym": 202609,
+   "subjekt": "FI",
+   "castka": 81700,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "4a3ba33c-1375-4c99-942f-ca31e64c2518",
+   "ym": 202609,
+   "subjekt": "HA",
+   "castka": 29500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "d0c16d6f-3f0d-4527-a71a-34c44cdcf360",
+   "ym": 202609,
+   "subjekt": "JP",
+   "castka": 25888,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "49edd7ee-806c-4c7b-8c15-361aa6f0856e",
+   "ym": 202609,
+   "subjekt": "SI",
+   "castka": 87300,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "0505e39c-f322-4c4c-a4bd-18b38cfea51b",
+   "ym": 202609,
+   "subjekt": "SW",
+   "castka": 60700,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "9b20cbeb-122a-4f16-ad1f-d4022d334146",
+   "ym": 202609,
+   "subjekt": "TE",
+   "castka": 18500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "1a273796-ff0a-4cd1-baed-a779b87f3dab",
+   "ym": 202609,
+   "subjekt": "MZ",
+   "castka": 52700,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "3135a2f2-3a16-47bd-a572-faf1105758ab",
+   "ym": 202610,
+   "subjekt": "AL",
+   "castka": 15000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "413535e2-42a4-4ad4-881a-12284b8a21a5",
+   "ym": 202610,
+   "subjekt": "BA",
+   "castka": 23623,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "d517a077-bb05-492d-807c-11af9b40ea18",
+   "ym": 202610,
+   "subjekt": "CH",
+   "castka": 19500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "647f20e7-c1d0-434d-899e-1109132a8455",
+   "ym": 202610,
+   "subjekt": "CO",
+   "castka": 36700,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "42cfeeb9-e87a-4430-a5ed-0500a9df5628",
+   "ym": 202610,
+   "subjekt": "DE",
+   "castka": 57875,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "5851c8d1-7024-4ee3-84fd-ba29eabe560d",
+   "ym": 202610,
+   "subjekt": "EC",
+   "castka": 40500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "dad9b371-91f7-4dcf-af41-07a25db073c3",
+   "ym": 202610,
+   "subjekt": "FR",
+   "castka": 6000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "1c251ff3-37b6-4da4-b54a-4342edb44177",
+   "ym": 202610,
+   "subjekt": "HA",
+   "castka": 14700,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "7222dcc7-570b-498f-982b-6e64ab446236",
+   "ym": 202610,
+   "subjekt": "RI",
+   "castka": 52500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "7f89a0e2-a619-456b-abb8-269e0561065a",
+   "ym": 202610,
+   "subjekt": "ST",
+   "castka": 10500,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "2d87f5c8-4de9-4bce-be47-546820971555",
+   "ym": 202610,
+   "subjekt": "TE",
+   "castka": 18850,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "0620b3c4-617b-4e64-acb6-69c6dd793190",
+   "ym": 202610,
+   "subjekt": "VE",
+   "castka": 16000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "1b5d47af-2bd4-49f0-8553-726b45dd6a3b",
+   "ym": 202610,
+   "subjekt": "MZ",
+   "castka": 66900,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "c4b9ff75-3745-4665-b733-2967a205e78a",
+   "ym": 202611,
+   "subjekt": "BA",
+   "castka": 21405,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "373c74df-171e-416a-a99f-e7a13446007a",
+   "ym": 202611,
+   "subjekt": "IS",
+   "castka": 14000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "7a8d633c-1209-48f3-8e2e-0f60bd53fa83",
+   "ym": 202611,
+   "subjekt": "RA",
+   "castka": 21300,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "fe0512e8-01a7-4093-89d5-aaf2073209a0",
+   "ym": 202611,
+   "subjekt": "ST",
+   "castka": 20000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "17be3380-621f-42e1-a1bc-4aeac53ff6dd",
+   "ym": 202611,
+   "subjekt": "MZ",
+   "castka": 57560,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  },
+  {
+   "id": "d40fe1f6-4d6d-47ab-88bd-b666d540b668",
+   "ym": 202611,
+   "subjekt": "OS",
+   "castka": 470000,
+   "poznamka": "import z C-Out.xlsx",
+   "vytvoreno": "2026-12-01T22:30:00.000Z"
+  }
+ ],
+ "subjects": [
+  "AL",
+  "BA",
+  "CH",
+  "CO",
+  "DA",
+  "DE",
+  "EC",
+  "FI",
+  "FR",
+  "IS",
+  "HA",
+  "JP",
+  "PA",
+  "RA",
+  "RI",
+  "RP",
+  "SI",
+  "ST",
+  "SW",
+  "TE",
+  "VE",
+  "MZ",
+  "OS"
+ ],
+ "subjectInfo": {}
+}

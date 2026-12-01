@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cash flow – Lyvus OS</title>
+  <link rel="stylesheet" href="../assets/style-green.css">
+  <link rel="stylesheet" href="../assets/os-green.css">
+</head>
+<body>
+
+  <!-- Přihlášení -->
+  <div id="loginScreen" class="login" hidden>
+    <form id="loginForm" class="login-card">
+      <h1>Cash flow</h1>
+      <p class="muted">Zadejte heslo pro přístup.</p>
+      <input type="password" id="loginPwd" placeholder="Heslo" autocomplete="current-password" required>
+      <p id="loginError" class="error"></p>
+      <button class="btn primary" type="submit">Přihlásit</button>
+      <p class="footer"><a href="../">← Lyvus OS</a></p>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <a href="../" class="logo-mark" title="Lyvus OS" style="text-decoration:none">L</a>
+        <h1>Cash flow</h1>
+        <span id="modeBadge" class="mode"></span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="statsBtn" type="button">📊 Statistiky</button>
+        <button class="btn" id="importBtn" type="button">Vložit z tabulky</button>
+        <div class="dropdown">
+          <button class="btn" id="moreBtn" type="button">Data ▾</button>
+          <div class="menu" id="moreMenu" hidden>
+            <button type="button" data-act="csvMatrix">Export – tabulka měsíce × subjekty (CSV)</button>
+            <button type="button" data-act="csvList">Export – seznam záznamů (CSV)</button>
+            <button type="button" data-act="backup">Stáhnout zálohu (JSON)</button>
+            <button type="button" data-act="restore">Obnovit ze zálohy…</button>
+            <hr>
+            <button type="button" data-act="logout" id="logoutBtn">Odhlásit</button>
+          </div>
+        </div>
+        <button class="btn primary" id="addBtn" type="button">+ Nový záznam</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <!-- Období -->
+    <section class="cf-period">
+      <span class="muted">Období:</span>
+      <span class="grp"><select id="fromM"></select><input id="fromY" type="number" min="2000" max="2100"></span>
+      <span class="muted">–</span>
+      <span class="grp"><select id="toM"></select><input id="toY" type="number" min="2000" max="2100"></span>
+      <button class="chip" data-preset="default" title="Aktuální rok; v lednu až květnu i celý minulý rok">Výchozí</button>
+      <button class="chip" data-preset="year">Tento rok</button>
+      <button class="chip" data-preset="lastyear">Minulý rok</button>
+      <button class="chip" data-preset="last12">Posledních 12 měsíců</button>
+      <button class="chip" data-preset="all">Vše</button>
+      <span class="spacer"></span>
+      <input type="search" id="search" placeholder="Hledat subjekt…">
+    </section>
+
+    <section class="stats" id="stats"></section>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab" data-tab="matrix">Tabulka měsíce × subjekty</button>
+      <button class="tab" data-tab="subjects">Součet podle subjektů</button>
+      <button class="tab" data-tab="months">Součet podle měsíců</button>
+      <button class="tab" data-tab="entries">Záznamy</button>
+      <button class="tab" data-tab="stats">📊 Statistiky</button>
+      <button class="tab" data-tab="admin">⚙ Subjekty</button>
+      <span class="spacer"></span>
+      <label class="check" id="subtotalWrap">Mezisoučty
+        <select id="subtotals" style="width:auto">
+          <option value="year">po letech</option>
+          <option value="quarter">po čtvrtletích</option>
+          <option value="none">žádné</option>
+        </select>
+      </label>
+    </nav>
+
+    <div class="table-wrap"><div id="view"></div></div>
+    <p class="legend" id="hint"></p>
+    <footer class="footer">© 2026 by Hoai Vu Nguyen</footer>
+  </div>
+
+  <!-- Záznam -->
+  <dialog id="entryDlg">
+    <form id="entryForm" method="dialog">
+      <div class="dlg-head">
+        <h2 id="entryTitle">Nový záznam</h2>
+        <button type="button" class="x" data-close aria-label="Zavřít">×</button>
+      </div>
+      <div class="dlg-body">
+        <div id="historyBox" class="history" hidden></div>
+        <fieldset>
+          <legend id="entryLegend">Přidat částku</legend>
+          <label>Měsíc<select name="m" required></select></label>
+          <label>Rok<input name="y" type="number" min="2000" max="2100" required></label>
+          <label class="span2">Subjekt<input name="subjekt" list="subjectList" required autocomplete="off" placeholder="např. AL, BA, DE…"></label>
+          <label class="span2">Částka (Kč)<input name="castka" inputmode="decimal" required placeholder="např. 16 000"></label>
+          <label class="span2">Poznámka<input name="poznamka"></label>
+        </fieldset>
+        <datalist id="subjectList"></datalist>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn danger" id="deleteBtn">Smazat</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="cancelEditBtn" hidden>Zrušit úpravu</button>
+        <button type="button" class="btn" data-close>Zavřít</button>
+        <button type="button" class="btn" id="saveNextBtn" title="Uloží a otevře další záznam pro stejný měsíc">Uložit a další</button>
+        <button type="submit" class="btn primary" id="entrySubmit">Přidat</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Import -->
+  <dialog id="importDlg">
+    <form id="importForm" method="dialog">
+      <div class="dlg-head">
+        <h2>Vložit data z tabulky</h2>
+        <button type="button" class="x" data-close aria-label="Zavřít">×</button>
+      </div>
+      <div class="dlg-body">
+        <p class="muted small">
+          V Google Sheets nebo Excelu označte celou tabulku (i s řádkem „Month / From“ a názvy subjektů), zkopírujte (Cmd+C) a vložte sem (Cmd+V).
+          Sloupce CELKEM, mezisoučty a prázdné buňky se přeskočí. Funguje i seznam ve tvaru <em>měsíc ; subjekt ; částka</em>.
+        </p>
+        <label class="stack">Data<textarea id="importText" rows="10" class="mono" placeholder="Month / From	AL	BA	…&#10;12/2024	16 000	24 255	…"></textarea></label>
+        <label class="stack">Při importu
+          <select id="importMode">
+            <option value="upsert">doplnit a přepsat stejný měsíc + subjekt (doporučeno)</option>
+            <option value="append">jen přidat (může vzniknout duplicita)</option>
+            <option value="replace">nahradit všechna data</option>
+          </select>
+        </label>
+        <div id="importPreview" class="client-box" hidden></div>
+      </div>
+      <div class="dlg-foot">
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-close>Zrušit</button>
+        <button type="submit" class="btn primary" id="importGo" disabled>Importovat</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" hidden></div>
+  <div id="tip" class="tip" hidden></div>
+  <script src="cashflow.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/", "destination": "/os/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/os/api/:path*", "destination": "/api/:path*" }
+  ]
+}

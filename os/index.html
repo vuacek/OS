@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lyvus OS</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/os.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-mark" aria-hidden="true">L</span>
+      <h1>Lyvus OS</h1>
+    </div>
+    <div class="actions"><span id="clock" class="muted"></span></div>
+  </header>
+
+  <main class="dash">
+    <section class="dash-hello">
+      <h2 id="hello">Dobrý den</h2>
+      <p class="muted">Vyberte aplikaci.</p>
+    </section>
+    <section class="app-grid" id="apps"></section>
+  </main>
+
+  <footer class="footer">© 2026 by Hoai Vu Nguyen</footer>
+
+  <script>
+    // Seznam aplikací – novou aplikaci přidáte dalším řádkem.
+    const APPS = [
+      {
+        name: 'Evidence smluv',
+        desc: 'Klienti 123Sídla, smlouvy, AML kontroly, poptávky a upomínky',
+        href: 'https://www.123sidla.cz/admin',
+        icon: 'contract',
+        note: '123sidla.cz',
+      },
+      {
+        name: 'Cash flow',
+        desc: 'Částky podle subjektů a měsíců, součty za libovolné období',
+        href: 'cashflow/',
+        icon: 'cash',
+        note: 'chráněno heslem',
+        theme: 'green',
+      },
+    ];
+
+    const ICONS = {
+      contract: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h15l9 9v27a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M29 5v9h9"/><path d="M18 22h14M18 28h14M18 34h7"/><path d="m29 35 3 3 6-7"/></svg>',
+      cash: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 40h36"/><path d="M10 34V24M18 34V18M26 34V22M34 34V12"/><path d="m8 16 9-6 8 5 13-9"/><path d="M33 6h5v5"/></svg>',
+    };
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    document.getElementById('apps').innerHTML = APPS.map((a) => `
+      <a class="app-tile ${a.theme || ''}" href="${esc(a.href)}">
+        <span class="app-icon">${ICONS[a.icon] || ''}</span>
+        <span class="app-name">${esc(a.name)}</span>
+        <span class="app-desc">${esc(a.desc)}</span>
+        ${a.note ? `<span class="app-note">${esc(a.note)}</span>` : ''}
+      </a>`).join('');
+
+    const pad = (n) => String(n).padStart(2, '0');
+    function tick() {
+      const d = new Date();
+      document.getElementById('clock').textContent =
+        `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      const h = d.getHours();
+      document.getElementById('hello').textContent = h < 10 ? 'Dobré ráno' : h < 18 ? 'Dobrý den' : 'Dobrý večer';
+    }
+    tick();
+    setInterval(tick, 30000);
+  </script>
+</body>
+</html>
