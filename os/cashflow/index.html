@@ -11,10 +11,11 @@
 
   <!-- Přihlášení -->
   <div id="loginScreen" class="login" hidden>
-    <form id="loginForm" class="login-card">
+    <form id="loginForm" class="login-card" method="post" action="#">
       <h1>Cash flow</h1>
       <p class="muted">Zadejte heslo pro přístup.</p>
-      <input type="password" id="loginPwd" placeholder="Heslo" autocomplete="current-password" required>
+      <input type="text" name="username" autocomplete="username" value="Lyvus Cash flow" readonly tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+      <input type="password" name="password" id="loginPwd" placeholder="Heslo" autocomplete="current-password" required>
       <p id="loginError" class="error"></p>
       <button class="btn primary" type="submit">Přihlásit</button>
       <p class="footer"><a href="../">← Lyvus OS</a></p>
