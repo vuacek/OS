@@ -1,0 +1,683 @@
+'use strict';
+/* Fakturace – vystavování faktur: dodavatelé, odběratelé (ARES), položky, QR platba, PDF, e-mail. */
+
+const INV = window.LyvusInvoice;
+const API_CANDIDATES = ['../api/fakturace', '/os/api/fakturace', '/api/fakturace'];
+const ARES_URL = '../api/ares?ico=';
+const MAIL_URL = '../evidence/api/send-mail';
+let API = API_CANDIDATES[0], apiResolved = false;
+const LS = { data: 'fakturace.data.v1', pwd: 'lyvus.os.pwd' };
+const LANGS = { cs: 'čeština', en: 'English', de: 'Deutsch' };
+const PAY = { transfer: 'Bankovním převodem', cash: 'Hotově', card: 'Platební kartou' };
+
+const DEFAULT_SUPPLIERS = [
+  { id: 'lyvus-marketing', name: 'Lyvus Marketing s.r.o.', street: 'Školská 1736/12', zip: '110 00', city: 'Praha 1', country: 'Česká republika', issuer: 'Ing. Hoai Vu Nguyen', numPattern: 'RRRR####', numNext: 1, dueDays: 14, vatPayer: false },
+  { id: 'lyvus-properties', name: 'Lyvus Properties s.r.o.', country: 'Česká republika', issuer: 'Ing. Hoai Vu Nguyen', numPattern: 'RRRR####', numNext: 1, dueDays: 14, vatPayer: false },
+];
+
+/* ---------- pomocné ---------- */
+const $ = (s, root) => (root || document).querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = (p) => (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const nfKc = new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const kc = (n, cur) => `${nfKc.format(n || 0)} ${cur === 'EUR' ? '€' : 'Kč'}`;
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const addDays = (isoStr, n) => { const d = new Date(isoStr + 'T00:00:00'); d.setDate(d.getDate() + (Number(n) || 0)); return iso(d); };
+const czDate = (s) => (s ? s.split('-').reverse().map(Number).join('. ') : '');
+const digits = (s) => String(s || '').replace(/\D/g, '').slice(0, 10);
+function parseNum(s) {
+  let t = String(s ?? '').replace(/[\s  ]/g, '').replace(/kč|czk|€/gi, '');
+  if (!t) return 0;
+  if (t.includes(',') && t.includes('.')) t = t.lastIndexOf(',') > t.lastIndexOf('.') ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+  else t = t.replace(',', '.');
+  const n = Number(t);
+  return isFinite(n) ? n : NaN;
+}
+function lsGet(k, f) { try { const v = localStorage.getItem(k); return v == null ? f : JSON.parse(v); } catch { return f; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } }
+
+/* ---------- číselná řada ---------- */
+function fmtNumber(pattern, dateIso, n) {
+  const [y, m] = (dateIso || iso(new Date())).split('-');
+  return String(pattern || 'RRRR####')
+    .replace(/RRRR|YYYY/g, y).replace(/RR|YY/g, y.slice(2)).replace(/MM/g, m)
+    .replace(/#+/, (h) => String(n || 1).padStart(h.length, '0'));
+}
+/** Z ručně zadaného čísla vytáhne pořadí podle řady (nebo null). */
+function counterOf(pattern, number) {
+  const p = String(pattern || 'RRRR####');
+  const re = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/RRRR|YYYY/g, '\\d{4}').replace(/RR|YY|MM/g, '\\d{2}').replace(/#+/, '(\\d+)');
+  const m = new RegExp('^' + re + '$').exec(String(number || ''));
+  return m ? Number(m[1]) : null;
+}
+
+/* ---------- stav ---------- */
+const state = {
+  suppliers: [], customers: [], invoices: [], updatedAt: null, mode: 'server',
+  pwd: localStorage.getItem(LS.pwd) || '',
+  view: 'list', filter: '', search: '',
+  draft: null, draftNew: false, autoNumber: true, saveCustomer: true,
+};
+const supById = (id) => state.suppliers.find((s) => s.id === id);
+
+/* ---------- server ---------- */
+async function apiFetch(url, method, body) {
+  return fetch(url, { method, cache: 'no-store', headers: { 'Content-Type': 'application/json', 'x-app-password': encodeURIComponent(state.pwd) }, body: body ? JSON.stringify(body) : undefined });
+}
+async function api(method, body) {
+  if (apiResolved) return apiFetch(API, method, body);
+  let last = null, err = null;
+  for (const url of API_CANDIDATES) {
+    try {
+      const r = await apiFetch(url, method, body);
+      if ((r.headers.get('content-type') || '').includes('json')) { API = url; apiResolved = true; return r; }
+      last = last || r;
+    } catch (e) { err = e; }
+  }
+  if (last) return last;
+  throw err || new Error('API nedostupné');
+}
+function applyData(j) {
+  state.suppliers = Array.isArray(j.suppliers) && j.suppliers.length ? j.suppliers : DEFAULT_SUPPLIERS.map((s) => ({ ...s }));
+  state.customers = Array.isArray(j.customers) ? j.customers : [];
+  state.invoices = Array.isArray(j.invoices) ? j.invoices : [];
+  state.updatedAt = j.updatedAt || null;
+}
+async function load() {
+  let r;
+  try { r = await api('GET'); } catch { return startLocal('Server není dostupný.'); }
+  const isJson = (r.headers.get('content-type') || '').includes('json');
+  if (r.status === 401) return showLogin(state.pwd ? 'bad' : '');
+  if (r.status === 503 && isJson) { const j = await r.json().catch(() => ({})); return startLocal(`Server není nastaven – chybí: ${(j.missing || []).join(', ')}.`); }
+  if (!r.ok || !isJson) return startLocal(`API není k dispozici (HTTP ${r.status}).`);
+  const j = await r.json();
+  applyData(j);
+  state.mode = 'server';
+  showApp();
+  if (!Array.isArray(j.suppliers)) await commit((d) => d);   // první spuštění: uložit výchozí dodavatele
+}
+function startLocal(reason) {
+  state.mode = 'local';
+  applyData(lsGet(LS.data, {}));
+  showApp(`<strong>Lokální režim:</strong> data se ukládají jen v tomto prohlížeči. ${esc(reason)}`);
+}
+const snapshot = () => JSON.parse(JSON.stringify({ suppliers: state.suppliers, customers: state.customers, invoices: state.invoices }));
+async function commit(fn) {
+  if (state.mode === 'local') { Object.assign(state, fn(snapshot())); lsSet(LS.data, snapshot()); return true; }
+  try {
+    for (let i = 0; i < 3; i++) {
+      const next = fn(snapshot());
+      const r = await api('PUT', { ...next, baseUpdatedAt: state.updatedAt });
+      if (r.status === 409) { applyData(await (await api('GET')).json()); continue; }
+      if (r.status === 401) { showLogin('bad'); return false; }
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || r.status);
+      Object.assign(state, next);
+      state.updatedAt = (await r.json()).updatedAt;
+      return true;
+    }
+    throw new Error('data se opakovaně měnila, zkuste to znovu');
+  } catch (e) { toast('Uložení se nezdařilo: ' + e.message, true); return false; }
+}
+function showLogin(msg) {
+  try { localStorage.removeItem(LS.pwd); } catch { /* ignore */ }
+  location.replace('../?next=fakturace/' + (msg ? '&err=1' : ''));
+}
+function showApp(bannerHtml) {
+  $('#app').hidden = false;
+  const b = $('#modeBadge');
+  b.textContent = state.mode === 'server' ? 'Uloženo v cloudu' : 'Lokální režim';
+  b.className = 'mode' + (state.mode === 'local' ? ' local' : '');
+  $('#banner').hidden = !bannerHtml;
+  $('#banner').innerHTML = bannerHtml || '';
+  render();
+}
+
+/* ================= Seznam faktur ================= */
+const invTotal = (inv) => INV.totals(inv, !!(supById(inv.supplierId) || {}).vatPayer).total;
+const sortInv = (a, b) => String(b.issueDate || '').localeCompare(String(a.issueDate || '')) || String(b.number || '').localeCompare(String(a.number || ''), 'cs', { numeric: true });
+
+function render() {
+  if (state.view === 'edit') renderEdit();
+  else if (state.view === 'suppliers') renderSuppliers();
+  else if (state.view === 'customers') renderCustomers();
+  else renderList();
+  window.scrollTo({ top: 0 });
+}
+
+function renderList() {
+  const q = state.search.trim().toLowerCase();
+  const match = (i) => !q || [i.number, i.customer?.name, i.customer?.ico, i.email].some((x) => String(x || '').toLowerCase().includes(q));
+  const year = new Date().getFullYear();
+  const chips = `<button class="chip ${!state.filter ? 'on' : ''}" data-filter="">Všichni dodavatelé</button>` +
+    state.suppliers.map((s) => `<button class="chip ${state.filter === s.id ? 'on' : ''}" data-filter="${esc(s.id)}">${esc(s.name)} <span class="muted">(${state.invoices.filter((i) => i.supplierId === s.id).length})</span></button>`).join('');
+  const sups = state.filter ? state.suppliers.filter((s) => s.id === state.filter) : state.suppliers;
+  const today = iso(new Date());
+  const sections = sups.map((s) => {
+    const list = state.invoices.filter((i) => i.supplierId === s.id && match(i)).sort(sortInv);
+    const yearSum = state.invoices.filter((i) => i.supplierId === s.id && String(i.issueDate || '').startsWith(String(year))).reduce((t, i) => t + invTotal(i), 0);
+    const rows = list.map((i) => {
+      const tot = invTotal(i);
+      const overdue = !i.paid && i.dueDate && i.dueDate < today;
+      const status = i.paid ? '<span class="pill ok">zaplaceno</span>' : i.sentAt ? `<span class="pill">odesláno ${czDate(i.sentAt.slice(0, 10))}</span>` : '<span class="pill">uloženo</span>';
+      return `<tr class="mrow ${overdue ? 'overdue' : ''}" data-open="${esc(i.id)}">
+        <td class="nowrap"><b>${esc(i.number)}</b><small class="sub">${czDate(i.issueDate)}</small></td>
+        <td>${esc(i.customer?.name || '')}<small class="sub">${i.customer?.ico ? 'IČO ' + esc(i.customer.ico) : ''}${i.lang && i.lang !== 'cs' ? ' · ' + i.lang.toUpperCase() : ''}</small></td>
+        <td class="nowrap hide-m">${czDate(i.dueDate)}${overdue ? '<small class="sub warn">po splatnosti</small>' : ''}</td>
+        <td class="hide-m">${status}</td>
+        <td class="num strong nowrap">${kc(tot, i.currency)}</td></tr>`;
+    }).join('');
+    return `<div class="table-wrap fk-sec"><div class="fk-sec-head"><h3>${esc(s.name)}</h3><span class="muted small">${list.length} faktur · ${year}: ${kc(yearSum)}</span>
+        <button class="btn sm" data-new="${esc(s.id)}">+ Nová faktura</button></div>
+      <table class="htable fk-list"><thead><tr><th>Číslo / vystaveno</th><th>Odběratel</th><th class="hide-m">Splatnost</th><th class="hide-m">Stav</th><th class="num">Částka</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="5" class="muted">${q ? 'Nic nenalezeno.' : 'Zatím žádné faktury.'}</td></tr>`}</tbody></table></div>`;
+  }).join('');
+  $('#view').innerHTML = `
+    <section class="cf-period fk-filters">${chips}<input id="search" placeholder="Hledat číslo, odběratele, IČO…" value="${esc(state.search)}"></section>
+    ${sections}
+    <p class="legend">Faktury jsou seřazené od nejnovější. Kliknutím fakturu otevřete, upravíte, znovu stáhnete nebo odešlete.</p>`;
+  const s = $('#search');
+  s.addEventListener('input', () => { state.search = s.value; const pos = s.selectionStart; renderList(); const n = $('#search'); n.focus(); n.setSelectionRange(pos, pos); });
+}
+
+/* ================= Editor faktury ================= */
+function newDraft(supplierId) {
+  const sup = supById(supplierId) || supById(state.filter) || state.suppliers[0];
+  const today = iso(new Date());
+  const number = fmtNumber(sup.numPattern, today, sup.numNext || 1);
+  state.autoNumber = true;
+  state.saveCustomer = true;
+  return {
+    id: uid('f'), supplierId: sup.id, number, vs: digits(number), lang: 'cs', currency: 'CZK', payment: 'transfer',
+    issueDate: today, taxDate: today, dueDate: addDays(today, sup.dueDays ?? 14),
+    customer: { name: '', ico: '', dic: '', street: '', zip: '', city: '', country: 'Česká republika' }, customerId: '', email: '',
+    items: [{ desc: '', qty: 1, unit: 'ks', price: 0, vat: sup.vatPayer ? 21 : 0 }], note: '', issuer: sup.issuer || '',
+  };
+}
+function openInvoice(id) {
+  const inv = state.invoices.find((i) => i.id === id);
+  if (!inv) return;
+  state.draft = JSON.parse(JSON.stringify(inv));
+  state.draftNew = false;
+  state.autoNumber = false;
+  state.saveCustomer = true;
+  state.view = 'edit';
+  render();
+}
+function startNew(supplierId) {
+  if (!state.suppliers.length) { toast('Nejdřív založte dodavatele.', true); openSupplier(null); return; }
+  state.draft = newDraft(supplierId);
+  state.draftNew = true;
+  state.view = 'edit';
+  render();
+}
+
+function renderEdit() {
+  const d = state.draft, sup = supById(d.supplierId) || {};
+  const opt = (obj, cur) => Object.entries(obj).map(([k, v]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
+  const custOpts = state.customers.slice().sort((a, b) => a.name.localeCompare(b.name, 'cs'))
+    .map((c) => `<option value="${esc(c.id)}" ${c.id === d.customerId ? 'selected' : ''}>${esc(c.name)}${c.ico ? ' · ' + esc(c.ico) : ''}</option>`).join('');
+  const missingBank = (d.payment || 'transfer') === 'transfer' && !sup.account && !sup.iban;
+  $('#view').innerHTML = `
+  <div class="fk-edit">
+    <div class="fk-form">
+      <div class="fk-title"><button class="btn sm" id="backList">← Seznam faktur</button><h2>${state.draftNew ? 'Nová faktura' : 'Faktura ' + esc(d.number)}</h2></div>
+
+      <section class="fk-card">
+        <h3><span class="step">1</span> Kdo fakturu vydává</h3>
+        <div class="inrow">
+          <select id="fSup">${state.suppliers.map((s) => `<option value="${esc(s.id)}" ${s.id === d.supplierId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+          <button class="btn sm" id="editSup" type="button">Upravit</button>
+          <button class="btn sm" id="addSup" type="button">+ Nový dodavatel</button>
+        </div>
+        <p class="muted small">${esc([sup.street, `${sup.zip || ''} ${sup.city || ''}`.trim(), sup.ico ? 'IČO ' + sup.ico : '', sup.vatPayer ? 'plátce DPH' : 'neplátce DPH'].filter(Boolean).join(' · '))}</p>
+        ${missingBank ? '<p class="fk-warn">U dodavatele chybí číslo účtu – bez něj nebude na faktuře účet ani QR platba. Doplňte ho přes <b>Upravit</b>.</p>' : ''}
+        ${!sup.ico ? '<p class="fk-warn">U dodavatele chybí IČO. Doplňte ho přes <b>Upravit</b>.</p>' : ''}
+      </section>
+
+      <section class="fk-card">
+        <h3><span class="step">2</span> Komu – odběratel</h3>
+        <div class="fk-grid">
+          <label class="stack span2">Vybrat ze seznamu<select id="fCust"><option value="">— nový / zadat ručně —</option>${custOpts}</select></label>
+          <label class="stack">Hledat podle IČO<span class="inrow"><input id="fAresIco" inputmode="numeric" placeholder="8 číslic" value="${esc(d.customer.ico || '')}"><button class="btn sm" id="fAres" type="button">ARES</button></span></label>
+          <label class="stack span2">Název / jméno<input data-c="name" value="${esc(d.customer.name)}"></label>
+          <label class="stack">DIČ<input data-c="dic" value="${esc(d.customer.dic)}"></label>
+          <label class="stack span2">Ulice a číslo<input data-c="street" value="${esc(d.customer.street)}"></label>
+          <label class="stack">PSČ<input data-c="zip" value="${esc(d.customer.zip)}"></label>
+          <label class="stack span2">Město<input data-c="city" value="${esc(d.customer.city)}"></label>
+          <label class="stack">Stát<input data-c="country" value="${esc(d.customer.country)}"></label>
+          <label class="stack span2">E-mail pro zaslání faktury<input id="fEmail" type="email" value="${esc(d.email)}" placeholder="faktury@firma.cz"></label>
+          <label class="check"><input type="checkbox" id="fSaveCust" ${state.saveCustomer ? 'checked' : ''}> Uložit do odběratelů</label>
+        </div>
+      </section>
+
+      <section class="fk-card">
+        <h3><span class="step">3</span> Údaje faktury</h3>
+        <div class="fk-grid">
+          <label class="stack">Číslo faktury<span class="inrow"><input id="fNum" value="${esc(d.number)}"><button class="btn sm" id="fNumAuto" type="button" title="Podle číselné řady">↺</button></span></label>
+          <label class="stack">Jazyk faktury<select id="fLang">${opt(LANGS, d.lang)}</select></label>
+          <label class="stack">Měna<select id="fCur">${opt({ CZK: 'Kč (CZK)', EUR: '€ (EUR)' }, d.currency)}</select></label>
+          <label class="stack">Datum vystavení<input id="fIssue" type="date" value="${esc(d.issueDate)}"></label>
+          <label class="stack">${sup.vatPayer ? 'Datum zdan. plnění' : 'Datum plnění'}<input id="fTax" type="date" value="${esc(d.taxDate)}"></label>
+          <label class="stack">Datum splatnosti<span class="inrow"><input id="fDue" type="date" value="${esc(d.dueDate)}"><select id="fDueQuick" title="Splatnost za"><option value="">dní</option><option>7</option><option>14</option><option>30</option></select></span></label>
+          <label class="stack">Způsob úhrady<select id="fPay">${opt(PAY, d.payment)}</select></label>
+          <label class="stack">Variabilní symbol<input id="fVs" inputmode="numeric" value="${esc(d.vs)}"></label>
+          <label class="stack">Vystavil<input id="fIssuer" value="${esc(d.issuer || sup.issuer || '')}"></label>
+        </div>
+      </section>
+
+      <section class="fk-card">
+        <h3><span class="step">4</span> Položky</h3>
+        <div class="fk-items" id="fItems">${itemsHtml(d, sup)}</div>
+        <button class="btn sm" id="addItem" type="button">+ Přidat položku</button>
+        <label class="stack fk-note">Poznámka na faktuře<textarea id="fNote" rows="2" placeholder="např. Fakturujeme vám služby virtuálního sídla za období …">${esc(d.note)}</textarea></label>
+        <div class="fk-totals" id="fTotals"></div>
+      </section>
+
+      <div class="fk-actions">
+        ${!state.draftNew ? '<button class="btn danger" id="delInv" type="button">Smazat</button>' : ''}
+        ${!state.draftNew ? `<label class="check"><input type="checkbox" id="fPaid" ${d.paid ? 'checked' : ''}> Zaplaceno</label>` : ''}
+        <span class="spacer"></span>
+        <button class="btn" id="saveInv" type="button">💾 Uložit</button>
+        <button class="btn" id="pdfInv" type="button">⬇ Stáhnout PDF</button>
+        <button class="btn primary" id="sendInv" type="button">✉ Odeslat</button>
+      </div>
+      ${d.sentAt ? `<p class="muted small">Odesláno ${czDate(d.sentAt.slice(0, 10))} na ${esc(d.sentTo || '')}.</p>` : ''}
+    </div>
+    <div class="fk-preview"><div class="fk-preview-head"><b>Náhled</b><span class="muted small" id="prevInfo"></span></div><div id="prevPages"></div></div>
+  </div>`;
+  bindEdit();
+  refreshTotals();
+  schedulePreview(0);
+}
+
+function itemsHtml(d, sup) {
+  const vat = !!sup.vatPayer;
+  return `<div class="fk-item fk-item-head ${vat ? 'vat' : ''}"><span>Popis</span><span>Množství</span><span>MJ</span><span>Cena za MJ</span>${vat ? '<span>DPH %</span>' : ''}<span class="num">Celkem</span><span></span></div>` +
+    d.items.map((it, i) => `<div class="fk-item ${vat ? 'vat' : ''}" data-i="${i}">
+      <textarea rows="1" data-f="desc" placeholder="Popis položky">${esc(it.desc)}</textarea>
+      <input data-f="qty" inputmode="decimal" value="${esc(String(it.qty).replace('.', ','))}" aria-label="Množství">
+      <input data-f="unit" value="${esc(it.unit)}" aria-label="Jednotka">
+      <input data-f="price" inputmode="decimal" value="${it.price ? esc(nfKc.format(it.price)) : ''}" placeholder="0,00" aria-label="Cena za jednotku">
+      ${vat ? `<select data-f="vat" aria-label="DPH">${[21, 12, 0].map((r) => `<option value="${r}" ${Number(it.vat) === r ? 'selected' : ''}>${r} %</option>`).join('')}</select>` : ''}
+      <span class="num line-total">${kc((Number(it.qty) || 0) * (Number(it.price) || 0), d.currency)}</span>
+      <button class="btn sm danger" data-del-item="${i}" type="button" title="Odebrat" aria-label="Odebrat položku">×</button>
+    </div>`).join('');
+}
+
+function refreshTotals() {
+  const d = state.draft, sup = supById(d.supplierId) || {};
+  const t = INV.totals(d, !!sup.vatPayer);
+  $('#fTotals').innerHTML = (sup.vatPayer ? `<div><span>Základ</span><b>${kc(t.base, d.currency)}</b></div><div><span>DPH</span><b>${kc(t.vat, d.currency)}</b></div>` : '') +
+    `<div class="grand"><span>Celkem k úhradě</span><b>${kc(t.total, d.currency)}</b></div>`;
+  document.querySelectorAll('#fItems .fk-item[data-i]').forEach((row) => {
+    const it = d.items[+row.dataset.i];
+    if (it) row.querySelector('.line-total').textContent = kc((Number(it.qty) || 0) * (Number(it.price) || 0), d.currency);
+  });
+}
+
+let prevTimer = null, lastRender = null;
+function schedulePreview(ms) {
+  clearTimeout(prevTimer);
+  prevTimer = setTimeout(() => {
+    const d = state.draft;
+    if (!d || state.view !== 'edit') return;
+    const sup = supById(d.supplierId) || {};
+    lastRender = INV.render(d, sup);
+    const box = $('#prevPages');
+    if (!box) return;
+    box.innerHTML = '';
+    lastRender.pages.forEach((c) => { c.className = 'fk-page'; box.appendChild(c); });
+    $('#prevInfo').textContent = `${lastRender.pages.length} ${lastRender.pages.length === 1 ? 'strana' : 'strany'}${lastRender.qr ? ' · s QR platbou' : ''}`;
+  }, ms ?? 250);
+}
+
+function bindEdit() {
+  const d = state.draft;
+  const changed = (totals) => { if (totals) refreshTotals(); schedulePreview(); };
+  $('#backList').onclick = () => { state.view = 'list'; render(); };
+  $('#fSup').onchange = (e) => {
+    d.supplierId = e.target.value;
+    const sup = supById(d.supplierId);
+    if (state.draftNew) {
+      d.issuer = sup.issuer || '';
+      d.dueDate = addDays(d.issueDate, sup.dueDays ?? 14);
+      if (state.autoNumber) { d.number = fmtNumber(sup.numPattern, d.issueDate, sup.numNext || 1); d.vs = digits(d.number); }
+      d.items.forEach((it) => { it.vat = sup.vatPayer ? (it.vat || 21) : 0; });
+    }
+    renderEdit();
+  };
+  $('#editSup').onclick = () => openSupplier(d.supplierId);
+  $('#addSup').onclick = () => openSupplier(null);
+  $('#fCust').onchange = (e) => {
+    const c = state.customers.find((x) => x.id === e.target.value);
+    d.customerId = c ? c.id : '';
+    if (c) { d.customer = { name: c.name, ico: c.ico || '', dic: c.dic || '', street: c.street || '', zip: c.zip || '', city: c.city || '', country: c.country || 'Česká republika' }; d.email = c.email || ''; }
+    else { d.customer = { name: '', ico: '', dic: '', street: '', zip: '', city: '', country: 'Česká republika' }; d.email = ''; }
+    renderEdit();
+  };
+  $('#fAres').onclick = () => aresFill($('#fAresIco').value, (r) => {
+    const existing = state.customers.find((c) => c.ico && c.ico === r.ico);
+    if (existing) { $('#fCust').value = existing.id; $('#fCust').onchange({ target: $('#fCust') }); toast('Odběratel už je v seznamu – vybrán.'); return; }
+    d.customerId = '';
+    d.customer = { name: r.name, ico: r.ico, dic: r.dic, street: r.street, zip: r.zip, city: r.city, country: r.country };
+    renderEdit();
+    toast('Načteno z ARES');
+  });
+  $('#fAresIco').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#fAres').click(); } };
+  document.querySelectorAll('[data-c]').forEach((el) => { el.oninput = () => { d.customer[el.dataset.c] = el.value; if (el.dataset.c === 'name' && d.customerId) d.customerId = d.customerId; changed(); }; });
+  $('#fEmail').oninput = (e) => { d.email = e.target.value.trim(); };
+  $('#fSaveCust').onchange = (e) => { state.saveCustomer = e.target.checked; };
+  $('#fNum').oninput = (e) => {
+    const old = d.number;
+    d.number = e.target.value.trim();
+    state.autoNumber = false;
+    if (!d.vs || d.vs === digits(old)) { d.vs = digits(d.number); $('#fVs').value = d.vs; }
+    changed();
+  };
+  $('#fNumAuto').onclick = () => {
+    const sup = supById(d.supplierId);
+    d.number = state.draftNew ? fmtNumber(sup.numPattern, d.issueDate, sup.numNext || 1) : d.number;
+    d.vs = digits(d.number); state.autoNumber = state.draftNew;
+    $('#fNum').value = d.number; $('#fVs').value = d.vs; changed();
+  };
+  $('#fLang').onchange = (e) => { d.lang = e.target.value; changed(); };
+  $('#fCur').onchange = (e) => { d.currency = e.target.value; changed(true); };
+  $('#fIssue').onchange = (e) => {
+    d.issueDate = e.target.value;
+    if (state.draftNew && state.autoNumber) { const sup = supById(d.supplierId); d.number = fmtNumber(sup.numPattern, d.issueDate, sup.numNext || 1); d.vs = digits(d.number); $('#fNum').value = d.number; $('#fVs').value = d.vs; }
+    changed();
+  };
+  $('#fTax').onchange = (e) => { d.taxDate = e.target.value; changed(); };
+  $('#fDue').onchange = (e) => { d.dueDate = e.target.value; changed(); };
+  $('#fDueQuick').onchange = (e) => { if (e.target.value) { d.dueDate = addDays(d.issueDate, e.target.value); $('#fDue').value = d.dueDate; e.target.value = ''; changed(); } };
+  $('#fPay').onchange = (e) => { d.payment = e.target.value; renderEdit(); };
+  $('#fVs').oninput = (e) => { d.vs = digits(e.target.value); changed(); };
+  $('#fIssuer').oninput = (e) => { d.issuer = e.target.value; changed(); };
+  $('#fNote').oninput = (e) => { d.note = e.target.value; changed(); };
+  const items = $('#fItems');
+  items.oninput = (e) => {
+    const row = e.target.closest('[data-i]'); if (!row) return;
+    const it = d.items[+row.dataset.i], f = e.target.dataset.f;
+    if (f === 'qty' || f === 'price') { const v = parseNum(e.target.value); e.target.classList.toggle('invalid', Number.isNaN(v)); it[f] = Number.isNaN(v) ? 0 : v; }
+    else if (f === 'vat') it.vat = Number(e.target.value);
+    else it[f] = e.target.value;
+    if (f === 'desc') { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }
+    changed(true);
+  };
+  items.onchange = items.oninput;
+  items.onclick = (e) => {
+    const b = e.target.closest('[data-del-item]'); if (!b) return;
+    d.items.splice(+b.dataset.delItem, 1);
+    if (!d.items.length) d.items.push({ desc: '', qty: 1, unit: 'ks', price: 0, vat: (supById(d.supplierId) || {}).vatPayer ? 21 : 0 });
+    $('#fItems').innerHTML = itemsHtml(d, supById(d.supplierId) || {}); changed(true);
+  };
+  $('#addItem').onclick = () => {
+    const last = d.items[d.items.length - 1] || {};
+    d.items.push({ desc: '', qty: 1, unit: last.unit || 'ks', price: 0, vat: last.vat ?? ((supById(d.supplierId) || {}).vatPayer ? 21 : 0) });
+    $('#fItems').innerHTML = itemsHtml(d, supById(d.supplierId) || {});
+    const t = document.querySelectorAll('#fItems textarea'); t[t.length - 1].focus();
+    changed(true);
+  };
+  $('#saveInv').onclick = () => saveInvoice().then((ok) => ok && toast('Faktura uložena'));
+  $('#pdfInv').onclick = downloadPdf;
+  $('#sendInv').onclick = sendInvoice;
+  const del = $('#delInv'); if (del) del.onclick = deleteInvoice;
+  const paid = $('#fPaid'); if (paid) paid.onchange = async (e) => { d.paid = e.target.checked; if (await saveInvoice()) toast(d.paid ? 'Označeno jako zaplacené' : 'Označeno jako nezaplacené'); };
+}
+
+/* ---------- uložení ---------- */
+function validate(d) {
+  if (!d.customer.name.trim()) return 'Vyplňte odběratele (název nebo jméno).';
+  if (!d.number.trim()) return 'Vyplňte číslo faktury.';
+  if (!INV.totals(d, false).lines.length) return 'Přidejte aspoň jednu položku.';
+  if (document.querySelector('#view .invalid')) return 'Některá čísla nejsou platná – jsou označená červeně.';
+  const dup = state.invoices.find((i) => i.id !== d.id && i.supplierId === d.supplierId && i.number === d.number);
+  if (dup) return `Faktura s číslem ${d.number} už u tohoto dodavatele existuje.`;
+  return '';
+}
+async function saveInvoice() {
+  const d = state.draft;
+  const err = validate(d);
+  if (err) { toast(err, true); return false; }
+  const wasNew = state.draftNew;
+  const now = new Date().toISOString();
+  d.items = d.items.filter((it) => it.desc || it.price);
+  const ok = await commit((data) => {
+    // odběratel do seznamu
+    if (state.saveCustomer) {
+      const c = { ...d.customer, email: d.email };
+      let ex = data.customers.find((x) => (d.customerId && x.id === d.customerId) || (c.ico && x.ico === c.ico));
+      if (ex) Object.assign(ex, c, { updatedAt: now });
+      else { ex = { id: uid('c'), ...c, createdAt: now }; data.customers.push(ex); }
+      d.customerId = ex.id;
+    }
+    // číselná řada: po vystavení se posune o jedna
+    if (wasNew) {
+      const sup = data.suppliers.find((s) => s.id === d.supplierId);
+      const n = counterOf(sup.numPattern, d.number);
+      if (n !== null && n >= (sup.numNext || 1)) sup.numNext = n + 1;
+    }
+    const inv = { ...JSON.parse(JSON.stringify(d)), updatedAt: now };
+    if (wasNew) inv.createdAt = now;
+    const i = data.invoices.findIndex((x) => x.id === d.id);
+    if (i >= 0) data.invoices[i] = inv; else data.invoices.push(inv);
+    return data;
+  });
+  if (ok) {
+    state.draftNew = false; state.autoNumber = false;
+    const title = $('.fk-title h2'); if (title) title.textContent = 'Faktura ' + d.number;
+    if (wasNew) renderEdit();
+  }
+  return ok;
+}
+async function deleteInvoice() {
+  const d = state.draft;
+  if (!confirm(`Smazat fakturu ${d.number}? Tuto akci nelze vrátit.`)) return;
+  if (await commit((data) => { data.invoices = data.invoices.filter((i) => i.id !== d.id); return data; })) { toast('Faktura smazána'); state.view = 'list'; render(); }
+}
+
+/* ---------- PDF a e-mail ---------- */
+const fileName = (d) => `Faktura_${String(d.number).replace(/[^\w.-]+/g, '_')}.pdf`;
+function pdfBlob() {
+  const d = state.draft, sup = supById(d.supplierId) || {};
+  const r = INV.render(d, sup);
+  return INV.pdf(r.pages, `${INV.T[d.lang || 'cs'].invoice} ${d.number}`);
+}
+async function downloadPdf() {
+  if (!(await saveInvoice())) return;
+  const blob = pdfBlob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = fileName(state.draft); a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('Faktura uložena a stažena');
+}
+const blobToB64 = (blob) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
+function mailTexts(d, sup) {
+  const total = INV.money(INV.totals(d, !!sup.vatPayer).total, d.lang, d.currency);
+  const due = INV.dateTxt(d.dueDate, d.lang);
+  const who = d.issuer || sup.issuer || '';
+  if (d.lang === 'en') return { subject: `Invoice ${d.number} – ${sup.name}`, text: `Dear Sir or Madam,\n\nplease find attached invoice No. ${d.number} for ${total}, due on ${due}.\n\nKind regards\n${who}\n${sup.name}` };
+  if (d.lang === 'de') return { subject: `Rechnung ${d.number} – ${sup.name}`, text: `Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie die Rechnung Nr. ${d.number} über ${total}, fällig am ${due}.\n\nMit freundlichen Grüßen\n${who}\n${sup.name}` };
+  return { subject: `Faktura ${d.number} – ${sup.name}`, text: `Dobrý den,\n\nv příloze zasíláme fakturu č. ${d.number} na částku ${total} se splatností ${due}.\n\nS pozdravem\n${who}\n${sup.name}` };
+}
+async function sendInvoice() {
+  const d = state.draft, sup = supById(d.supplierId) || {};
+  if (!d.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { toast('Vyplňte e-mail odběratele (krok 2).', true); $('#fEmail').focus(); return; }
+  if (!(await saveInvoice())) return;
+  const btn = $('#sendInv'); btn.disabled = true; btn.textContent = 'Odesílám…';
+  try {
+    const blob = pdfBlob();
+    const { subject, text } = mailTexts(d, sup);
+    const r = await fetch(MAIL_URL, {
+      method: 'POST', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', 'x-app-password': encodeURIComponent(state.pwd) },
+      body: JSON.stringify({ to: d.email, subject, text, copyToMe: true, attachments: [{ filename: fileName(d), data: await blobToB64(blob), contentType: 'application/pdf' }] }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) {
+      d.sentAt = new Date().toISOString(); d.sentTo = d.email;
+      await saveInvoice();
+      toast(`Faktura odeslána na ${d.email}`);
+      renderEdit();
+    } else if (j.error === 'smtp_not_configured' || r.status === 404) {
+      mailFallback(d, subject, text, blob, 'Odesílání e-mailem ještě není nastavené (chybí přístup ke schránce).');
+    } else {
+      mailFallback(d, subject, text, blob, 'E-mail se nepodařilo odeslat: ' + (j.message || r.status));
+    }
+  } catch (e) {
+    toast('Odeslání selhalo: ' + e.message, true);
+  }
+  btn.disabled = false; btn.textContent = '✉ Odeslat';
+}
+function mailFallback(d, subject, text, blob, reason) {
+  if (!confirm(`${reason}\n\nStáhnout PDF a otevřít e-mail v telefonu/počítači? Fakturu pak jen přiložíte.`)) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(d); a.click();
+  setTimeout(() => { location.href = `mailto:${encodeURIComponent(d.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`; }, 600);
+}
+
+/* ---------- ARES ---------- */
+async function aresFill(icoRaw, done) {
+  const ico = String(icoRaw || '').replace(/\D/g, '');
+  if (!/^\d{8}$/.test(ico)) { toast('IČO musí mít 8 číslic.', true); return; }
+  try {
+    const r = await fetch(ARES_URL + ico, { cache: 'no-store', headers: { 'x-app-password': encodeURIComponent(state.pwd) } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { toast(j.message || 'Firmu se nepodařilo najít.', true); return; }
+    done(j);
+  } catch (e) { toast('ARES není dostupný: ' + e.message, true); }
+}
+
+/* ================= Dodavatelé ================= */
+function renderSuppliers() {
+  $('#view').innerHTML = `<div class="fk-title fk-pad"><button class="btn sm" id="backList">← Seznam faktur</button><h2>Dodavatelé</h2><span class="spacer"></span><button class="btn primary sm" id="addSup2">+ Nový dodavatel</button></div>
+    <div class="table-wrap"><table class="htable"><thead><tr><th>Dodavatel</th><th class="hide-m">IČO</th><th class="hide-m">Účet</th><th>Číselná řada</th><th class="num">Faktur</th></tr></thead><tbody>
+    ${state.suppliers.map((s) => `<tr class="mrow" data-sup="${esc(s.id)}"><td><b>${esc(s.name)}</b><small class="sub">${esc([s.street, s.city].filter(Boolean).join(', '))}${s.vatPayer ? ' · plátce DPH' : ''}</small></td>
+      <td class="hide-m">${esc(s.ico || '—')}</td><td class="hide-m">${esc(s.account || '—')}</td>
+      <td>${esc(s.numPattern || 'RRRR####')}<small class="sub">příští: ${esc(fmtNumber(s.numPattern, iso(new Date()), s.numNext || 1))}</small></td>
+      <td class="num">${state.invoices.filter((i) => i.supplierId === s.id).length}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="legend">Kliknutím dodavatele upravíte: adresa, IČO, DIČ, bankovní účet (pro QR platbu), kdo fakturu vystavuje a číselná řada.</p>`;
+  $('#backList').onclick = () => { state.view = 'list'; render(); };
+  $('#addSup2').onclick = () => openSupplier(null);
+  $('#view').querySelectorAll('[data-sup]').forEach((tr) => { tr.onclick = () => openSupplier(tr.dataset.sup); });
+}
+const supDlg = $('#supDlg'), sf = $('#supForm');
+let supEditId = null;
+function openSupplier(id) {
+  const s = supById(id) || { country: 'Česká republika', numPattern: 'RRRR####', numNext: 1, dueDays: 14, issuer: 'Ing. Hoai Vu Nguyen' };
+  supEditId = id || null;
+  $('#supTitle').textContent = id ? 'Upravit dodavatele' : 'Nový dodavatel';
+  ['name', 'ico', 'dic', 'street', 'zip', 'city', 'country', 'account', 'iban', 'swift', 'bankName', 'email', 'phone', 'web', 'issuer', 'footer', 'numPattern'].forEach((k) => { sf[k].value = s[k] || ''; });
+  sf.numNext.value = s.numNext || 1;
+  sf.dueDays.value = s.dueDays ?? 14;
+  sf.vatPayer.checked = !!s.vatPayer;
+  $('#supDel').hidden = !id || state.invoices.some((i) => i.supplierId === id);
+  numPreview();
+  supDlg.showModal();
+}
+function numPreview() { $('#numPreview').textContent = `Příští faktura dostane číslo ${fmtNumber(sf.numPattern.value || 'RRRR####', iso(new Date()), Number(sf.numNext.value) || 1)}. Značky: RRRR = rok, RR = rok dvojmístně, MM = měsíc, #### = pořadí (počet # = počet číslic).`; }
+sf.numPattern.oninput = numPreview; sf.numNext.oninput = numPreview;
+sf.account.onchange = () => { if (!sf.iban.value.trim()) { const ib = INV.czIban(sf.account.value); if (ib) sf.iban.value = INV.ibanPretty(ib); } };
+sf.onsubmit = async (e) => {
+  e.preventDefault();
+  if (sf.account.value.trim() && !sf.iban.value.trim()) sf.account.onchange();
+  if (!/#/.test(sf.numPattern.value || 'RRRR####')) { toast('Číselná řada musí obsahovat # pro pořadí (např. RRRR####).', true); return; }
+  const s = { id: supEditId || uid('s') };
+  ['name', 'ico', 'dic', 'street', 'zip', 'city', 'country', 'account', 'iban', 'swift', 'bankName', 'email', 'phone', 'web', 'issuer', 'footer'].forEach((k) => { s[k] = sf[k].value.trim(); });
+  s.numPattern = sf.numPattern.value.trim() || 'RRRR####';
+  s.numNext = Math.max(1, Number(sf.numNext.value) || 1);
+  s.dueDays = Math.max(0, Number(sf.dueDays.value) || 0);
+  s.vatPayer = sf.vatPayer.checked;
+  if (await commit((data) => { const i = data.suppliers.findIndex((x) => x.id === s.id); if (i >= 0) data.suppliers[i] = { ...data.suppliers[i], ...s }; else data.suppliers.push(s); return data; })) {
+    supDlg.close(); toast('Dodavatel uložen');
+    if (state.view === 'edit') {
+      if (!supEditId) state.draft.supplierId = s.id;
+      if (state.draftNew && state.autoNumber) { state.draft.number = fmtNumber(s.numPattern, state.draft.issueDate, s.numNext); state.draft.vs = digits(state.draft.number); }
+      if (state.draftNew) state.draft.issuer = s.issuer;
+    }
+    render();
+  }
+};
+$('#supDel').onclick = async () => {
+  const s = supById(supEditId);
+  if (!s || !confirm(`Smazat dodavatele ${s.name}?`)) return;
+  if (await commit((data) => { data.suppliers = data.suppliers.filter((x) => x.id !== s.id); return data; })) { supDlg.close(); render(); }
+};
+
+/* ================= Odběratelé ================= */
+function renderCustomers() {
+  const list = state.customers.slice().sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+  $('#view').innerHTML = `<div class="fk-title fk-pad"><button class="btn sm" id="backList">← Seznam faktur</button><h2>Odběratelé</h2><span class="spacer"></span><button class="btn primary sm" id="addCus">+ Nový odběratel</button></div>
+    <div class="table-wrap"><table class="htable"><thead><tr><th>Odběratel</th><th class="hide-m">IČO</th><th class="hide-m">E-mail</th><th class="num">Faktur</th></tr></thead><tbody>
+    ${list.map((c) => `<tr class="mrow" data-cus="${esc(c.id)}"><td><b>${esc(c.name)}</b><small class="sub">${esc([c.street, `${c.zip || ''} ${c.city || ''}`.trim()].filter(Boolean).join(', '))}</small></td>
+      <td class="hide-m">${esc(c.ico || '—')}</td><td class="hide-m">${esc(c.email || '—')}</td><td class="num">${state.invoices.filter((i) => i.customerId === c.id).length}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Zatím žádní odběratelé. Uloží se sami při vystavení faktury, nebo je přidejte tady.</td></tr>'}
+    </tbody></table></div>`;
+  $('#backList').onclick = () => { state.view = 'list'; render(); };
+  $('#addCus').onclick = () => openCustomer(null);
+  $('#view').querySelectorAll('[data-cus]').forEach((tr) => { tr.onclick = () => openCustomer(tr.dataset.cus); });
+}
+const cusDlg = $('#cusDlg'), cf = $('#cusForm');
+let cusEditId = null;
+function openCustomer(id) {
+  const c = state.customers.find((x) => x.id === id) || { country: 'Česká republika' };
+  cusEditId = id || null;
+  $('#cusTitle').textContent = id ? 'Upravit odběratele' : 'Nový odběratel';
+  ['name', 'ico', 'dic', 'street', 'zip', 'city', 'country', 'email'].forEach((k) => { cf[k].value = c[k] || ''; });
+  $('#cusDel').hidden = !id;
+  cusDlg.showModal();
+}
+cf.querySelector('[data-ares]').onclick = () => aresFill(cf.ico.value, (r) => { ['name', 'ico', 'dic', 'street', 'zip', 'city', 'country'].forEach((k) => { cf[k].value = r[k] || ''; }); toast('Načteno z ARES'); });
+cf.onsubmit = async (e) => {
+  e.preventDefault();
+  const c = { id: cusEditId || uid('c') };
+  ['name', 'ico', 'dic', 'street', 'zip', 'city', 'country', 'email'].forEach((k) => { c[k] = cf[k].value.trim(); });
+  if (!cusEditId && c.ico && state.customers.some((x) => x.ico === c.ico)) { toast('Odběratel s tímto IČO už v seznamu je.', true); return; }
+  if (await commit((data) => { const i = data.customers.findIndex((x) => x.id === c.id); if (i >= 0) data.customers[i] = { ...data.customers[i], ...c }; else data.customers.push(c); return data; })) { cusDlg.close(); toast('Odběratel uložen'); render(); }
+};
+$('#cusDel').onclick = async () => {
+  const c = state.customers.find((x) => x.id === cusEditId);
+  if (!c || !confirm(`Smazat odběratele ${c.name}? Vydané faktury zůstanou.`)) return;
+  if (await commit((data) => { data.customers = data.customers.filter((x) => x.id !== c.id); return data; })) { cusDlg.close(); render(); }
+};
+[supDlg, cusDlg].forEach((dl) => dl.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) dl.close(); }));
+
+/* ================= Ostatní ================= */
+let tt;
+function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, err ? 6000 : 2400); }
+function download(name, content, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+function exportCsv() {
+  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const head = ['Dodavatel', 'Číslo', 'Vystaveno', 'Splatnost', 'Odběratel', 'IČO odběratele', 'Částka', 'Měna', 'Jazyk', 'Odesláno', 'Zaplaceno'];
+  const rows = state.invoices.slice().sort(sortInv).map((i) => [supById(i.supplierId)?.name, i.number, czDate(i.issueDate), czDate(i.dueDate), i.customer?.name, i.customer?.ico, String(invTotal(i)).replace('.', ','), i.currency, i.lang, i.sentAt ? czDate(i.sentAt.slice(0, 10)) : '', i.paid ? 'ano' : '']);
+  download(`faktury-${iso(new Date())}.csv`, '\ufeff' + [head, ...rows].map((r) => r.map(cell).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+}
+
+$('#newBtn').onclick = () => startNew(state.filter);
+$('#view').addEventListener('click', (e) => {
+  if (state.view !== 'list') return;
+  const f = e.target.closest('[data-filter]'); if (f) { state.filter = f.dataset.filter; render(); return; }
+  const n = e.target.closest('[data-new]'); if (n) { startNew(n.dataset.new); return; }
+  const o = e.target.closest('[data-open]'); if (o) openInvoice(o.dataset.open);
+});
+$('#moreBtn').onclick = (e) => { e.stopPropagation(); $('#moreMenu').hidden = !$('#moreMenu').hidden; };
+document.addEventListener('click', (e) => { if (!e.target.closest('.dropdown')) $('#moreMenu').hidden = true; });
+$('#moreMenu').onclick = (e) => {
+  const act = e.target.dataset.act; if (!act) return;
+  $('#moreMenu').hidden = true;
+  if (act === 'suppliers' || act === 'customers') { state.view = act; render(); }
+  if (act === 'csv') exportCsv();
+  if (act === 'backup') download(`fakturace-zaloha-${iso(new Date())}.json`, JSON.stringify(snapshot(), null, 2), 'application/json');
+  if (act === 'restore') $('#restoreFile').click();
+};
+$('#restoreFile').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (!Array.isArray(j.invoices)) throw new Error('Soubor neobsahuje faktury.');
+    if (!confirm(`Obnovit ze zálohy (${j.invoices.length} faktur)? Současná data budou nahrazena.`)) return;
+    if (await commit(() => ({ suppliers: j.suppliers || [], customers: j.customers || [], invoices: j.invoices }))) { toast('Záloha obnovena'); state.view = 'list'; render(); }
+  } catch (err) { toast('Obnovení selhalo: ' + err.message, true); }
+};
+
+load();

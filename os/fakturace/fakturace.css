@@ -1,0 +1,66 @@
+/* Fakturace – doplňky (základ sdílí s aplikací Hotel) */
+.htable tfoot td { background: rgba(161, 122, 110, 0.12); }
+.htable small.sub { display: block; color: var(--muted); font-size: 11.5px; font-weight: 500; margin-top: 1px; }
+.htable small.sub.warn { color: var(--warn-text); }
+.htable .nowrap { white-space: nowrap; }
+.htable tr.overdue td:first-child b { color: var(--warn-text); }
+.fk-filters { flex-wrap: wrap; gap: 8px; }
+.fk-filters input { flex: 1; min-width: 200px; }
+.fk-sec { margin-top: 14px; }
+.fk-sec-head { display: flex; align-items: baseline; gap: 12px; padding: 12px 14px 4px; flex-wrap: wrap; }
+.fk-sec-head h3 { margin: 0; font-size: 15px; color: var(--accent-text); }
+.fk-sec-head .btn { margin-left: auto; }
+.fk-title { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; }
+.fk-title h2 { margin: 0; font-size: 19px; }
+.fk-pad { padding: 16px 24px 0; }
+.fk-edit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 20px; padding: 14px 24px 8px; align-items: start; }
+.fk-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-card); padding: 12px 16px 14px; margin-bottom: 14px; }
+.fk-card h3 { margin: 2px 0 10px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.step { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #1a0f0b; font-size: 12px; font-weight: 800; }
+.fk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; align-items: end; }
+.fk-grid .span2 { grid-column: span 2; }
+.fk-grid .span3 { grid-column: 1 / -1; }
+.inrow { display: flex; gap: 6px; align-items: center; }
+.inrow > input, .inrow > select { flex: 1; min-width: 0; }
+.inrow #fDueQuick { flex: 0 0 64px; }
+.fk-warn { margin: 6px 0 0; padding: 7px 10px; border-radius: 10px; background: rgba(245, 158, 11, .12); color: var(--warn-text); font-size: 12.5px; }
+.fk-item { display: grid; grid-template-columns: minmax(0, 1fr) 64px 48px 98px 92px 32px; gap: 6px; align-items: start; margin-bottom: 6px; }
+.fk-item.vat { grid-template-columns: minmax(0, 1fr) 60px 44px 92px 64px 92px 32px; }
+.fk-item-head { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 4px; }
+.fk-item textarea { resize: none; min-height: 36px; overflow: hidden; }
+.fk-item input[data-f="qty"], .fk-item input[data-f="price"] { text-align: right; }
+.fk-item .line-total { padding-top: 9px; font-variant-numeric: tabular-nums; font-size: 13px; white-space: nowrap; text-align: right; }
+.fk-item .invalid { border-color: var(--bad-text) !important; }
+.fk-note { margin-top: 12px; }
+.fk-totals { display: flex; justify-content: flex-end; gap: 18px; flex-wrap: wrap; margin-top: 12px; }
+.fk-totals div { display: flex; flex-direction: column; align-items: flex-end; }
+.fk-totals span { color: var(--muted); font-size: 12px; }
+.fk-totals b { font-variant-numeric: tabular-nums; }
+.fk-totals .grand b { font-size: 20px; color: var(--accent-text); }
+.fk-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; position: sticky; bottom: 0; padding: 10px 0; background: linear-gradient(to top, var(--bg, #0b0b0b) 70%, transparent); z-index: 5; }
+.fk-actions .spacer { flex: 1; }
+.fk-preview { position: sticky; top: 12px; }
+.fk-preview-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.fk-page { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.45); margin-bottom: 14px; background: #fff; }
+.fk-grid [hidden] { display: none !important; }
+#supDlg, #cusDlg { width: min(820px, 96vw); }
+@media (max-width: 1100px) {
+  .fk-edit { grid-template-columns: minmax(0, 1fr); }
+  .fk-preview { position: static; }
+}
+@media (max-width: 720px) {
+  .hide-m { display: none; }
+  .fk-edit, .fk-pad { padding-left: 10px; padding-right: 10px; }
+  .fk-grid { grid-template-columns: 1fr 1fr; }
+  .fk-grid .span2, .fk-grid .span3 { grid-column: 1 / -1; }
+  .fk-item, .fk-item.vat { grid-template-columns: 1fr 1fr 1fr; }
+  .fk-item textarea { grid-column: 1 / -1; }
+  .fk-item-head { display: none; }
+  .fk-item .line-total { text-align: left; padding-top: 4px; }
+  .fk-item { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .fk-list td, .fk-list th { padding: 8px 6px; font-size: 13px; }
+  .fk-actions .btn { padding: 8px 10px; font-size: 13px; }
+}
+.fk-card .inrow { flex-wrap: wrap; }
+.fk-card .inrow > select#fSup { flex: 1 1 200px; }
+.fk-grid > * { min-width: 0; }

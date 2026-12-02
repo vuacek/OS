@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <script>var p = location.pathname.replace(/index\.html$/, ''); if (!p.endsWith('/')) p += '/'; document.write('<base href="' + p + '">');</script>
+  <script src="../assets/idle.js"></script>
+  <title>Fakturace – Lyvus OS</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Lyvus OS">
+  <meta name="theme-color" content="#08131c">
+  <link rel="stylesheet" href="../assets/style-rust.css">
+  <link rel="stylesheet" href="../assets/os-rust.css">
+  <link rel="stylesheet" href="../hotel/hotel.css">
+  <link rel="stylesheet" href="fakturace.css">
+</head>
+<body>
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <a class="btn back-btn" href="../" title="Zpět na Lyvus OS">← Zpět</a>
+        <a href="../" title="Lyvus OS"><img class="logo-mark logo-img" src="../assets/logo-mark.png" alt="Lyvus OS"></a>
+        <h1>Fakturace</h1>
+        <span id="modeBadge" class="mode"></span>
+      </div>
+      <div class="actions">
+        <div class="dropdown">
+          <button class="btn" id="moreBtn" type="button">Data ▾</button>
+          <div class="menu" id="moreMenu" hidden>
+            <button type="button" data-act="suppliers">Dodavatelé</button>
+            <button type="button" data-act="customers">Odběratelé</button>
+            <hr>
+            <button type="button" data-act="csv">Export faktur (CSV)</button>
+            <button type="button" data-act="backup">Stáhnout zálohu (JSON)</button>
+            <button type="button" data-act="restore">Obnovit ze zálohy…</button>
+          </div>
+        </div>
+        <button class="btn primary" id="newBtn" type="button">+ Nová faktura</button>
+        <button class="btn logout-top" type="button" title="Odhlásit z Lyvus OS" onclick="['lyvus.os.pwd','cashflow.pwd','evidence.pwd'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.href='../';">⎋ Odhlásit</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+    <div id="view"></div>
+    <footer class="footer">© 2026 by Hoai Vu Nguyen</footer>
+  </div>
+
+  <!-- Dodavatel -->
+  <dialog id="supDlg">
+    <form id="supForm" method="dialog">
+      <div class="dlg-head"><h2 id="supTitle">Dodavatel</h2><button type="button" class="x" data-close aria-label="Zavřít">×</button></div>
+      <div class="dlg-body">
+        <div class="fk-grid">
+          <label class="stack span3">Název firmy / jméno<input name="name" required></label>
+          <label class="stack">IČO<input name="ico" inputmode="numeric"></label>
+          <label class="stack">DIČ<input name="dic"></label>
+          <label class="check"><input type="checkbox" name="vatPayer"> Plátce DPH</label>
+          <label class="stack span2">Ulice a číslo<input name="street"></label>
+          <label class="stack">PSČ<input name="zip"></label>
+          <label class="stack span2">Město<input name="city"></label>
+          <label class="stack">Stát<input name="country" placeholder="Česká republika"></label>
+          <label class="stack">Číslo účtu<input name="account" placeholder="123456789/0300"></label>
+          <label class="stack span2">IBAN <small class="muted">(doplní se z čísla účtu)</small><input name="iban"></label>
+          <label class="stack">SWIFT/BIC<input name="swift"></label>
+          <label class="stack span2">Banka<input name="bankName" placeholder="např. ČSOB"></label>
+          <label class="stack">E-mail<input name="email" type="email"></label>
+          <label class="stack">Telefon<input name="phone"></label>
+          <label class="stack">Web<input name="web"></label>
+          <label class="stack span3">Vystavil (jméno dole na faktuře)<input name="issuer"></label>
+          <label class="stack span3">Text v patičce <small class="muted">(např. zápis v obchodním rejstříku)</small><input name="footer" placeholder="Společnost zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, oddíl C, vložka …"></label>
+          <label class="stack">Číselná řada<input name="numPattern" placeholder="RRRR####"></label>
+          <label class="stack">Příští číslo<input name="numNext" type="number" min="1"></label>
+          <label class="stack">Splatnost (dní)<input name="dueDays" type="number" min="0"></label>
+          <p class="muted small span3" id="numPreview"></p>
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn danger" id="supDel">Smazat</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-close>Zavřít</button>
+        <button type="submit" class="btn primary">Uložit dodavatele</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Odběratel -->
+  <dialog id="cusDlg">
+    <form id="cusForm" method="dialog">
+      <div class="dlg-head"><h2 id="cusTitle">Odběratel</h2><button type="button" class="x" data-close aria-label="Zavřít">×</button></div>
+      <div class="dlg-body">
+        <div class="fk-grid">
+          <label class="stack">IČO<span class="inrow"><input name="ico" inputmode="numeric" placeholder="8 číslic"><button type="button" class="btn sm" data-ares>Najít v ARES</button></span></label>
+          <label class="stack span2">Název firmy / jméno<input name="name" required></label>
+          <label class="stack">DIČ<input name="dic"></label>
+          <label class="stack span2">E-mail pro faktury<input name="email" type="email"></label>
+          <label class="stack span2">Ulice a číslo<input name="street"></label>
+          <label class="stack">PSČ<input name="zip"></label>
+          <label class="stack span2">Město<input name="city"></label>
+          <label class="stack">Stát<input name="country" placeholder="Česká republika"></label>
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn danger" id="cusDel">Smazat</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-close>Zavřít</button>
+        <button type="submit" class="btn primary">Uložit odběratele</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" hidden></div>
+  <script src="../assets/qrcode.js"></script>
+  <script src="invoice.js"></script>
+  <script src="fakturace.js"></script>
+</body>
+</html>

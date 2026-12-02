@@ -272,3 +272,8 @@ body.checking #loginScreen { visibility: hidden; }
 .app-tile.amber .app-note { color: #D9CBB5; background: rgba(162, 141, 109, 0.18); border-color: rgba(162, 141, 109, 0.35); }
 .ev-vy { font-size: 12.5px; margin-left: auto; margin-right: 12px; }
 @media (max-width: 600px) { .ev-vy { display: none; } }
+
+/* Fakturace – tlumená cihlová */
+.app-tile.rust .app-icon { background: linear-gradient(160deg, #C19A8E 0%, #A17A6E 50%, #704F45 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 4px 0 #462D25, 0 12px 26px rgba(161, 122, 110, 0.45); }
+.app-tile.rust:hover { border-color: rgba(161, 122, 110, 0.55); box-shadow: var(--shadow-card), 0 24px 46px rgba(0, 0, 0, 0.5), 0 0 30px rgba(161, 122, 110, 0.22); }
+.app-tile.rust .app-note { color: #D8BEB6; background: rgba(161, 122, 110, 0.18); border-color: rgba(161, 122, 110, 0.35); }

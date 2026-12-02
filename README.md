@@ -69,3 +69,8 @@ Data v Upstash pod klíčem `hotel:data` (denní zálohy `hotel:zaloha:*`, 90 dn
 ## Výdaje (/os/vydaje)
 Pravidelné platby (trvalé příkazy, pojištění, investice, splátky) – frekvence měsíčně/čtvrtletně/pololetně/ročně/jednorázově.
 Data v Upstash pod klíčem `vydaje:data`. Nejbližší platby se promítají do Nadcházejících událostí na domovské stránce.
+
+## Fakturace (/os/fakturace)
+Dodavatelé, odběratelé (ARES podle IČO), faktury CZ/EN/DE s QR platbou (SPAYD), PDF ke stažení, odeslání e-mailem
+(přes SMTP schránky z aplikace 123Sídla – `/api/evidence/send-mail`). Číselná řada per dodavatel (RRRR, RR, MM, ####).
+Data v Upstash pod klíčem `fakturace:data`. QR kód: QRCode for JavaScript (c) Kazuhiko Arase, MIT – `os/assets/qrcode.js`.
