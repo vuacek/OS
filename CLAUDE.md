@@ -1,0 +1,35 @@
+# Lyvus OS – pokyny pro Claude
+
+Soukromý portál Ing. Hoai Vu Nguyena (Lyvus Marketing s.r.o., Lyvus Properties s.r.o.).
+Běží na **Vercelu** (projekt OS, doména **www.lyvus.eu/os**), data v **Upstash Redis**. Push do `main` = automatické nasazení.
+
+## Komunikace s uživatelem
+- Vždy **česky**, krátce a konkrétně. Uživatel není programátor – dávej kroky „kam kliknout“.
+- Data zobrazuj ve formátu **DD.MM.YYYY**, částky `1 234,50 Kč`.
+- Nic nemaž bez výslovného pokynu (ani jeho nahrané soubory, ani vygenerované).
+- Po každé změně: ověř (Playwright/screenshot, i šířka iPhonu 390 px bez vodorovného posouvání), commitni a pushni.
+
+## Struktura
+- `index.html` – neutrální úvodní stránka domény (OS je skrytý; `robots.txt` zakazuje vše, hlavička `X-Robots-Tag: noindex`).
+- `os/index.html` – domovská stránka OS: přihlášení (jedno heslo pro celé OS), logo, čas, nadcházející události (`os/assets/events.js`), dlaždice aplikací (pole `APPS`).
+- `os/assets/` – společné styly (`style*.css`, `os*.css`), logo, `idle.js` (odhlášení po 15 min nečinnosti), `schedule.js` (výpočet termínů plateb), `qrcode.js` (MIT QR encoder).
+- Aplikace (statické HTML/JS bez buildu, každá s dynamickým `<base>`):
+  - `os/evidence/` – **123Sídla** (evidence klientů virtuálních sídel, smlouvy z Word šablony, robot na poptávky z e-mailu). API: `api/evidence/*`, `lib/evidence/*`.
+  - `os/cashflow/` – **Cash flow** (zelená), data `cashflow:data`.
+  - `os/hotel/` – **Hotel** (růžová), příjmy hotelů a výdaje, data `hotel:data`.
+  - `os/vydaje/` – **Výdaje** (jantarová), trvalé příkazy/pojištění/splátky, data `vydaje:data`.
+  - `os/fakturace/` – **Fakturace** (šedá, soubory `*-rust.css`), faktury CZ/EN/DE s QR platbou (SPAYD), PDF z canvasu, data `fakturace:data`.
+- Serverové funkce: **max. 12 na Vercel Hobby!** Proto jsou API aplikací OS sloučené v `api/os.js` (kód v `lib/handlers/*.js`), adresy `/os/api/<název>` přesměrovává `vercel.json` na `/api/os?fn=<název>`. Nový endpoint = nový handler + doplnit název do regexu ve `vercel.json`, NE nový soubor v `api/`.
+- Heslo: hlavička `x-app-password`, ověření v `lib/store.js` (`OS_PASSWORD`, případně `APP_PASSWORD`/`CASHFLOW_PASSWORD`). Klíč v prohlížeči `lyvus.os.pwd`.
+- Ukládání: optimistická souběžnost (`updatedAt` + 409), denní zálohy klíčů `*:zaloha:YYYY-MM-DD`.
+
+## Proměnné prostředí (Vercel, projekt OS)
+- `OS_PASSWORD`, `KV_REST_API_URL`, `KV_REST_API_TOKEN` (Upstash, sdílená databáze).
+- 123Sídla schránka: `IMAP_HOST`, `IMAP_USER`, `IMAP_PASSWORD`, volitelně `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` (nebo nastavení v aplikaci).
+- Fakturace schránka (oddělená): `FAKTURY_SMTP_HOST`, `FAKTURY_SMTP_PORT`, `FAKTURY_SMTP_USER`, `FAKTURY_SMTP_PASSWORD`, volitelně `FAKTURY_MAIL_FROM` (Gmail = heslo aplikace).
+
+## Konvence
+- Barevná témata vznikají přebarvením zelené varianty (`style-green.css`, `os-green.css`); status barvy (zelená/červená/žlutá) zachovat.
+- Faktura: černobílá, jednoduchá; název PDF `Lyvus_Marketing_Faktura_20260001.pdf`; QR ověřit dekodérem (`cv2.wechat_qrcode_WeChatQRCode`).
+- Na mobilu musí být domovská stránka (logo, 3 události, dlaždice, patička) na jedné obrazovce.
+- Commity končí řádky `Co-Authored-By:` dle nastavení.
