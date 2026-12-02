@@ -1,5 +1,5 @@
 'use strict';
-/* Hotel provoz – měsíční příjmy hotelů, proměnlivé a pevné výdaje, čistý zisk a statistiky. */
+/* Hotel – měsíční příjmy hotelů, proměnlivé a pevné výdaje, čistý zisk a statistiky. */
 
 const API_CANDIDATES = ['../api/hotel', '../api/hotel/', '/api/hotel', '/api/hotel/'];
 let API = API_CANDIDATES[0];
@@ -745,7 +745,7 @@ function exportCsv() {
   const head = ['Měsíc', ...state.hotels, 'Příjmy celkem', ...state.items.map((i) => i.name), 'Výdaje celkem', 'Čistý zisk', 'Poznámka'];
   const rows = periodMonths().filter(hasData).map((k) => [ymLabel(k), ...state.hotels.map((h) => csvNum(incOf(k, h))), csvNum(incOf(k)),
     ...state.items.map((i) => csvNum(expOf(k, i.id))), csvNum(expOf(k)), csvNum(profitOf(k)), rec(k)?.note || '']);
-  download(`hotel-provoz-${ymLabel(state.from).replace('/', '-')}_${ymLabel(state.to).replace('/', '-')}.csv`,
+  download(`hotel-${ymLabel(state.from).replace('/', '-')}_${ymLabel(state.to).replace('/', '-')}.csv`,
     '﻿' + [head, ...rows].map((r) => r.map(csvCell).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 let tt;
