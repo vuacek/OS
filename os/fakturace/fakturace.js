@@ -231,6 +231,8 @@ function renderEdit() {
         </div>
         <p class="muted small">${esc([sup.street, `${sup.zip || ''} ${sup.city || ''}`.trim(), sup.ico ? 'IČO ' + sup.ico : '', sup.vatPayer ? 'plátce DPH' : 'neplátce DPH'].filter(Boolean).join(' · '))}</p>
         ${missingBank ? '<p class="fk-warn">U dodavatele chybí číslo účtu – bez něj nebude na faktuře účet ani QR platba. Doplňte ho přes <b>Upravit</b>.</p>' : ''}
+        ${!missingBank && (d.payment || 'transfer') === 'transfer' && !sup.iban && !INV.czIban(sup.account) ? '<p class="fk-warn">Číslo účtu dodavatele nemá správný tvar (např. 123456789/0300 nebo 19-123456789/0800) – QR platba se nevytvoří. Opravte ho přes <b>Upravit</b>.</p>' : ''}
+        ${(d.currency || 'CZK') !== 'CZK' ? '<p class="muted small">QR platba se vytváří jen pro faktury v korunách (CZK).</p>' : ''}
         ${!sup.ico ? '<p class="fk-warn">U dodavatele chybí IČO. Doplňte ho přes <b>Upravit</b>.</p>' : ''}
       </section>
 

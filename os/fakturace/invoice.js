@@ -113,7 +113,7 @@
   function drawQr(ctx, data, x, y, size) {
     if (!data || !g.LyvusQR) return;
     const mat = g.LyvusQR(data, 'M');
-    const n = mat.length, q = 2, cell = mm(size) / (n + q * 2);
+    const n = mat.length, q = 4, cell = mm(size) / (n + q * 2);
     ctx.fillStyle = '#fff'; ctx.fillRect(mm(x), mm(y), mm(size), mm(size));
     ctx.fillStyle = '#000';
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (mat[r][c]) ctx.fillRect(Math.floor(mm(x) + (c + q) * cell), Math.floor(mm(y) + (r + q) * cell), Math.ceil(cell), Math.ceil(cell));
