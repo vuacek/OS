@@ -38,6 +38,7 @@
     <div class="hero-logo"><img src="assets/logo-lyvus.jpg" alt="Lyvus"></div>
     <section class="dash-hello">
       <h2 id="hello">Dobrý den</h2>
+      <div class="now" aria-live="off"><span id="nowTime" class="now-time"></span><span id="nowDate" class="now-date"></span></div>
       <p class="muted">Vyberte aplikaci.</p>
     </section>
     <section class="app-grid" id="apps"></section>
@@ -94,11 +95,15 @@
       const d = new Date();
       document.getElementById('clock').textContent =
         `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      const DNY = ['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'];
+      const MES = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+      document.getElementById('nowTime').textContent = `${d.getHours()}:${pad(d.getMinutes())}`;
+      document.getElementById('nowDate').textContent = `${DNY[d.getDay()]} ${d.getDate()}. ${MES[d.getMonth()]} ${d.getFullYear()}`;
       const h = d.getHours();
       document.getElementById('hello').textContent = h < 10 ? 'Dobré ráno' : h < 18 ? 'Dobrý den' : 'Dobrý večer';
     }
     tick();
-    setInterval(tick, 30000);
+    setInterval(tick, 10000);
 
     /* ===== Přihlášení – heslo se zadává jednou při vstupu do OS ===== */
     const PWD_KEY = 'lyvus.os.pwd';
