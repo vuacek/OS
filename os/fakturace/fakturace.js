@@ -164,12 +164,13 @@ function renderList() {
         <td>${esc(i.customer?.name || '')}<small class="sub">${i.customer?.ico ? 'IČO ' + esc(i.customer.ico) : ''}${i.lang && i.lang !== 'cs' ? ' · ' + i.lang.toUpperCase() : ''}</small></td>
         <td class="nowrap hide-m">${czDate(i.dueDate)}${overdue ? '<small class="sub warn">po splatnosti</small>' : ''}</td>
         <td class="hide-m">${status}</td>
-        <td class="num strong nowrap">${kc(tot, i.currency)}</td></tr>`;
+        <td class="num strong nowrap">${kc(tot, i.currency)}</td>
+        <td class="nowrap"><button class="btn sm" data-dup="${esc(i.id)}" title="Vystavit znovu – kopie s novým číslem a splatností">⧉ Znovu</button></td></tr>`;
     }).join('');
     return `<div class="table-wrap fk-sec"><div class="fk-sec-head"><h3>${esc(s.name)}</h3><span class="muted small">${list.length} faktur · ${year}: ${kc(yearSum)}</span>
         <button class="btn sm" data-new="${esc(s.id)}">+ Nová faktura</button></div>
-      <table class="htable fk-list"><thead><tr><th>Číslo / vystaveno</th><th>Odběratel</th><th class="hide-m">Splatnost</th><th class="hide-m">Stav</th><th class="num">Částka</th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="5" class="muted">${q ? 'Nic nenalezeno.' : 'Zatím žádné faktury.'}</td></tr>`}</tbody></table></div>`;
+      <table class="htable fk-list"><thead><tr><th>Číslo / vystaveno</th><th>Odběratel</th><th class="hide-m">Splatnost</th><th class="hide-m">Stav</th><th class="num">Částka</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="6" class="muted">${q ? 'Nic nenalezeno.' : 'Zatím žádné faktury.'}</td></tr>`}</tbody></table></div>`;
   }).join('');
   $('#view').innerHTML = `
     <section class="fk-manage"><button class="btn" data-go="suppliers">🏢 Dodavatelé (${state.suppliers.length})</button><button class="btn" data-go="customers">👥 Odběratelé (${state.customers.length})</button></section>
@@ -203,6 +204,20 @@ function openInvoice(id) {
   state.saveCustomer = true;
   state.view = 'edit';
   render();
+}
+/** Vystavit znovu: kopie faktury s novým číslem a dnešními daty (položky a odběratel zůstanou). */
+function duplicateInvoice(id) {
+  const src = state.invoices.find((i) => i.id === id);
+  if (!src) return;
+  const fresh = newDraft(src.supplierId);
+  const copy = JSON.parse(JSON.stringify(src));
+  ['id', 'number', 'vs', 'issueDate', 'taxDate', 'dueDate', 'sentAt', 'sentTo', 'paid', 'createdAt', 'updatedAt'].forEach((k) => { delete copy[k]; });
+  state.draft = { ...copy, id: fresh.id, number: fresh.number, vs: fresh.vs, issueDate: fresh.issueDate, taxDate: fresh.taxDate, dueDate: fresh.dueDate, issuer: fresh.issuer || copy.issuer };
+  state.draftNew = true;
+  state.autoNumber = true;
+  state.view = 'edit';
+  render();
+  toast(`Kopie faktury ${src.number} – zkontrolujte splatnost a položky, pak uložte.`);
 }
 function startNew(supplierId) {
   if (!state.suppliers.length) { toast('Nejdřív založte dodavatele.', true); openSupplier(null); return; }
@@ -279,6 +294,7 @@ function renderEdit() {
       <div class="fk-actions">
         ${!state.draftNew ? '<button class="btn danger" id="delInv" type="button">Smazat</button>' : ''}
         ${!state.draftNew ? `<label class="check"><input type="checkbox" id="fPaid" ${d.paid ? 'checked' : ''}> Zaplaceno</label>` : ''}
+        ${!state.draftNew ? '<button class="btn" id="dupInv" type="button" title="Nová faktura se stejným odběratelem a položkami">⧉ Vystavit znovu</button>' : ''}
         <span class="spacer"></span>
         <button class="btn" id="saveInv" type="button">💾 Uložit</button>
         <button class="btn" id="pdfInv" type="button">⬇ Stáhnout PDF</button>
@@ -442,6 +458,7 @@ function bindEdit() {
   $('#pdfInv').onclick = downloadPdf;
   $('#sendInv').onclick = sendInvoice;
   const del = $('#delInv'); if (del) del.onclick = deleteInvoice;
+  const dup = $('#dupInv'); if (dup) dup.onclick = () => duplicateInvoice(d.id);
   const paid = $('#fPaid'); if (paid) paid.onchange = async (e) => { d.paid = e.target.checked; if (await saveInvoice()) toast(d.paid ? 'Označeno jako zaplacené' : 'Označeno jako nezaplacené'); };
 }
 
@@ -685,6 +702,7 @@ $('#view').addEventListener('click', (e) => {
   const go = e.target.closest('[data-go]'); if (go) { state.view = go.dataset.go; render(); return; }
   const f = e.target.closest('[data-filter]'); if (f) { state.filter = f.dataset.filter; render(); return; }
   const n = e.target.closest('[data-new]'); if (n) { startNew(n.dataset.new); return; }
+  const dp = e.target.closest('[data-dup]'); if (dp) { duplicateInvoice(dp.dataset.dup); return; }
   const o = e.target.closest('[data-open]'); if (o) openInvoice(o.dataset.open);
 });
 $('#moreBtn').onclick = (e) => { e.stopPropagation(); $('#moreMenu').hidden = !$('#moreMenu').hidden; };
