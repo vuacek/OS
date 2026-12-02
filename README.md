@@ -65,3 +65,7 @@ V `os/index.html` přidejte do pole `APPS` řádek:
 ## Hotel provoz (/os/hotel)
 Měsíční příjmy hotelů (B, E, M/E4, L, R, S, N, H, P), proměnlivé a pevné výdaje, čistý zisk.
 Data v Upstash pod klíčem `hotel:data` (denní zálohy `hotel:zaloha:*`, 90 dní). Heslo = `OS_PASSWORD`.
+
+## Výdaje (/os/vydaje)
+Pravidelné platby (trvalé příkazy, pojištění, investice, splátky) – frekvence měsíčně/čtvrtletně/pololetně/ročně/jednorázově.
+Data v Upstash pod klíčem `vydaje:data`. Nejbližší platby se promítají do Nadcházejících událostí na domovské stránce.

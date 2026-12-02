@@ -15,6 +15,9 @@
     { name: 'DPH', day: 25, group: 'dan' },
     { name: 'Nájem Bílkova + Elišky', day: 25, group: 'najem' },
     { name: 'Nájem Žitná + Kozí/E4', day: 'last', group: 'najem' },
+  ];
+  // Splátky se zobrazují z aplikace Výdaje; tyto jen dokud v ní nic není.
+  const FALLBACK_PAYMENTS = [
     { name: 'Splátka ČSOB LY', day: 14, group: 'splatka', amount: 3019 },
     { name: 'Splátka ČSOB VU', day: 20, group: 'splatka', amount: 51203 },
     { name: 'Splátka ČSOB LY', day: 20, group: 'splatka', amount: 40688 },
@@ -42,16 +45,17 @@
     return isFinite(n) ? n : NaN;
   }
 
-  const st = { events: [], updatedAt: null, mode: 'server', api: null, expanded: false };
+  const st = { events: [], payments: [], updatedAt: null, mode: 'server', api: null, expanded: false };
+  const VY_GROUPS = { trvaly: 'Trvalý příkaz', pojisteni: 'Pojištění', investice: 'Investice', splatka: 'Splátka', jine: 'Výdaje' };
 
   /* ---------- server ---------- */
-  async function call(method, body) {
-    const list = st.api ? [st.api] : API_CANDIDATES;
+  async function call(method, body, name) {
+    const list = name ? ['api/' + name, '/os/api/' + name] : st.api ? [st.api] : API_CANDIDATES;
     let last = null;
     for (const url of list) {
       try {
         const r = await fetch(url, { method, cache: 'no-store', headers: { 'Content-Type': 'application/json', 'x-app-password': encodeURIComponent(pwd()) }, body: body ? JSON.stringify(body) : undefined });
-        if ((r.headers.get('content-type') || '').includes('json')) { st.api = url; return r; }
+        if ((r.headers.get('content-type') || '').includes('json')) { if (!name) st.api = url; return r; }
         last = r;
       } catch (e) { last = null; }
     }
@@ -74,6 +78,11 @@
       try { saved = JSON.parse(localStorage.getItem(LS_LOCAL) || 'null'); } catch { /* ignore */ }
       st.events = withIds(saved || DEFAULT_EVENTS);
     }
+    try {
+      const r = await call('GET', null, 'vydaje');
+      const j = r.ok ? await r.json() : {};
+      st.payments = Array.isArray(j.payments) ? j.payments : [];
+    } catch { st.payments = []; }
     render();
   }
 
@@ -117,7 +126,15 @@
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const to = new Date(today); to.setDate(to.getDate() + DAYS_AHEAD);
     const list = [];
-    st.events.forEach((ev) => occurrences(ev, today, to).forEach((d) => list.push({ ev, d, diff: Math.round((d - today) / 864e5) })));
+    const S = window.LyvusSchedule;
+    const pays = (st.payments.length ? st.payments : FALLBACK_PAYMENTS.map((p) => ({ ...p, freq: 'm' }))).filter((p) => p.active !== false);
+    // událost, která je zároveň platbou ve Výdajích (stejný den a částka), se nezobrazí dvakrát
+    const payKey = new Set(pays.map((p) => `${p.day}|${Number(p.amount) || 0}`));
+    st.events.forEach((ev) => {
+      if (ev.amount && !ev.date && payKey.has(`${ev.day}|${Number(ev.amount)}`)) return;
+      occurrences(ev, today, to).forEach((d) => list.push({ ev, d, diff: Math.round((d - today) / 864e5) }));
+    });
+    if (S) pays.forEach((p) => S.occurrences(p, today, to).forEach((d) => list.push({ ev: { ...p, label: VY_GROUPS[p.group] || 'Výdaje', fromVydaje: true }, d, diff: Math.round((d - today) / 864e5) })));
     return list.sort((a, b) => a.d - b.d || String(a.ev.name).localeCompare(String(b.ev.name), 'cs'));
   }
   const whenTxt = (n) => (n === 0 ? 'dnes' : n === 1 ? 'zítra' : n < 5 ? `za ${n} dny` : `za ${n} dní`);
@@ -134,7 +151,7 @@
     const rows = shown.map(({ ev, d, diff }) => `
       <li class="ev ${diff === 0 ? 'today' : diff <= 3 ? 'soon' : ''}">
         <span class="ev-date"><b>${d.getDate()}.${d.getMonth() + 1}.</b><i>${DNY[d.getDay()]}</i></span>
-        <span class="ev-name">${esc(ev.name)}<small>${esc(GROUPS[ev.group] || '')}<em class="ev-when-m"> · ${whenTxt(diff)}</em></small></span>
+        <span class="ev-name">${esc(ev.name)}<small>${esc(ev.fromVydaje ? ev.label : GROUPS[ev.group] || '')}<em class="ev-when-m"> · ${whenTxt(diff)}</em></small></span>
         <span class="ev-amt">${ev.amount ? fmtKc(ev.amount) : ''}</span>
         <span class="ev-when">${whenTxt(diff)}</span>
       </li>`).join('');
@@ -147,6 +164,7 @@
       ${list.length ? `<ul class="ev-list">${rows}</ul>` : '<p class="muted small">Během příštích 30 dní nic nečeká.</p>'}
       <div class="ev-foot">
         <span class="muted small">${sumWeek ? `Do 7 dní k úhradě: <b>${fmtKc(sumWeek)}</b> · ` : ''}${sumAll ? `do 30 dní: <b>${fmtKc(sumAll)}</b>` : ''}${st.mode === 'local' ? ' · <span class="ev-local">uloženo jen v tomto prohlížeči</span>' : ''}</span>
+        <a class="link-btn ev-vy" href="vydaje/">Platby ve Výdajích</a>
         ${list.length > SHOW_FIRST ? `<button type="button" class="link-btn" id="evMore">${st.expanded ? 'Méně' : `Zobrazit vše (${list.length})`}</button>` : ''}
       </div>`;
   }

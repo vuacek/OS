@@ -57,7 +57,7 @@
         <button type="button" class="x" data-close aria-label="Zavřít">×</button>
       </div>
       <div class="dlg-body">
-        <p class="muted small">Pravidelné události se opakují každý měsíc v zadaný den (31 nebo „poslední“ = poslední den měsíce). Jednorázové mají konkrétní datum. Částka je nepovinná.</p>
+        <p class="muted small">Pravidelné události se opakují každý měsíc v zadaný den (31 nebo „poslední“ = poslední den měsíce). Jednorázové mají konkrétní datum. Částka je nepovinná. Trvalé příkazy, pojištění, investice a splátky se přidávají v aplikaci <a href="vydaje/">Výdaje</a> a sem se promítají samy.</p>
         <div class="table-wrap ev-table"><table>
           <thead><tr><th>Název</th><th>Kdy</th><th>Den / datum</th><th>Skupina</th><th class="num">Částka</th><th></th></tr></thead>
           <tbody id="evRows"></tbody>
@@ -99,9 +99,18 @@
         note: 'příjmy − výdaje',
         theme: 'pink',
       },
+      {
+        name: 'Výdaje',
+        desc: 'Trvalé příkazy, pojištění, investice a splátky – měsíčně i za celý rok',
+        href: 'vydaje/',
+        icon: 'wallet',
+        note: 'pravidelné platby',
+        theme: 'amber',
+      },
     ];
 
     const ICONS = {
+      wallet: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M38 15V11a3 3 0 0 0-3-3H10a4 4 0 0 0 0 8h28a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H10a4 4 0 0 1-4-4V12"/><path d="M41 24h-8a4 4 0 0 0 0 8h8"/><circle cx="34" cy="28" r="0.6" fill="currentColor"/></svg>',
       hotel: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 42V10a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v32"/><path d="M32 20h7a2 2 0 0 1 2 2v20"/><path d="M5 42h38"/><path d="M15 15h3M22 15h3M15 22h3M22 22h3M15 29h3M22 29h3"/><path d="M17 42v-6h6v6"/></svg>',
       contract: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h15l9 9v27a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M29 5v9h9"/><path d="M18 22h14M18 28h14M18 34h7"/><path d="m29 35 3 3 6-7"/></svg>',
       cash: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 40h36"/><path d="M10 34V24M18 34V18M26 34V22M34 34V12"/><path d="m8 16 9-6 8 5 13-9"/><path d="M33 6h5v5"/></svg>',
@@ -186,6 +195,7 @@
     });
     start();
   </script>
+  <script src="assets/schedule.js"></script>
   <script src="assets/events.js"></script>
 </body>
 </html>

@@ -1,0 +1,30 @@
+/* Výdaje – doplňky (základ sdílí s aplikací Hotel) */
+.vy-filters { flex-wrap: wrap; gap: 8px 10px; }
+.vy-filters select { width: auto; }
+.vy-filters .chips { display: inline-flex; gap: 6px; flex-wrap: wrap; margin-left: 6px; }
+.htable tfoot td { background: rgba(162, 141, 109, 0.12); }
+.cellbtn:hover { background: rgba(162, 141, 109, 0.22); }
+.htable small.sub { display: block; color: var(--muted); font-size: 11.5px; font-weight: 500; margin-top: 1px; }
+.htable tr.inactive td { opacity: .45; }
+.htable .nowrap { white-space: nowrap; }
+.vy-group { margin-top: 14px; margin-bottom: 0; }
+.vy-group thead th:first-child { color: var(--accent-text); font-size: 13px; }
+.vy-grand { margin: 14px 24px 4px; display: flex; gap: 18px; justify-content: flex-end; align-items: baseline; flex-wrap: wrap; padding: 12px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-card); }
+.vy-grand span { color: var(--muted); margin-right: auto; }
+.vy-grand b { font-variant-numeric: tabular-nums; }
+.vchart .vb.hi { fill: var(--accent-text); }
+.vchart .vb.cur { stroke: #fff; stroke-width: 1.5; }
+.vchart .avgl { stroke: rgba(255, 255, 255, .45); stroke-dasharray: 5 5; stroke-width: 1.2; }
+.vy-next tr.mhead td { background: rgba(162, 141, 109, 0.10); color: var(--accent-text); font-weight: 700; font-size: 12.5px; text-transform: capitalize; }
+.vy-next tr.soon td:first-child b { color: var(--warn-text); }
+.vy-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; }
+.vy-grid .span2 { grid-column: span 2; }
+.vy-grid [hidden] { display: none !important; }
+#payDlg { width: min(760px, 96vw); }
+@media (max-width: 720px) {
+  .hide-m { display: none; }
+  .vy-grid { grid-template-columns: 1fr 1fr; }
+  .vy-grid .span2 { grid-column: span 2; }
+  .vy-grand { margin: 12px; }
+  .vy-filters .chips { margin-left: 0; }
+}

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <script>var p = location.pathname.replace(/index\.html$/, ''); if (!p.endsWith('/')) p += '/'; document.write('<base href="' + p + '">');</script>
+  <script src="../assets/idle.js"></script>
+  <title>Výdaje – Lyvus OS</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Lyvus OS">
+  <meta name="theme-color" content="#08131c">
+  <link rel="stylesheet" href="../assets/style-amber.css">
+  <link rel="stylesheet" href="../assets/os-amber.css">
+  <link rel="stylesheet" href="../hotel/hotel.css">
+  <link rel="stylesheet" href="vydaje.css">
+</head>
+<body>
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <a class="btn back-btn" href="../" title="Zpět na Lyvus OS">← Zpět</a>
+        <a href="../" title="Lyvus OS"><img class="logo-mark logo-img" src="../assets/logo-mark.png" alt="Lyvus OS"></a>
+        <h1>Výdaje</h1>
+        <span id="modeBadge" class="mode"></span>
+      </div>
+      <div class="actions">
+        <div class="dropdown">
+          <button class="btn" id="moreBtn" type="button">Data ▾</button>
+          <div class="menu" id="moreMenu" hidden>
+            <button type="button" data-act="seed">Načíst trvalé příkazy a splátky</button>
+            <button type="button" data-act="csv">Export plateb (CSV)</button>
+            <button type="button" data-act="backup">Stáhnout zálohu (JSON)</button>
+            <button type="button" data-act="restore">Obnovit ze zálohy…</button>
+          </div>
+        </div>
+        <button class="btn primary" id="addBtn" type="button">+ Přidat platbu</button>
+        <button class="btn logout-top" type="button" title="Odhlásit z Lyvus OS" onclick="['lyvus.os.pwd','cashflow.pwd','evidence.pwd'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.href='../';">⎋ Odhlásit</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <section class="cf-period vy-filters">
+      <span class="muted">Rok:</span><select id="yearSel"></select>
+      <span class="muted">Firma:</span><select id="companySel"></select>
+      <span class="chips" id="groupChips"></span>
+    </section>
+
+    <section class="stats hstats" id="stats"></section>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab" data-tab="list">Seznam plateb</button>
+      <button class="tab" data-tab="cal">Kalendář roku</button>
+      <button class="tab" data-tab="next">Nadcházející</button>
+    </nav>
+
+    <div id="view"></div>
+    <p class="legend" id="hint"></p>
+    <footer class="footer">© 2026 by Hoai Vu Nguyen</footer>
+  </div>
+
+  <!-- Platba -->
+  <dialog id="payDlg">
+    <form id="payForm" method="dialog">
+      <div class="dlg-head">
+        <h2 id="payTitle">Platba</h2>
+        <button type="button" class="x" data-close aria-label="Zavřít">×</button>
+      </div>
+      <div class="dlg-body">
+        <div class="vy-grid">
+          <label class="stack span2">Název<input name="name" required placeholder="např. PRE Bílkova, Pojištění Kooperativa"></label>
+          <label class="stack">Částka (Kč)<input name="amount" inputmode="decimal" required placeholder="0"></label>
+          <label class="stack">Skupina<select name="group"></select></label>
+          <label class="stack">Jak často<select name="freq"></select></label>
+          <label class="stack" data-show="rep">Den v měsíci<select name="day"></select></label>
+          <label class="stack" data-show="anchor">Měsíc platby<select name="month"></select></label>
+          <label class="stack" data-show="once">Datum<input name="date" type="date"></label>
+          <label class="stack span2">Firma<input name="company" list="companyList" placeholder="např. Lyvus Properties s.r.o."></label>
+          <label class="stack">Z účtu / banka<input name="account" placeholder="např. 19-2784000277/0100"></label>
+          <label class="stack" data-show="rep">Platí od (měsíc)<input name="from" type="month"></label>
+          <label class="stack" data-show="rep">Platí do (měsíc)<input name="to" type="month"></label>
+          <label class="stack span2">Poznámka<input name="note" placeholder="volitelné"></label>
+          <label class="check span2"><input type="checkbox" name="active" checked> Aktivní (počítá se do přehledů a upozornění)</label>
+        </div>
+        <datalist id="companyList"></datalist>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn danger" id="delBtn">Smazat</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-close>Zavřít</button>
+        <button type="submit" class="btn primary">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" hidden></div>
+  <div id="tip" class="tip" hidden></div>
+  <script src="../assets/schedule.js"></script>
+  <script src="vydaje.js"></script>
+</body>
+</html>

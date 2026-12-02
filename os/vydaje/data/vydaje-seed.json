@@ -1,0 +1,281 @@
+{
+ "payments": [
+  {
+   "id": "t1",
+   "name": "PRE Bílkova",
+   "amount": 13620,
+   "freq": "m",
+   "day": 7,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "19-2784000277/0100",
+   "active": true
+  },
+  {
+   "id": "t2",
+   "name": "PRE Plyn Elišky",
+   "amount": 4190,
+   "freq": "m",
+   "day": 10,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "19-2784000277/0100",
+   "active": true
+  },
+  {
+   "id": "t3",
+   "name": "PRE R",
+   "amount": 5390,
+   "freq": "m",
+   "day": 10,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "19-2784000277/0100",
+   "active": true
+  },
+  {
+   "id": "t4",
+   "name": "PRE Žitná",
+   "amount": 12620,
+   "freq": "m",
+   "day": 10,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "19-2784000277/0100",
+   "active": true
+  },
+  {
+   "id": "t5",
+   "name": "Účto",
+   "amount": 9075,
+   "freq": "m",
+   "day": 10,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "2800110960/2010",
+   "active": true
+  },
+  {
+   "id": "t6",
+   "name": "Štěpánská poplatky",
+   "amount": 7088,
+   "freq": "m",
+   "day": 15,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "266508020/0600",
+   "active": true
+  },
+  {
+   "id": "t7",
+   "name": "Plyn Nerudova 5",
+   "amount": 3000,
+   "freq": "m",
+   "day": 18,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "35-3600132/0800",
+   "active": true
+  },
+  {
+   "id": "t8",
+   "name": "Plyn Nerudova 4",
+   "amount": 5000,
+   "freq": "m",
+   "day": 18,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "35-3600132/0800",
+   "active": true
+  },
+  {
+   "id": "t9",
+   "name": "Plyn Nerudova 2",
+   "amount": 3300,
+   "freq": "m",
+   "day": 18,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "35-3600132/0800",
+   "active": true
+  },
+  {
+   "id": "t10",
+   "name": "Plyn Nerudova 3",
+   "amount": 2100,
+   "freq": "m",
+   "day": 18,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "35-3600132/0800",
+   "active": true
+  },
+  {
+   "id": "t11",
+   "name": "PRE Nerudova 5",
+   "amount": 1200,
+   "freq": "m",
+   "day": 19,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "19-2784000277/0100",
+   "active": true
+  },
+  {
+   "id": "t12",
+   "name": "PRE Nerudova 4",
+   "amount": 2090,
+   "freq": "m",
+   "day": 19,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "19-2784000277/0100",
+   "active": true
+  },
+  {
+   "id": "t13",
+   "name": "PRE Nerudova 3",
+   "amount": 1500,
+   "freq": "m",
+   "day": 19,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "19-2784000277/0100",
+   "active": true
+  },
+  {
+   "id": "t14",
+   "name": "PRE Nerudova 2",
+   "amount": 1740,
+   "freq": "m",
+   "day": 19,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "19-2784000277/0100",
+   "active": true,
+   "from": "2026-12",
+   "note": "Nový trvalý příkaz – první platba 19. 12. 2026"
+  },
+  {
+   "id": "t15",
+   "name": "PRE Nerudova 6",
+   "amount": 2510,
+   "freq": "m",
+   "day": 19,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "19-2784000277/0100",
+   "active": true
+  },
+  {
+   "id": "t16",
+   "name": "VN22",
+   "amount": 2917,
+   "freq": "m",
+   "day": 26,
+   "group": "trvaly",
+   "company": "Lyvus Properties s.r.o.",
+   "account": "7058747379/0800",
+   "active": true
+  },
+  {
+   "id": "s1",
+   "name": "Splátka ČSOB LY",
+   "amount": 3019,
+   "freq": "m",
+   "day": 14,
+   "group": "splatka",
+   "company": "",
+   "account": "ČSOB LY",
+   "active": true
+  },
+  {
+   "id": "s2",
+   "name": "Splátka ČSOB VU",
+   "amount": 51203,
+   "freq": "m",
+   "day": 20,
+   "group": "splatka",
+   "company": "",
+   "account": "ČSOB VU",
+   "active": true
+  },
+  {
+   "id": "s3",
+   "name": "Splátka ČSOB LY",
+   "amount": 40688,
+   "freq": "m",
+   "day": 20,
+   "group": "splatka",
+   "company": "",
+   "account": "ČSOB LY",
+   "active": true
+  },
+  {
+   "id": "s4",
+   "name": "Splátka RB1",
+   "amount": 55600,
+   "freq": "m",
+   "day": 21,
+   "group": "splatka",
+   "company": "",
+   "account": "RB1",
+   "active": true
+  },
+  {
+   "id": "s5",
+   "name": "Splátka RB 2",
+   "amount": 53032,
+   "freq": "m",
+   "day": 25,
+   "group": "splatka",
+   "company": "",
+   "account": "RB 2",
+   "active": true
+  },
+  {
+   "id": "s6",
+   "name": "Splátka RB VU",
+   "amount": 18919,
+   "freq": "m",
+   "day": 25,
+   "group": "splatka",
+   "company": "",
+   "account": "RB VU",
+   "active": true
+  },
+  {
+   "id": "s7",
+   "name": "Splátka RB LY",
+   "amount": 15538,
+   "freq": "m",
+   "day": 25,
+   "group": "splatka",
+   "company": "",
+   "account": "RB LY",
+   "active": true
+  },
+  {
+   "id": "s8",
+   "name": "Splátka Česká",
+   "amount": 75921,
+   "freq": "m",
+   "day": "last",
+   "group": "splatka",
+   "company": "",
+   "account": "Česká",
+   "active": true
+  },
+  {
+   "id": "s9",
+   "name": "Splátka Česká",
+   "amount": 36894,
+   "freq": "m",
+   "day": "last",
+   "group": "splatka",
+   "company": "",
+   "account": "Česká",
+   "active": true
+  }
+ ]
+}
