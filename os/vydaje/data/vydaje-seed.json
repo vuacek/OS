@@ -390,6 +390,54 @@
    "active": true,
    "from": "2027-01",
    "note": "Nový trvalý příkaz – první platba 10. 1. 2027"
+  },
+  {
+   "id": "h1",
+   "name": "Bobo ČSOB",
+   "amount": 500,
+   "freq": "w",
+   "weekday": 3,
+   "group": "trvaly",
+   "company": "Ing. Hoai Vu Nguyen",
+   "account": "321285721/0300",
+   "active": true,
+   "note": "z účtu 298821652/0300 (Premium Konto)"
+  },
+  {
+   "id": "h2",
+   "name": "Cyrrus Bibi",
+   "amount": 8500,
+   "freq": "m",
+   "day": 24,
+   "group": "trvaly",
+   "company": "Ing. Hoai Vu Nguyen",
+   "account": "219962132/0300",
+   "active": true,
+   "note": "z účtu 298821652/0300 (Premium Konto)"
+  },
+  {
+   "id": "h3",
+   "name": "Cyrrus Bobo",
+   "amount": 3000,
+   "freq": "m",
+   "day": 24,
+   "group": "trvaly",
+   "company": "Ing. Hoai Vu Nguyen",
+   "account": "219962132/0300",
+   "active": true,
+   "note": "z účtu 298821652/0300 (Premium Konto)"
+  },
+  {
+   "id": "h4",
+   "name": "PSSZ",
+   "amount": 6000,
+   "freq": "m",
+   "day": 20,
+   "group": "trvaly",
+   "company": "Ing. Hoai Vu Nguyen",
+   "account": "1011-7922091/0710",
+   "active": true,
+   "note": "z účtu 298821652/0300 (Premium Konto)"
   }
  ]
 }

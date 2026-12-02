@@ -30,7 +30,8 @@ function parseAmount(s) {
 }
 function lsGet(k, f) { try { const v = localStorage.getItem(k); return v == null ? f : JSON.parse(v); } catch { return f; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } }
-const dayTxt = (p) => (p.freq === 'once' ? (p.date ? p.date.split('-').reverse().map(Number).join('. ') : '') : p.day === 'last' ? 'posl. den' : `${p.day}.`);
+const WDAYS_ACC = ['neděli', 'pondělí', 'úterý', 'středu', 'čtvrtek', 'pátek', 'sobotu'];
+const dayTxt = (p) => (p.freq === 'w' ? `každou ${WDAYS_ACC[Number(p.weekday) || 0]}`.replace('každou pondělí', 'každé pondělí').replace('každou úterý', 'každé úterý').replace('každou čtvrtek', 'každý čtvrtek').replace('každou pátek', 'každý pátek') : p.freq === 'once' ? (p.date ? p.date.split('-').reverse().map(Number).join('. ') : '') : p.day === 'last' ? 'posl. den' : `${p.day}.`);
 const freqTxt = (p) => {
   const f = S.FREQ[p.freq] || '';
   if (p.freq === 'y') return `${f} (${MONTHS[(Number(p.month) || 1) - 1]})`;
@@ -140,8 +141,9 @@ function renderKpis() {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   let monthTot = 0, monthLeft = 0, restYear = 0;
   list.forEach((p) => {
-    const d = S.dateIn(p, y, refM);
-    if (d) { monthTot += Number(p.amount) || 0; if (y !== cy || d >= today) monthLeft += Number(p.amount) || 0; }
+    monthTot += S.amountIn(p, y, refM);
+    const mStart = new Date(y, refM - 1, 1), mEnd = new Date(y, refM, 0);
+    monthLeft += S.occurrences(p, y !== cy ? mStart : (today > mStart ? today : mStart), mEnd).length * (Number(p.amount) || 0);
     if (y === cy) S.occurrences(p, today, new Date(cy, 11, 31)).forEach(() => { restYear += Number(p.amount) || 0; });
   });
   const tiles = [
@@ -178,7 +180,7 @@ function renderList() {
   const order = Object.keys(GROUPS).filter((g) => byGroup[g]);
   let grand = 0, grandM = 0;
   const html = order.map((g) => {
-    const rows = byGroup[g].slice().sort((a, b) => (a.day === 'last' ? 32 : +a.day || 99) - (b.day === 'last' ? 32 : +b.day || 99) || a.name.localeCompare(b.name, 'cs'));
+    const rows = byGroup[g].slice().sort((a, b) => (a.freq === 'w' ? 0 : a.day === 'last' ? 32 : +a.day || 99) - (b.freq === 'w' ? 0 : b.day === 'last' ? 32 : +b.day || 99) || a.name.localeCompare(b.name, 'cs'));
     let sumM = 0, sumY = 0;
     const tr = rows.map((p) => {
       const on = p.active !== false;
@@ -269,12 +271,13 @@ let editId = null;
   pf.freq.innerHTML = Object.entries(S.FREQ).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   pf.day.innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}.</option>`).join('') + '<option value="last">poslední den</option>';
   pf.month.innerHTML = MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+  pf.weekday.innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) => `<option value="${d}">${['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'][d]}</option>`).join('');
 })();
 function syncFreq() {
   const f = pf.freq.value;
   dlg.querySelectorAll('[data-show]').forEach((el) => {
     const t = el.dataset.show;
-    el.hidden = t === 'once' ? f !== 'once' : t === 'anchor' ? !['q', 'h', 'y'].includes(f) : f === 'once';
+    el.hidden = t === 'once' ? f !== 'once' : t === 'anchor' ? !['q', 'h', 'y'].includes(f) : t === 'week' ? f !== 'w' : t === 'mday' ? (f === 'once' || f === 'w') : f === 'once';
   });
   const lbl = dlg.querySelector('[data-show="anchor"]');
   if (lbl) lbl.firstChild.textContent = f === 'y' ? 'Měsíc platby' : 'První měsíc v roce';
@@ -290,6 +293,7 @@ function openPay(id) {
   pf.freq.value = p.freq || 'm';
   pf.day.value = String(p.day || 1);
   pf.month.value = String(p.month || 1);
+  pf.weekday.value = String(p.weekday ?? 3);
   pf.date.value = p.date || '';
   pf.company.value = p.company || '';
   pf.account.value = p.account || '';
@@ -314,7 +318,8 @@ pf.addEventListener('submit', async (e) => {
   };
   if (f === 'once') p.date = pf.date.value;
   else {
-    p.day = pf.day.value === 'last' ? 'last' : Number(pf.day.value);
+    if (f === 'w') p.weekday = Number(pf.weekday.value);
+    else p.day = pf.day.value === 'last' ? 'last' : Number(pf.day.value);
     if (['q', 'h', 'y'].includes(f)) p.month = Number(pf.month.value);
     if (pf.from.value) p.from = pf.from.value;
     if (pf.to.value) p.to = pf.to.value;
