@@ -41,11 +41,36 @@
       <div class="now" aria-live="off"><span id="nowTime" class="now-time"></span><span id="nowDate" class="now-date"></span></div>
       <p class="muted">Vyberte aplikaci.</p>
     </section>
+    <section class="events-card" id="events" hidden></section>
     <section class="app-grid" id="apps"></section>
   </main>
 
   <footer class="footer">© 2026 by Hoai Vu Nguyen</footer>
   </div>
+
+  <!-- Úprava událostí -->
+  <dialog id="evDlg" class="ev-dlg">
+    <form id="evForm" method="dialog">
+      <div class="dlg-head">
+        <h2>Nadcházející události</h2>
+        <button type="button" class="x" data-close aria-label="Zavřít">×</button>
+      </div>
+      <div class="dlg-body">
+        <p class="muted small">Pravidelné události se opakují každý měsíc v zadaný den (31 nebo „poslední“ = poslední den měsíce). Jednorázové mají konkrétní datum. Částka je nepovinná.</p>
+        <div class="table-wrap ev-table"><table>
+          <thead><tr><th>Název</th><th>Kdy</th><th>Den / datum</th><th>Skupina</th><th class="num">Částka</th><th></th></tr></thead>
+          <tbody id="evRows"></tbody>
+        </table></div>
+        <p><button type="button" class="btn" id="evAdd">+ Přidat událost</button></p>
+      </div>
+      <div class="dlg-foot">
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-close>Zrušit</button>
+        <button type="submit" class="btn primary">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" hidden></div>
 
   <script>
     // Seznam aplikací – novou aplikaci přidáte dalším řádkem.
@@ -126,6 +151,7 @@
       document.body.classList.remove('checking');
       if (next) { location.replace(next); return; }
       document.body.classList.remove('locked');
+      if (window.osEvents) window.osEvents.load();
     }
     function lock(msg) {
       document.body.classList.remove('checking');
@@ -159,5 +185,6 @@
     });
     start();
   </script>
+  <script src="assets/events.js"></script>
 </body>
 </html>
