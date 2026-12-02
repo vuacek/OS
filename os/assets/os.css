@@ -157,3 +157,32 @@ body.checking #loginScreen { visibility: hidden; }
 .app-tile.pink .app-icon { background: linear-gradient(160deg, #C18EA1 0%, #A16E81 50%, #704555 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 4px 0 #462531, 0 12px 26px rgba(161, 110, 129, 0.45); }
 .app-tile.pink:hover { border-color: rgba(161, 110, 129, 0.55); box-shadow: var(--shadow-card), 0 24px 46px rgba(0, 0, 0, 0.5), 0 0 30px rgba(161, 110, 129, 0.22); }
 .app-tile.pink .app-note { color: #D8B6C3; background: rgba(161, 110, 129, 0.18); border-color: rgba(161, 110, 129, 0.35); }
+
+/* menší logo a dlaždice – na mobilu dvě aplikace vedle sebe */
+.dash { padding-top: 26px; }
+.hero-logo { margin-bottom: 8px; }
+.hero-logo img { width: min(230px, 56vw); }
+.app-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 230px)); gap: 18px; margin-top: 20px; }
+.app-tile { padding: 18px; gap: 8px; }
+.app-icon { width: 54px; height: 54px; border-radius: 15px; }
+.app-icon svg { width: 30px; height: 30px; }
+.app-name { font-size: 16.5px; }
+.app-desc { font-size: 12.5px; }
+@media (max-width: 600px) {
+  .dash { padding: 16px 12px 6px; }
+  .hero-logo img { width: 150px; }
+  .dash-hello h2 { font-size: 22px; margin: 0; }
+  .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .app-tile { padding: 14px 12px; gap: 6px; border-radius: 16px; }
+  .app-icon { width: 44px; height: 44px; border-radius: 13px; }
+  .app-icon svg { width: 25px; height: 25px; }
+  .app-name { font-size: 15px; line-height: 1.25; }
+  .app-desc { font-size: 11.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .app-note { font-size: 10.5px; padding: 1px 7px; margin-top: 2px; }
+}
+@media (max-width: 600px) {
+  body:not(.locked) .topbar { flex-wrap: nowrap; padding: 10px 12px; }
+  .topbar #clock { display: none; }
+  .topbar .actions .btn { padding: 6px 11px; font-size: 13px; }
+  .dash-hello p { margin: 4px 0 0; }
+}
