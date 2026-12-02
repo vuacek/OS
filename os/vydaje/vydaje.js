@@ -50,6 +50,12 @@ const visible = () => state.payments.filter((p) =>
   (!state.company || (state.company === NO_COMPANY ? !p.company : p.company === state.company)) &&
   (!state.group || p.group === state.group));
 const active = (list) => list.filter((p) => p.active !== false);
+/** Průměr na měsíc za příštích 12 měsíců (respektuje začátek a konec platby). */
+function avg12(p) {
+  let t = 0, y = now.getFullYear(), m = now.getMonth() + 1;
+  for (let i = 0; i < 12; i++) { t += S.amountIn(p, y, m); m++; if (m > 12) { m = 1; y++; } }
+  return t / 12;
+}
 
 /* ---------- server ---------- */
 async function apiFetch(url, method, body) {
@@ -135,7 +141,7 @@ function renderFilters() {
 function renderKpis() {
   const list = active(visible());
   const y = state.year, cy = now.getFullYear(), cm = now.getMonth() + 1;
-  const monthly = list.reduce((t, p) => t + S.nominalYear(p), 0) / 12;
+  const monthly = list.reduce((t, p) => t + avg12(p), 0);
   const yearTot = list.reduce((t, p) => t + S.perYear(p, y), 0);
   const refM = y === cy ? cm : 1;
   const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -147,7 +153,7 @@ function renderKpis() {
     if (y === cy) S.occurrences(p, today, new Date(cy, 11, 31)).forEach(() => { restYear += Number(p.amount) || 0; });
   });
   const tiles = [
-    [fmtKc(monthly), 'Pravidelně za měsíc (průměr)'],
+    [fmtKc(monthly), 'Průměrně za měsíc (příštích 12 měsíců)'],
     [fmtKc(yearTot), `Celkem za rok ${y}`],
     [fmtKc(monthTot), `${MONTHS[refM - 1]} ${y} · zbývá zaplatit ${fmtKc(monthLeft)}`],
     y === cy ? [fmtKc(restYear), `Zbývá zaplatit do konce roku ${cy}`] : [`${list.length}`, 'Aktivních plateb'],
@@ -185,7 +191,7 @@ function renderList() {
     const tr = rows.map((p) => {
       const on = p.active !== false;
       const yAmt = S.perYear(p, y);
-      if (on) { sumM += S.nominalYear(p) / 12; sumY += yAmt; }
+      if (on) { sumM += avg12(p); sumY += yAmt; }
       return `<tr class="mrow ${on ? '' : 'inactive'}" data-edit="${esc(p.id)}">
         <td><b>${esc(p.name)}</b>${p.company ? `<small class="sub">${esc(p.company)}</small>` : ''}${p.note ? `<small class="sub">${esc(p.note)}</small>` : ''}</td>
         <td class="muted nowrap hide-m">${esc(p.account || '')}</td>
