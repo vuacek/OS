@@ -73,4 +73,5 @@ Data v Upstash pod klíčem `vydaje:data`. Nejbližší platby se promítají do
 ## Fakturace (/os/fakturace)
 Dodavatelé, odběratelé (ARES podle IČO), faktury CZ/EN/DE s QR platbou (SPAYD), PDF ke stažení, odeslání e-mailem
 (přes SMTP schránky z aplikace 123Sídla – `/api/evidence/send-mail`). Číselná řada per dodavatel (RRRR, RR, MM, ####).
-Data v Upstash pod klíčem `fakturace:data`. QR kód: QRCode for JavaScript (c) Kazuhiko Arase, MIT – `os/assets/qrcode.js`.
+Data v Upstash pod klíčem `fakturace:data`.
+Serverové funkce OS jsou sloučené v `api/os.js` (limit 12 funkcí na bezplatném Vercelu); kód je v `lib/handlers/`. QR kód: QRCode for JavaScript (c) Kazuhiko Arase, MIT – `os/assets/qrcode.js`.

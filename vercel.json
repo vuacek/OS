@@ -18,6 +18,22 @@
       "destination": "/api/evidence/:path*"
     },
     {
+      "source": "/os/api/:fn(auth|cashflow|hotel|events|vydaje|fakturace|ares)",
+      "destination": "/api/os?fn=:fn"
+    },
+    {
+      "source": "/os/api/:fn(auth|cashflow|hotel|events|vydaje|fakturace|ares)/",
+      "destination": "/api/os?fn=:fn"
+    },
+    {
+      "source": "/api/:fn(auth|cashflow|hotel|events|vydaje|fakturace|ares)",
+      "destination": "/api/os?fn=:fn"
+    },
+    {
+      "source": "/api/:fn(auth|cashflow|hotel|events|vydaje|fakturace|ares)/",
+      "destination": "/api/os?fn=:fn"
+    },
+    {
       "source": "/os/api/:path*",
       "destination": "/api/:path*"
     }
