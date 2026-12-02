@@ -273,15 +273,31 @@ function renderStats() {
   const last12 = sumRange(l12from, n);
   const prevYtd = sumRange(ym(y - 1, 1), ym(y - 1, m));
   const ch = change(ytd, prevYtd);
+  // přehled za vybraný měsíc (výchozí aktuální), šipkami ‹ › se přepíná
+  const km = state.kpiMonth || n;
+  const mSum = sumRange(km, km), mPrev = sumRange(ymAdd(km, -12), ymAdd(km, -12));
+  const mCh = change(mSum, mPrev);
+  const MES = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+  const monthTile = `<div class="stat month-tile" style="cursor:default">
+    <span class="mt-nav"><button type="button" class="mt-btn" data-km="-1" aria-label="Předchozí měsíc">‹</button><b>${MES[ymM(km) - 1]} ${ymY(km)}</b><button type="button" class="mt-btn" data-km="1" aria-label="Další měsíc">›</button></span>
+    <span class="n">${fmtKc(mSum)}</span>
+    <span class="l">${mSum ? `Za měsíc · vs ${ymLabel(ymAdd(km, -12))} (${fmtKc(mPrev)}) <b class="${mCh === null ? '' : mCh >= 0 ? 'kpi-up' : 'kpi-down'}">${pctTxt(mCh)}</b>` : `Zatím bez částek · ${ymLabel(ymAdd(km, -12))} bylo ${fmtKc(mPrev)}`}${km !== n ? ' · <button type="button" class="link-btn" data-km="0">zpět na aktuální</button>' : ''}</span></div>`;
   const tiles = [
     [fmtKc(ytd), `Od začátku roku · 01.01.${y} – ${today}`, 'good'],
     [fmtKc(last12), `Posledních 12 měsíců · ${ymLabel(l12from)} – ${ymLabel(n)}`, ''],
     [fmtKc(last12 / 12), 'Průměr měsíčně · posledních 12 měsíců', ''],
     [pctTxt(ch), `Oproti loňsku · 1–${m}/${y} vs 1–${m}/${y - 1} (${fmtKc(prevYtd)})`, ch === null ? '' : ch >= 0 ? 'up' : 'down'],
   ];
-  $('#stats').innerHTML = tiles.map(([v, l, c]) =>
+  $('#stats').innerHTML = monthTile + tiles.map(([v, l, c]) =>
     `<div class="stat ${c === 'good' ? 'good' : ''}" style="cursor:default"><span class="n ${c === 'up' ? 'kpi-up' : c === 'down' ? 'kpi-down' : ''}">${v}</span><span class="l">${l}</span></div>`).join('');
 }
+document.getElementById('stats').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-km]');
+  if (!b) return;
+  const d = +b.dataset.km;
+  state.kpiMonth = d === 0 ? null : ymAdd(state.kpiMonth || nowYm(), d);
+  renderStats();
+});
 
 const subjName = () => '';          // subjekt má jen jeden název
 const subjLabel = (code) => code;

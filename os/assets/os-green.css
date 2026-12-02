@@ -157,3 +157,9 @@ td.cellbtn:hover { background: rgba(111, 160, 132, 0.22) !important; outline: 1p
   .topbar .actions { gap: 6px; }
   .topbar .actions .btn { padding: 6px 10px; font-size: 13px; }
 }
+
+/* přehled za měsíc */
+.month-tile .mt-nav { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; font-size: 12.5px; color: var(--accent-text); text-transform: capitalize; }
+.mt-btn { background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--text); border-radius: 8px; width: 26px; height: 24px; cursor: pointer; font-size: 15px; line-height: 1; }
+.mt-btn:hover { background: rgba(255,255,255,.12); }
+.month-tile .l .link-btn { font-size: inherit; }
