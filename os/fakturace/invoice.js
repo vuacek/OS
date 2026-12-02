@@ -86,7 +86,8 @@
   const W = 1654, H = 2339, PX = W / 210;       // A4 při 200 dpi, PX = pixelů na mm
   const mm = (v) => v * PX;
   const FONT = '"Helvetica Neue", Helvetica, Arial, "Segoe UI", sans-serif';
-  const ACCENT = '#7a4b3e', INK = '#1d2329', MUTED = '#6b7480', LINE = '#d9dde2', SOFT = '#f4f1ef';
+  // černobílá, jednoduchá faktura
+  const ACCENT = '#000000', INK = '#111111', MUTED = '#555555', LINE = '#bbbbbb', SOFT = '#ffffff';
 
   function font(ctx, size, weight) { ctx.font = `${weight || 400} ${mm(size * 0.3528)}px ${FONT}`; }   // size v bodech
   function text(ctx, s, x, y, o = {}) {
@@ -152,7 +153,6 @@
     let ctx = newPage();
 
     // Hlavička
-    box(ctx, 0, 0, 210, 4, ACCENT);
     text(ctx, vatPayer ? t.taxInvoice : t.invoice, L, 22, { size: 20, weight: 700, color: INK });
     text(ctx, `${t.no} ${inv.number || ''}`, R, 22, { size: 16, weight: 700, color: ACCENT, align: 'right' });
     text(ctx, sup.name || '', L, 29, { size: 9.5, color: MUTED });
@@ -210,7 +210,7 @@
       ? [{ k: 'desc', x: L, w: 74 }, { k: 'qty', x: 112, a: 'right' }, { k: 'unit', x: 114 }, { k: 'price', x: 146, a: 'right' }, { k: 'vatRate', x: 160, a: 'right' }, { k: 'total', x: R, a: 'right' }]
       : [{ k: 'desc', x: L, w: 96 }, { k: 'qty', x: 128, a: 'right' }, { k: 'unit', x: 130 }, { k: 'price', x: 162, a: 'right' }, { k: 'total', x: R, a: 'right' }];
     const head = (yy) => {
-      box(ctx, L - 2, yy - 5, R - L + 4, 7.5, SOFT);
+      hline(ctx, L, R, yy - 5, INK, 2); hline(ctx, L, R, yy + 2.5, INK, 2);
       cols.forEach((c) => text(ctx, c.k === 'total' ? (vatPayer ? t.base : t.total) : t[c.k], c.x, yy, { size: 8, weight: 700, color: MUTED, align: c.a || 'left' }));
       return yy + 8;
     };
@@ -220,7 +220,7 @@
       const descW = cols[0].w;
       const dl = wrap(ctx, it.desc || '', descW, 9.5);
       const hRow = Math.max(1, dl.length) * 4.7 + 2.6;
-      if (y + hRow > bottomLimit) { ctx = newPage(); box(ctx, 0, 0, 210, 4, ACCENT); text(ctx, `${t.invoice} ${t.no} ${inv.number || ''}`, L, 16, { size: 10, weight: 700, color: MUTED }); y = head(26); }
+      if (y + hRow > bottomLimit) { ctx = newPage(); text(ctx, `${t.invoice} ${t.no} ${inv.number || ''}`, L, 16, { size: 10, weight: 700, color: MUTED }); y = head(26); }
       dl.forEach((s, i) => text(ctx, s, L, y + i * 4.7, { size: 9.5 }));
       const b = r2((Number(it.qty) || 0) * (Number(it.price) || 0));
       cols.slice(1).forEach((c) => {
@@ -238,7 +238,7 @@
 
     // Součty
     const need = Math.max(vatPayer ? 22 + Object.keys(tot.byRate).length * 5 : 18, qrData ? 40 : 0);
-    if (y + need > 272) { ctx = newPage(); box(ctx, 0, 0, 210, 4, ACCENT); y = 26; }
+    if (y + need > 272) { ctx = newPage(); y = 26; }
     y += 2;
     const yTot = y;
     if (qrData) {
@@ -259,9 +259,10 @@
       });
       y += 1;
     }
-    box(ctx, 108, y, R - 108 + 2, 12, ACCENT);
-    text(ctx, t.totalDue, 112, y + 8, { size: 10.5, weight: 700, color: '#fff' });
-    text(ctx, money(tot.total, lang, cur), R - 2, y + 8.3, { size: 14, weight: 700, color: '#fff', align: 'right' });
+    hline(ctx, 108, R, y, INK, 3);
+    text(ctx, t.totalDue, 108, y + 8, { size: 10.5, weight: 700 });
+    text(ctx, money(tot.total, lang, cur), R, y + 8.3, { size: 14, weight: 700, align: 'right' });
+    hline(ctx, 108, R, y + 12, INK, 3);
     y += 20;
     if (qrData) y = Math.max(y, yTot + 42);
 

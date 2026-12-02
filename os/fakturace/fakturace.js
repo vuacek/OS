@@ -284,6 +284,7 @@ function renderEdit() {
         <button class="btn" id="pdfInv" type="button">⬇ Stáhnout PDF</button>
         <button class="btn primary" id="sendInv" type="button">✉ Odeslat</button>
       </div>
+      <p class="muted small" id="mailInfo"></p>
       ${d.sentAt ? `<p class="muted small">Odesláno ${czDate(d.sentAt.slice(0, 10))} na ${esc(d.sentTo || '')}.</p>` : ''}
     </div>
     <div class="fk-preview"><div class="fk-preview-head"><b>Náhled</b><span class="muted small" id="prevInfo"></span></div><div id="prevPages"></div></div>
@@ -291,6 +292,22 @@ function renderEdit() {
   bindEdit();
   refreshTotals();
   schedulePreview(0);
+  showMailInfo(sup);
+}
+let mailCfg = null;
+async function showMailInfo(sup) {
+  const el = $('#mailInfo');
+  if (!el) return;
+  if (!mailCfg) {
+    try {
+      const r = await fetch(MAIL_URL, { cache: 'no-store', headers: { 'x-app-password': encodeURIComponent(state.pwd) } });
+      mailCfg = r.ok ? await r.json() : { configured: false };
+    } catch { mailCfg = { configured: false }; }
+  }
+  const addr = (/<([^>]+)>/.exec(mailCfg.from || '') || [])[1] || mailCfg.from || '';
+  el.innerHTML = mailCfg.configured
+    ? `✉ Odešle se z adresy <b>${esc(addr)}</b> jménem <b>${esc(sup.name || '')}</b>${sup.email ? `, odpovědi přijdou na <b>${esc(sup.email)}</b>` : ''}. Kopie přijde i vám.`
+    : '✉ Odesílací schránka zatím není nastavená – tlačítko Odeslat stáhne PDF a otevře e-mail v telefonu, kam fakturu přiložíte.';
 }
 
 function itemsHtml(d, sup) {
@@ -514,7 +531,7 @@ async function sendInvoice() {
     const r = await fetch(MAIL_URL, {
       method: 'POST', cache: 'no-store',
       headers: { 'Content-Type': 'application/json', 'x-app-password': encodeURIComponent(state.pwd) },
-      body: JSON.stringify({ to: d.email, subject, text, copyToMe: true, attachments: [{ filename: fileName(d), data: await blobToB64(blob), contentType: 'application/pdf' }] }),
+      body: JSON.stringify({ to: d.email, subject, text, copyToMe: true, fromName: sup.name, replyTo: sup.email || '', attachments: [{ filename: fileName(d), data: await blobToB64(blob), contentType: 'application/pdf' }] }),
     });
     const j = await r.json().catch(() => ({}));
     if (r.ok) {

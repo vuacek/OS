@@ -37,11 +37,15 @@ module.exports = async function handler(req, res) {
       host: smtp.host, port: smtp.port, secure: smtp.port === 465,
       auth: { user: smtp.user, pass: smtp.pass },
     });
+    // Fakturace: jméno odesílatele = dodavatel, odpovědi jdou na e-mail dodavatele (adresa odesílatele zůstává schránka).
+    const addr = (/<([^>]+)>/.exec(smtp.from || '') || [])[1] || smtp.user;
+    const fromName = String(body.fromName || '').replace(/["<>\r\n]/g, '').trim().slice(0, 100);
+    const replyTo = isEmail(body.replyTo) ? String(body.replyTo).trim() : smtp.user;
     const info = await transporter.sendMail({
-      from: smtp.from,
+      from: fromName ? `"${fromName}" <${addr}>` : smtp.from,
       to,
-      bcc: body.copyToMe ? smtp.user : undefined,
-      replyTo: smtp.user,
+      bcc: body.copyToMe ? [smtp.user, isEmail(body.replyTo) ? String(body.replyTo).trim() : null].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i) : undefined,
+      replyTo,
       subject: String(body.subject || '').slice(0, 300),
       text: String(body.text || ''),
       attachments: atts.map((a) => ({
