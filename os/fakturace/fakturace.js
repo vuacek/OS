@@ -497,11 +497,13 @@ async function deleteInvoice() {
 }
 
 /* ---------- PDF a e-mail ---------- */
-/** Název souboru: nejdřív dodavatel, pak „Faktura“ (podle jazyka) a číslo – např. „Lyvus Marketing s.r.o. - Faktura 20260001.pdf“. */
+/** Název souboru: zkrácený dodavatel (bez s.r.o. apod.), „Faktura“ a číslo – např. Lyvus_Marketing_Faktura_20260001.pdf */
 const fileName = (d) => {
   const sup = supById(d.supplierId) || {};
-  const word = INV.T[d.lang || 'cs'].invoice;
-  return `${sup.name ? sup.name + ' - ' : ''}${word} ${d.number}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + '.pdf';
+  const short = String(sup.name || '')
+    .replace(/,?\s*(s\.\s*r\.\s*o\.|spol\.\s*s\s*r\.\s*o\.|a\.\s*s\.|v\.\s*o\.\s*s\.|k\.\s*s\.|z\.\s*s\.|o\.\s*p\.\s*s\.|gmbh|ltd\.?|s\.\s*e\.)\s*$/i, '');
+  const parts = [short, INV.T[d.lang || 'cs'].invoice, d.number].map((x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9.-]+/g, '_').replace(/^_+|_+$/g, '')).filter(Boolean);
+  return parts.join('_') + '.pdf';
 };
 function pdfBlob() {
   const d = state.draft, sup = supById(d.supplierId) || {};
