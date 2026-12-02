@@ -15,8 +15,8 @@
 .vchart .vb.hi { fill: var(--accent-text); }
 .vchart .vb.cur { stroke: #fff; stroke-width: 1.5; }
 .vchart .avgl { stroke: rgba(255, 255, 255, .45); stroke-dasharray: 5 5; stroke-width: 1.2; }
-.vy-next tr.mhead td { background: rgba(162, 141, 109, 0.10); color: var(--accent-text); font-weight: 700; font-size: 12.5px; text-transform: capitalize; }
-.vy-next tr.soon td:first-child b { color: var(--warn-text); }
+.vy-next tr.mhead td, .vy-list tr.mhead td { background: rgba(162, 141, 109, 0.10); color: var(--accent-text); font-weight: 700; font-size: 12.5px; text-transform: capitalize; }
+.vy-next tr.soon td:first-child b, .vy-list tr.soon td:first-child b { color: var(--warn-text); }
 .vy-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; }
 .vy-grid .span2 { grid-column: span 2; }
 .vy-grid [hidden] { display: none !important; }

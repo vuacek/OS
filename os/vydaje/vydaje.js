@@ -141,22 +141,25 @@ function renderFilters() {
 function renderKpis() {
   const list = active(visible());
   const y = state.year, cy = now.getFullYear(), cm = now.getMonth() + 1;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
   const monthly = list.reduce((t, p) => t + avg12(p), 0);
   const yearTot = list.reduce((t, p) => t + S.perYear(p, y), 0);
   const refM = y === cy ? cm : 1;
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  let monthTot = 0, monthLeft = 0, restYear = 0;
+  let monthTot = 0, monthLeft = 0, ytd = 0;
+  const ytdEnd = y < cy ? new Date(y, 11, 31) : today;
   list.forEach((p) => {
+    const a = Number(p.amount) || 0;
     monthTot += S.amountIn(p, y, refM);
     const mStart = new Date(y, refM - 1, 1), mEnd = new Date(y, refM, 0);
-    monthLeft += S.occurrences(p, y !== cy ? mStart : (today > mStart ? today : mStart), mEnd).length * (Number(p.amount) || 0);
-    if (y === cy) S.occurrences(p, today, new Date(cy, 11, 31)).forEach(() => { restYear += Number(p.amount) || 0; });
+    monthLeft += S.occurrences(p, y !== cy ? mStart : (today > mStart ? today : mStart), mEnd).length * a;
+    if (y <= cy) ytd += S.occurrences(p, new Date(y, 0, 1), ytdEnd).length * a;
   });
+  const ytdLbl = y < cy ? `Zaplaceno za celý rok ${y}` : y === cy ? `Zaplaceno od začátku roku · 1. 1. – ${today.getDate()}. ${today.getMonth() + 1}. ${y}` : `Od začátku roku ${y} · zatím nic`;
   const tiles = [
-    [fmtKc(monthly), 'Průměrně za měsíc (příštích 12 měsíců)'],
-    [fmtKc(yearTot), `Celkem za rok ${y}`],
+    [`${nf0.format(Math.round(monthly))} Kč`, 'Měsíčně se platí (průměr příštích 12 měsíců)'],
     [fmtKc(monthTot), `${MONTHS[refM - 1]} ${y} · zbývá zaplatit ${fmtKc(monthLeft)}`],
-    y === cy ? [fmtKc(restYear), `Zbývá zaplatit do konce roku ${cy}`] : [`${list.length}`, 'Aktivních plateb'],
+    [fmtKc(ytd), ytdLbl],
+    [fmtKc(yearTot), `Celkem za rok ${y}`],
   ];
   $('#stats').innerHTML = tiles.map(([v, l], i) => `<div class="stat ${i === 0 ? 'good' : ''}" style="cursor:default"><span class="n">${v}</span><span class="l">${esc(l)}</span></div>`).join('');
 }
@@ -178,37 +181,44 @@ function render() {
   else renderList();
 }
 
+/** Nejbližší termín platby od dneška (nebo null). */
+function nextDate(p) {
+  if (p.active === false) return null;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const to = new Date(today); to.setDate(to.getDate() + 400);
+  return S.occurrences(p, today, to)[0] || null;
+}
 function renderList() {
-  const list = visible();
   const y = state.year;
-  const byGroup = {};
-  list.forEach((p) => { (byGroup[p.group] = byGroup[p.group] || []).push(p); });
-  const order = Object.keys(GROUPS).filter((g) => byGroup[g]);
-  let grand = 0, grandM = 0;
-  const html = order.map((g) => {
-    const rows = byGroup[g].slice().sort((a, b) => (a.freq === 'w' ? 0 : a.day === 'last' ? 32 : +a.day || 99) - (b.freq === 'w' ? 0 : b.day === 'last' ? 32 : +b.day || 99) || a.name.localeCompare(b.name, 'cs'));
-    let sumM = 0, sumY = 0;
-    const tr = rows.map((p) => {
-      const on = p.active !== false;
-      const yAmt = S.perYear(p, y);
-      if (on) { sumM += avg12(p); sumY += yAmt; }
-      return `<tr class="mrow ${on ? '' : 'inactive'}" data-edit="${esc(p.id)}">
-        <td><b>${esc(p.name)}</b>${p.company ? `<small class="sub">${esc(p.company)}</small>` : ''}${p.note ? `<small class="sub">${esc(p.note)}</small>` : ''}</td>
-        <td class="muted nowrap hide-m">${esc(p.account || '')}</td>
-        <td class="nowrap">${dayTxt(p)}</td>
-        <td class="muted hide-m">${esc(freqTxt(p))}${on ? '' : ' · neaktivní'}</td>
-        <td class="num strong">${fmtN(p.amount)}</td>
-        <td class="num muted">${fmtN(yAmt)}</td></tr>`;
-    }).join('');
-    grand += sumY; grandM += sumM;
-    return `<div class="table-wrap vy-group"><table class="htable">
-      <thead><tr><th>${GROUPS[g]} <span class="muted">(${rows.length})</span></th><th class="hide-m">Účet</th><th>Den</th><th class="hide-m">Frekvence</th><th class="num">Částka</th><th class="num">Za rok ${y}</th></tr></thead>
-      <tbody>${tr}</tbody>
-      <tfoot><tr><td>Celkem ${GROUPS[g].toLowerCase()}</td><td class="hide-m"></td><td></td><td class="hide-m muted">≈ ${fmtKc(sumM)} / měsíc</td><td class="num"></td><td class="num">${fmtN(sumY)}</td></tr></tfoot>
-    </table></div>`;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const rows = visible().map((p) => ({ p, d: nextDate(p) }))
+    .sort((a, b) => (a.d ? a.d.getTime() : Infinity) - (b.d ? b.d.getTime() : Infinity) || a.p.name.localeCompare(b.p.name, 'cs'));
+  let sumM = 0, sumY = 0, curMonth = null;
+  const tr = rows.map(({ p, d }) => {
+    const on = p.active !== false;
+    const yAmt = S.perYear(p, y);
+    if (on) { sumM += avg12(p); sumY += yAmt; }
+    const diff = d ? Math.round((d - today) / 864e5) : null;
+    const mk = d ? d.getFullYear() * 100 + d.getMonth() : 'x';
+    let head = '';
+    if (mk !== curMonth) {
+      curMonth = mk;
+      head = `<tr class="mhead"><td colspan="6">${d ? `${MONTHS[d.getMonth()]} ${d.getFullYear()}` : 'Bez dalšího termínu / neaktivní'}</td></tr>`;
+    }
+    return `${head}<tr class="mrow ${on ? '' : 'inactive'} ${diff !== null && diff <= 3 ? 'soon' : ''}" data-edit="${esc(p.id)}">
+      <td class="nowrap">${d ? `<b>${d.getDate()}. ${d.getMonth() + 1}.</b> <span class="muted">${DNY[d.getDay()]}</span><small class="sub">${diff === 0 ? 'dnes' : diff === 1 ? 'zítra' : `za ${diff} ${diff < 5 ? 'dny' : 'dní'}`}</small>` : '<span class="muted">–</span>'}</td>
+      <td><b>${esc(p.name)}</b><small class="sub">${esc(GROUPS[p.group] || '')}${p.company ? ' · ' + esc(p.company) : ''}${on ? '' : ' · neaktivní'}</small></td>
+      <td class="muted nowrap hide-m">${esc(p.account || '')}</td>
+      <td class="muted hide-m">${esc(freqTxt(p))} · ${esc(dayTxt(p))}</td>
+      <td class="num strong">${fmtN(p.amount)}</td>
+      <td class="num muted hide-m">${fmtN(yAmt)}</td></tr>`;
   }).join('');
-  $('#view').innerHTML = html + (order.length > 1 ? `<div class="vy-grand"><span>Všechny skupiny</span><b>≈ ${fmtKc(grandM)} / měsíc</b><b>${fmtKc(grand)} za rok ${y}</b></div>` : '');
-  $('#hint').textContent = 'Kliknutím na platbu ji upravíte. Frekvenci (měsíčně, čtvrtletně, ročně…) nastavíte v detailu platby.';
+  $('#view').innerHTML = `<div class="table-wrap vy-group"><table class="htable vy-list">
+    <thead><tr><th>Příští platba</th><th>Platba</th><th class="hide-m">Účet</th><th class="hide-m">Kdy</th><th class="num">Částka</th><th class="num hide-m">Za rok ${y}</th></tr></thead>
+    <tbody>${tr}</tbody>
+    <tfoot><tr><td colspan="2">Celkem ${rows.length} plateb · ≈ ${nf0.format(Math.round(sumM))} Kč měsíčně</td><td class="hide-m"></td><td class="hide-m"></td><td class="num"></td><td class="num hide-m">${fmtN(sumY)}</td></tr></tfoot>
+  </table></div>`;
+  $('#hint').textContent = 'Seřazeno podle nejbližšího termínu. Kliknutím na platbu ji upravíte. Skupinu nebo firmu vyberete nahoře.';
 }
 
 function renderCal() {
