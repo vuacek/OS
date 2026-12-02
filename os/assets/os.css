@@ -152,3 +152,8 @@ body:not(.locked) #loginScreen { display: none; }
 .login-card p.muted { text-align: center; }
 .topbar .actions { display: flex; align-items: center; gap: 14px; }
 body.checking #loginScreen { visibility: hidden; }
+
+/* Hotel provoz – tlumená růžová */
+.app-tile.pink .app-icon { background: linear-gradient(160deg, #C18EA1 0%, #A16E81 50%, #704555 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 4px 0 #462531, 0 12px 26px rgba(161, 110, 129, 0.45); }
+.app-tile.pink:hover { border-color: rgba(161, 110, 129, 0.55); box-shadow: var(--shadow-card), 0 24px 46px rgba(0, 0, 0, 0.5), 0 0 30px rgba(161, 110, 129, 0.22); }
+.app-tile.pink .app-note { color: #D8B6C3; background: rgba(161, 110, 129, 0.18); border-color: rgba(161, 110, 129, 0.35); }

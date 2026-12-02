@@ -1,0 +1,82 @@
+/* Hotel provoz – doplňky k růžovému tématu */
+#view > .chart-card, #view .chart-grid > .chart-card, #view > .stats-ctl, #view > .stats-kpis, #view > .empty {
+  margin: 14px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow-card); padding: 6px 18px 16px;
+}
+#view > .stats-ctl { padding: 12px 18px; }
+#view > .stats-kpis { padding: 14px; }
+#view > .table-wrap { margin-top: 14px; margin-bottom: 14px; }
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 0; }
+.chart-grid > .chart-card { margin: 14px 24px; }
+@media (min-width: 900px) {
+  #view .chart-grid { padding: 0 12px; }
+  #view .chart-grid > .chart-card { margin: 14px 12px; }
+}
+.hstats { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+
+/* graf obrat / náklady / zisk */
+.vchart .vb.inc { fill: var(--accent); }
+.vchart .vb.exp { fill: #66707F; }
+.vchart .vb.negbar { fill: var(--bad-text); opacity: .8; }
+.vchart .zero { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.2; }
+.vchart .pline { fill: none; stroke: #F1D9E2; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.vchart .pdot { fill: #F1D9E2; stroke: #1a1216; stroke-width: 2; }
+.vchart .pdot.neg { fill: var(--bad-text); }
+.vlegend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 6px; color: var(--muted); font-size: 12.5px; }
+.vlegend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.lg-inc { background: var(--accent); }
+.lg-exp { background: #66707F; }
+.lg-pr { background: #F1D9E2; height: 4px !important; border-radius: 2px !important; vertical-align: 3px !important; }
+
+/* tabulky */
+.htable th, .htable td { cursor: default; }
+.htable th.num, .htable td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.htable td.strong { font-weight: 700; }
+.htable tfoot td { font-weight: 700; background: rgba(161, 110, 129, 0.10); border-bottom: 0; }
+.htable tfoot tr.share td { font-weight: 500; color: var(--muted); background: transparent; }
+.htable tr.mrow { cursor: pointer; }
+.htable tr.empty-row td { opacity: .45; }
+.htable .neg { color: var(--bad-text); }
+.cellbtn { all: unset; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+.cellbtn:hover { background: rgba(161, 110, 129, 0.22); }
+.htable.admin td { padding: 6px 8px; }
+.htable.admin tbody tr { cursor: default; }
+.htable.admin tbody tr:hover td { background: transparent; }
+.htable.admin .acts { text-align: right; white-space: nowrap; }
+.inl { width: 100%; min-width: 90px; }
+.inl.num { text-align: right; }
+.btn.sm { padding: 4px 9px; font-size: 12.5px; margin-left: 4px; }
+.addrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.addrow input { flex: 1; min-width: 160px; }
+
+/* dialog zadání měsíce */
+dialog.wide { width: min(980px, 96vw); }
+.head-month { display: inline-flex; gap: 6px; margin-left: 14px; }
+.head-month select { width: auto; }
+.head-month input { width: 90px; }
+.dlg-head { display: flex; align-items: center; }
+.dlg-head h2 { margin-right: 4px; }
+.hsec { margin-bottom: 18px; }
+.hsec h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 10px; font-size: 14px; color: var(--accent-text); }
+.hsec h3 .sum { color: var(--text); font-variant-numeric: tabular-nums; }
+.hgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 12px; }
+.hfield { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.hfield input { text-align: right; font-variant-numeric: tabular-nums; }
+.hfield input[data-prefill] { color: var(--accent-text); font-style: italic; }
+.hfield input.invalid { border-color: var(--bad-text) !important; box-shadow: 0 0 0 2px rgba(239, 68, 68, .25); }
+.htotals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 16px; }
+.htotals > div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow-card); }
+.htotals span { color: var(--muted); font-size: 12.5px; }
+.htotals b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.htotals .profit { border-color: rgba(161, 110, 129, 0.5); }
+.htotals b.neg { color: var(--bad-text); }
+
+@media (max-width: 720px) {
+  #view > .chart-card, #view .chart-grid > .chart-card, #view > .stats-ctl, #view > .stats-kpis, #view > .empty, .chart-grid > .chart-card { margin: 12px; padding: 6px 12px 12px; }
+  .chart-grid { grid-template-columns: 1fr; }
+  .htotals { grid-template-columns: 1fr; }
+  .htotals b { font-size: 18px; }
+  .hgrid { grid-template-columns: repeat(2, 1fr); }
+  .dlg-head { flex-wrap: wrap; }
+  .head-month { margin: 8px 0 0; order: 3; width: 100%; }
+}

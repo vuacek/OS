@@ -61,3 +61,7 @@ V `os/index.html` přidejte do pole `APPS` řádek:
 ```js
 { name: 'Název', desc: 'Popis', href: 'https://…', icon: 'cash', note: 'poznámka' },
 ```
+
+## Hotel provoz (/os/hotel)
+Měsíční příjmy hotelů (B, E, M/E4, L, R, S, N, H, P), proměnlivé a pevné výdaje, čistý zisk.
+Data v Upstash pod klíčem `hotel:data` (denní zálohy `hotel:zaloha:*`, 90 dní). Heslo = `OS_PASSWORD`.

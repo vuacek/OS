@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <script>var p = location.pathname.replace(/index\.html$/, ''); if (!p.endsWith('/')) p += '/'; document.write('<base href="' + p + '">');</script>
+  <title>Hotel provoz – Lyvus OS</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Lyvus OS">
+  <meta name="theme-color" content="#08131c">
+  <link rel="stylesheet" href="../assets/style-pink.css">
+  <link rel="stylesheet" href="../assets/os-pink.css">
+  <link rel="stylesheet" href="hotel.css">
+</head>
+<body>
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <a href="../" title="Lyvus OS"><img class="logo-mark logo-img" src="../assets/logo-mark.png" alt="Lyvus OS"></a>
+        <h1>Hotel provoz</h1>
+        <span id="modeBadge" class="mode"></span>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" data-go="stats">📊 Statistiky</button>
+        <div class="dropdown">
+          <button class="btn" id="moreBtn" type="button">Data ▾</button>
+          <div class="menu" id="moreMenu" hidden>
+            <button type="button" data-act="settings">⚙ Hotely a výdaje</button>
+            <button type="button" data-act="csv">Export po měsících (CSV)</button>
+            <button type="button" data-act="backup">Stáhnout zálohu (JSON)</button>
+            <button type="button" data-act="restore">Obnovit ze zálohy…</button>
+            <hr>
+            <button type="button" data-act="logout" id="logoutBtn">Odhlásit</button>
+          </div>
+        </div>
+        <button class="btn primary" id="addBtn" type="button">+ Zadat měsíc</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <section class="cf-period">
+      <span class="muted">Období:</span>
+      <span class="grp"><select id="fromM"></select><input id="fromY" type="number" min="2000" max="2100"></span>
+      <span class="muted">–</span>
+      <span class="grp"><select id="toM"></select><input id="toY" type="number" min="2000" max="2100"></span>
+      <button class="chip" data-preset="default" title="Aktuální rok; v lednu až květnu i celý minulý rok">Výchozí</button>
+      <button class="chip" data-preset="year">Tento rok</button>
+      <button class="chip" data-preset="lastyear">Minulý rok</button>
+      <button class="chip" data-preset="last12">Posledních 12 měsíců</button>
+      <button class="chip" data-preset="all">Vše</button>
+    </section>
+
+    <section class="stats hstats" id="stats"></section>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab" data-tab="dash">Přehled</button>
+      <button class="tab" data-tab="stats">📊 Statistiky</button>
+      <button class="tab" data-tab="settings">⚙ Hotely a výdaje</button>
+    </nav>
+
+    <div id="view"></div>
+    <p class="legend" id="hint"></p>
+    <footer class="footer">© 2026 by Hoai Vu Nguyen</footer>
+  </div>
+
+  <!-- Zadání měsíce -->
+  <dialog id="monthDlg" class="wide">
+    <form id="monthForm" method="dialog">
+      <div class="dlg-head">
+        <h2>Zadat měsíc</h2>
+        <span class="grp head-month"><select name="m"></select><input name="y" type="number" min="2000" max="2100"></span>
+        <button type="button" class="x" data-close aria-label="Zavřít">×</button>
+      </div>
+      <div class="dlg-body">
+        <p id="monthInfo" class="muted small"></p>
+        <section class="hsec">
+          <h3>Příjmy hotelů <span class="sum" id="sumInc"></span></h3>
+          <div class="hgrid" id="incGrid"></div>
+        </section>
+        <section class="hsec">
+          <h3>Proměnlivé výdaje <span class="sum" id="sumVar"></span></h3>
+          <div class="hgrid" id="varGrid"></div>
+        </section>
+        <section class="hsec">
+          <h3>Pevné výdaje <span class="sum" id="sumFix"></span></h3>
+          <p class="muted small">Předvyplněné z minulého měsíce. Pokud se částka změnila, stačí ji přepsat.</p>
+          <div class="hgrid" id="fixGrid"></div>
+        </section>
+        <section class="htotals">
+          <div><span>Celkové příjmy</span><b id="totInc">0 Kč</b></div>
+          <div><span>Celkové výdaje</span><b id="totExp">0 Kč</b></div>
+          <div class="profit"><span>Čistý zisk</span><b id="totProfit">0 Kč</b></div>
+        </section>
+        <label class="stack">Poznámka k měsíci<input name="note" placeholder="volitelné"></label>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn danger" id="clearMonthBtn">Smazat měsíc</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-close>Zavřít</button>
+        <button type="submit" class="btn primary">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" hidden></div>
+  <div id="tip" class="tip" hidden></div>
+  <script src="hotel.js"></script>
+</body>
+</html>
