@@ -85,3 +85,15 @@ dialog.wide { width: min(980px, 96vw); }
 
 .logout-top { opacity: .85; }
 @media (max-width: 600px) { .logout-top { padding: 6px 10px; font-size: 13px; } }
+
+.back-btn { text-decoration: none; display: inline-flex; align-items: center; margin-right: 4px; }
+@media (max-width: 600px) { .back-btn { padding: 6px 10px; font-size: 13px; } }
+
+@media (max-width: 600px) {
+  .topbar .brand { flex-wrap: nowrap; gap: 8px; min-width: 0; }
+  .topbar .brand .logo-img, .topbar .brand .os-home { display: none; }
+  .topbar .brand h1 { font-size: 19px; white-space: nowrap; }
+  .topbar .brand .mode { font-size: 11px; padding: 2px 8px; white-space: nowrap; }
+  .topbar .actions { gap: 6px; }
+  .topbar .actions .btn { padding: 6px 10px; font-size: 13px; }
+}
