@@ -82,3 +82,6 @@ dialog.wide { width: min(980px, 96vw); }
 }
 .htable .off { opacity: .45; }
 .htable th.off { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.3); }
+
+.logout-top { opacity: .85; }
+@media (max-width: 600px) { .logout-top { padding: 6px 10px; font-size: 13px; } }

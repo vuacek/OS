@@ -142,3 +142,6 @@ td.cellbtn:hover { background: rgba(111, 160, 132, 0.22) !important; outline: 1p
 .dash-hello { text-align: center; }
 
 .app-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 280px)); justify-content: center; }
+
+.logout-top { opacity: .85; }
+@media (max-width: 600px) { .logout-top { padding: 6px 10px; font-size: 13px; } }

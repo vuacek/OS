@@ -344,3 +344,6 @@ button.resend:hover { transform: rotate(180deg); filter: brightness(1.25); }
 }
 .os-home { display: block; width: 38px; height: 38px; border-radius: 11px; object-fit: cover; background: #08131c; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
 .brand { display: flex; align-items: center; gap: 12px; }
+
+.logout-top { opacity: .85; }
+@media (max-width: 600px) { .logout-top { padding: 6px 10px; font-size: 13px; } }
