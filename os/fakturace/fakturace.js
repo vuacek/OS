@@ -497,11 +497,16 @@ async function deleteInvoice() {
 }
 
 /* ---------- PDF a e-mail ---------- */
-const fileName = (d) => `Faktura_${String(d.number).replace(/[^\w.-]+/g, '_')}.pdf`;
+/** Název souboru: nejdřív dodavatel, pak „Faktura“ (podle jazyka) a číslo – např. „Lyvus Marketing s.r.o. - Faktura 20260001.pdf“. */
+const fileName = (d) => {
+  const sup = supById(d.supplierId) || {};
+  const word = INV.T[d.lang || 'cs'].invoice;
+  return `${sup.name ? sup.name + ' - ' : ''}${word} ${d.number}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + '.pdf';
+};
 function pdfBlob() {
   const d = state.draft, sup = supById(d.supplierId) || {};
   const r = INV.render(d, sup);
-  return INV.pdf(r.pages, `${INV.T[d.lang || 'cs'].invoice} ${d.number}`);
+  return INV.pdf(r.pages, fileName(d).replace(/\.pdf$/, ''));
 }
 async function downloadPdf() {
   if (!(await saveInvoice())) return;
@@ -516,9 +521,9 @@ function mailTexts(d, sup) {
   const total = INV.money(INV.totals(d, !!sup.vatPayer).total, d.lang, d.currency);
   const due = INV.dateTxt(d.dueDate, d.lang);
   const who = d.issuer || sup.issuer || '';
-  if (d.lang === 'en') return { subject: `Invoice ${d.number} – ${sup.name}`, text: `Dear Sir or Madam,\n\nplease find attached invoice No. ${d.number} for ${total}, due on ${due}.\n\nKind regards\n${who}\n${sup.name}` };
-  if (d.lang === 'de') return { subject: `Rechnung ${d.number} – ${sup.name}`, text: `Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie die Rechnung Nr. ${d.number} über ${total}, fällig am ${due}.\n\nMit freundlichen Grüßen\n${who}\n${sup.name}` };
-  return { subject: `Faktura ${d.number} – ${sup.name}`, text: `Dobrý den,\n\nv příloze zasíláme fakturu č. ${d.number} na částku ${total} se splatností ${due}.\n\nS pozdravem\n${who}\n${sup.name}` };
+  if (d.lang === 'en') return { subject: `${sup.name} – Invoice ${d.number}`, text: `Dear Sir or Madam,\n\nplease find attached invoice No. ${d.number} for ${total}, due on ${due}.\n\nKind regards\n${who}\n${sup.name}` };
+  if (d.lang === 'de') return { subject: `${sup.name} – Rechnung ${d.number}`, text: `Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie die Rechnung Nr. ${d.number} über ${total}, fällig am ${due}.\n\nMit freundlichen Grüßen\n${who}\n${sup.name}` };
+  return { subject: `${sup.name} – Faktura ${d.number}`, text: `Dobrý den,\n\nv příloze zasíláme fakturu č. ${d.number} na částku ${total} se splatností ${due}.\n\nS pozdravem\n${who}\n${sup.name}` };
 }
 async function sendInvoice() {
   const d = state.draft, sup = supById(d.supplierId) || {};
