@@ -12,13 +12,6 @@
       "schedule": "0 6 * * *"
     }
   ],
-  "redirects": [
-    {
-      "source": "/",
-      "destination": "/os/",
-      "permanent": false
-    }
-  ],
   "rewrites": [
     {
       "source": "/os/evidence/api/:path*",
@@ -27,6 +20,21 @@
     {
       "source": "/os/api/:path*",
       "destination": "/api/:path*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive, nosnippet"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
     }
   ]
 }
