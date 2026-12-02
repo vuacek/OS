@@ -1,12 +1,32 @@
 {
   "framework": null,
   "buildCommand": "",
+  "functions": {
+    "api/evidence/check-mail.js": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/evidence/check-mail",
+      "schedule": "0 6 * * *"
+    }
+  ],
   "redirects": [
-    { "source": "/", "destination": "/os/", "permanent": false }
+    {
+      "source": "/",
+      "destination": "/os/",
+      "permanent": false
+    }
   ],
   "rewrites": [
-    { "source": "/os/api/:path*", "destination": "/api/:path*" },
-    { "source": "/os/evidence", "destination": "https://sprava-nu.vercel.app/" },
-    { "source": "/os/evidence/:path*", "destination": "https://sprava-nu.vercel.app/:path*" }
+    {
+      "source": "/os/evidence/api/:path*",
+      "destination": "/api/evidence/:path*"
+    },
+    {
+      "source": "/os/api/:path*",
+      "destination": "/api/:path*"
+    }
   ]
 }

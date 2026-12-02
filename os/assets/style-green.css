@@ -338,3 +338,8 @@ button.resend:hover { transform: rotate(180deg); filter: brightness(1.25); }
 }
 .col-move button:disabled { opacity: .25; cursor: default; }
 .stat.good .n { color: var(--ok-text); text-shadow: 0 0 18px rgba(34, 197, 94, 0.45), 0 2px 0 rgba(0, 0, 0, 0.5); }
+
+/* iPhone: písmo v polích min. 16 px, jinak Safari při ťuknutí do pole stránku přiblíží */
+@media (max-width: 900px), (pointer: coarse) {
+  input, select, textarea { font-size: 16px !important; }
+}

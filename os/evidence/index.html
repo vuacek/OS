@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Evidence smluv</title>
+  <script>
+    // Funguje na vlastní adrese i pod libovolnou cestou jiného webu (/admin, /evidence, /os/evidence…)
+    (function () {
+      var p = location.pathname.replace(/index\.html$/, '');
+      if (!p.endsWith('/')) p += '/';
+      document.write('<base href="' + p + '">');
+    })();
+  </script>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Přihlášení -->
+  <div id="loginScreen" class="login" hidden>
+    <form id="loginForm" class="login-card">
+      <h1>Evidence smluv</h1>
+      <p class="muted">Zadejte heslo pro přístup.</p>
+      <input type="password" id="loginPwd" placeholder="Heslo" autocomplete="current-password" required>
+      <p id="loginError" class="error"></p>
+      <button class="btn primary" type="submit">Přihlásit</button>
+      <p class="footer">© 2026 by Hoai Vu Nguyen</p>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <a href="../" title="Lyvus OS"><img class="os-home" src="../assets/logo-mark.png" alt="Lyvus OS"></a>
+        <h1>Evidence smluv</h1>
+        <span id="modeBadge" class="mode"></span>
+      </div>
+      <div class="actions">
+        <input type="search" id="search" placeholder="Hledat (název, IČO, jednatel, e-mail…)">
+        <div class="dropdown">
+          <button class="btn" id="colsBtn" type="button">Sloupce ▾</button>
+          <div class="menu" id="colsMenu" hidden></div>
+        </div>
+        <div class="dropdown">
+          <button class="btn" id="moreBtn" type="button">Data ▾</button>
+          <div class="menu" id="moreMenu" hidden>
+            <button type="button" data-act="csv">Export do CSV (Excel)</button>
+            <button type="button" data-act="backup">Stáhnout zálohu (JSON)</button>
+            <button type="button" data-act="restore">Obnovit ze zálohy…</button>
+            <hr>
+            <button type="button" data-act="settings">Nastavení smluv a e-mailů…</button>
+            <hr>
+            <button type="button" data-act="logout" id="logoutBtn">Odhlásit</button>
+          </div>
+        </div>
+        <button class="btn" id="mailBtn" type="button" title="Robot projde nové e-maily a z poptávek vytvoří karty">📧 Zkontrolovat e-maily</button>
+        <button class="btn" id="pasteBtn" type="button" title="Vložit text e-mailu a vytvořit z něj kartu">Vložit e-mail</button>
+        <button class="btn primary" id="addBtn" type="button">+ Nový klient</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <section class="stats" id="stats"></section>
+
+    <div class="toolbar">
+      <span id="filterInfo" class="muted"></span>
+      <label class="check"><input type="checkbox" id="showArchived"> Zobrazit ukončené</label>
+    </div>
+
+    <div class="table-wrap">
+      <table id="table">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+      <p id="empty" class="empty" hidden></p>
+    </div>
+
+    <p class="legend">
+      <span class="sw m3"></span> smlouva končí do 3 měsíců
+      <span class="sw m1"></span> smlouva končí do 1 měsíce
+      <span class="sw ended"></span> smlouva skončila (zprůhledněno)
+      <span class="sw inquiry"></span> nová poptávka
+      <span class="legend-sep">·</span>
+      Stav: <span class="pill st-crit">Kritické</span> jednat hned <span class="pill st-warn">Pozor</span> doplnit / hlídat <span class="pill st-ok">OK</span> v pořádku
+    </p>
+
+    <footer class="footer">© 2026 by Hoai Vu Nguyen</footer>
+  </div>
+
+  <!-- Formulář klienta -->
+  <dialog id="dlg">
+    <form id="clientForm" method="dialog">
+      <div class="dlg-head">
+        <h2 id="dlgTitle">Nový klient</h2>
+        <button type="button" class="x" id="dlgClose" aria-label="Zavřít">×</button>
+      </div>
+
+      <div class="dlg-body">
+        <div id="cardStatus" class="card-status"></div>
+        <fieldset>
+          <legend>Klient</legend>
+          <label class="span2">Název / Jméno *<input name="nazev" required></label>
+          <label>Stav
+            <select name="stav">
+              <option value="Klient">Klient</option>
+              <option value="Poptávka">Poptávka (nový zájemce)</option>
+            </select>
+          </label>
+          <span></span>
+          <label>IČO
+            <span class="row">
+              <input name="ico" inputmode="numeric" maxlength="10">
+              <button type="button" class="btn small" id="aresBtn" title="Doplnit název, sídlo a jednatele z obchodního rejstříku">Načíst z ARES</button>
+            </span>
+          </label>
+          <label>Jméno jednatele<input name="jednatel"></label>
+          <label class="span2">Adresa sídla klienta<input name="sidlo" placeholder="ulice č.p./č.o., PSČ obec"></label>
+          <label>Telefon<input name="telefon" type="tel"></label>
+          <label>E-mail<input name="email" type="email"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Smlouva a platba</legend>
+          <label>Číslo smlouvy<input name="cisloSmlouvy"></label>
+          <label>Připomenutí prodloužení odesláno<input name="pripomenuto" type="date"></label>
+          <label>Smlouva odeslána klientovi<input name="smlouvaOdeslana" type="date"></label>
+          <span></span>
+          <label>Smlouva od<input name="smlouvaOd" type="date"></label>
+          <label>Smlouva do<input name="smlouvaDo" type="date"></label>
+          <label>Cena (Kč)<input name="cena" type="number" min="0" step="1"></label>
+          <label>Období ceny
+            <select name="obdobiCeny">
+              <option value="">—</option>
+              <option>měsíčně</option>
+              <option>čtvrtletně</option>
+              <option>ročně</option>
+              <option>za celou smlouvu</option>
+              <option>jednorázově</option>
+            </select>
+          </label>
+          <label>Stav platby
+            <select name="stavPlatby">
+              <option value="">—</option>
+              <option>Zaplaceno</option>
+              <option>Nezaplaceno</option>
+              <option>Částečně zaplaceno</option>
+              <option>Po splatnosti</option>
+            </select>
+          </label>
+          <label class="check inline"><input type="checkbox" name="ukonceno"> Ukončená spolupráce (archiv)</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Kontrola AML</legend>
+          <label>Kontrola AML
+            <select name="aml">
+              <option value="">—</option>
+              <option value="OK">OK</option>
+              <option value="Ne">Ne</option>
+            </select>
+          </label>
+          <label>Datum poslední kontroly<input name="posledniKontrola" type="date"></label>
+          <label>Interval kontroly (měsíce)<input name="intervalKontroly" type="number" min="1" step="1" placeholder="např. 12"></label>
+          <label>Datum příští kontroly
+            <span class="row">
+              <input name="dalsiKontrola" type="date">
+              <button type="button" class="btn small" id="recalcBtn" title="Poslední kontrola + interval">Přepočítat</button>
+            </span>
+          </label>
+          <div class="span2"><button type="button" class="btn small" id="checkTodayBtn">✓ Kontrola provedena dnes</button></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Poznámka</legend>
+          <label class="span2"><textarea name="poznamka" rows="5"></textarea></label>
+        </fieldset>
+      </div>
+
+      <div class="dlg-foot">
+        <button type="button" class="btn danger" id="deleteBtn">Smazat</button>
+        <button type="button" class="btn" id="remindBtn" title="Otevře e-mail s připomenutím konce smlouvy">✉ Připomenout prodloužení</button>
+        <button type="button" class="btn" id="contractBtn" title="Vytvoří smlouvu s údaji z karty">📄 Vytvořit smlouvu</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="cancelBtn">Zrušit</button>
+        <button type="submit" class="btn primary">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Vytvoření smlouvy -->
+  <dialog id="contractDlg">
+    <form id="contractForm" method="dialog">
+      <div class="dlg-head">
+        <h2>Vytvořit smlouvu</h2>
+        <button type="button" class="x" data-close aria-label="Zavřít">×</button>
+      </div>
+      <div class="dlg-body">
+        <div id="contractClient" class="client-box"></div>
+        <fieldset>
+          <legend>Klient ve smlouvě</legend>
+          <label>Právní forma<input name="pravniForma" placeholder="např. společnost s ručením omezeným"></label>
+          <label>Funkce zástupce<input name="funkce" placeholder="např. jednatel"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Délka a cena</legend>
+          <label>Smlouva od<input name="od" type="date" required></label>
+          <label>Délka smlouvy
+            <select name="delkaVolba">
+              <option value="12">12 měsíců</option>
+              <option value="24">24 měsíců</option>
+              <option value="36">36 měsíců</option>
+              <option value="jina">jiná délka…</option>
+            </select>
+          </label>
+          <label id="jinaDelkaWrap" hidden>Počet měsíců<input name="delkaJina" type="number" min="1" step="1"></label>
+          <label>Smlouva do<input name="do" type="date" required></label>
+          <label>Cena za měsíc vč. DPH (Kč)<input name="cenaMesic" type="number" min="0" step="1"></label>
+          <label>Cena celkem<input name="cenaCelkem" readonly tabindex="-1"></label>
+          <label>Číslo smlouvy (do evidence)<input name="cisloSmlouvy"></label>
+          <label class="check inline span2"><input type="checkbox" name="ulozit" checked> Uložit do karty klienta (číslo smlouvy, od–do, cena, stav Klient)</label>
+        </fieldset>
+        <p class="muted small" id="templateInfo"></p>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn" data-close>Zavřít</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="contractPrintBtn">Náhled, tisk / PDF</button>
+        <button type="submit" class="btn">Stáhnout Word (.docx)</button>
+        <button type="button" class="btn primary" id="contractSendBtn">✉ Odeslat e-mailem</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Odeslání smlouvy e-mailem -->
+  <dialog id="sendDlg">
+    <form id="sendForm" method="dialog">
+      <div class="dlg-head">
+        <h2>Odeslat smlouvu e-mailem</h2>
+        <button type="button" class="x" data-close aria-label="Zavřít">×</button>
+      </div>
+      <div class="dlg-body">
+        <label class="stack">Komu<input name="to" type="text" required placeholder="email@klienta.cz"></label>
+        <label class="stack">Předmět<input name="subject" required></label>
+        <label class="stack">Text<textarea name="text" rows="11"></textarea></label>
+        <div class="attach" id="sendAttach"></div>
+        <label class="check" style="margin-top:10px"><input type="checkbox" name="copyToMe" checked> Poslat kopii i mně</label>
+        <p class="muted small" id="sendFrom"></p>
+      </div>
+      <div class="dlg-foot">
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-close>Zrušit</button>
+        <button type="submit" class="btn primary" id="sendSubmit">Odeslat</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Nastavení -->
+  <dialog id="settingsDlg">
+    <form id="settingsForm" method="dialog">
+      <div class="dlg-head">
+        <h2>Nastavení smluv a e-mailů</h2>
+        <button type="button" class="x" data-close aria-label="Zavřít">×</button>
+      </div>
+      <div class="dlg-body">
+        <fieldset id="mailboxSet">
+          <legend>E-mailová schránka</legend>
+          <p class="span2 muted small">Z této schránky robot čte poptávky a odesílají se z ní smlouvy. Heslo se ukládá zašifrovaně.</p>
+          <label>Poskytovatel
+            <select id="mbPreset">
+              <option value="">— vyberte —</option>
+              <option value="gmail">Gmail / Google Workspace</option>
+              <option value="seznam">Seznam.cz</option>
+              <option value="vlastni">Jiný (vlastní server)</option>
+            </select>
+          </label>
+          <label>Jméno odesílatele<input name="mbFromName" placeholder="123Sídla.cz"></label>
+          <label>E-mail<input name="mbUser" type="email" placeholder="info@123sidla.cz" autocomplete="off"></label>
+          <label>Heslo<input name="mbPass" type="password" autocomplete="new-password" placeholder="••••••••"></label>
+          <label>Server pro příjem (IMAP)<input name="mbImapHost" placeholder="imap.gmail.com"></label>
+          <label>Port IMAP<input name="mbImapPort" inputmode="numeric" placeholder="993"></label>
+          <label>Server pro odesílání (SMTP)<input name="mbSmtpHost" placeholder="smtp.gmail.com"></label>
+          <label>Port SMTP<input name="mbSmtpPort" inputmode="numeric" placeholder="465"></label>
+          <div class="span2">
+            <p id="mbHint" class="muted small"></p>
+            <div class="row wrap">
+              <button type="button" class="btn small" id="mbTestBtn">Uložit a otestovat připojení</button>
+            </div>
+            <div id="mbResult" class="mb-result" hidden></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Šablona smlouvy (Word)</legend>
+          <div class="span2">
+            <p id="tplStatus" class="client-box"></p>
+            <div class="row wrap">
+              <button type="button" class="btn small" id="tplDownloadBtn">Stáhnout aktuální šablonu</button>
+              <button type="button" class="btn small" id="tplUploadBtn">Nahrát novou šablonu (.docx)…</button>
+              <button type="button" class="btn small" id="tplResetBtn">Vrátit původní šablonu</button>
+            </div>
+            <p class="muted small">
+              Šablonu upravíte ve Wordu: stáhněte ji, změňte text a nahrajte zpět. Místa, kam se doplní údaje, jsou označená
+              značkami ve složených závorkách: <code>{{nazev}}</code> <code>{{ico}}</code> <code>{{pravniForma}}</code> <code>{{sidlo}}</code>
+              <code>{{jednatel}}</code> <code>{{funkce}}</code> <code>{{email}}</code> <code>{{telefon}}</code> <code>{{delka}}</code>
+              <code>{{cenaMesic}}</code> <code>{{cenaCelkem}}</code> <code>{{smlouvaOd}}</code> <code>{{smlouvaDo}}</code>
+              <code>{{cisloSmlouvy}}</code> <code>{{datum}}</code> (dnešní datum). Chybějící údaj se vyplní podtržítky k ručnímu doplnění.
+            </p>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Poskytované sídlo a ceník</legend>
+          <label class="span2">Adresa poskytovaného sídla (pro e-maily)<input name="adresaSidla"></label>
+          <label>12 měsíců (Kč/měsíc vč. DPH)<input name="cena12" type="number" min="0"></label>
+          <label>24 měsíců (Kč/měsíc vč. DPH)<input name="cena24" type="number" min="0"></label>
+          <label>36 měsíců (Kč/měsíc vč. DPH)<input name="cena36" type="number" min="0"></label>
+        </fieldset>
+        <fieldset>
+          <legend>E-mail se smlouvou</legend>
+          <label class="span2">Předmět<input name="smlouvaEmailPredmet"></label>
+          <label class="span2">Text<textarea name="smlouvaEmailText" rows="9"></textarea></label>
+          <p class="span2 muted small">Údaje: <code>{{nazev}}</code> <code>{{delka}}</code> <code>{{smlouvaOd}}</code> <code>{{smlouvaDo}}</code> <code>{{cenaMesic}}</code> <code>{{cenaCelkem}}</code> <code>{{adresaSidla}}</code> <code>{{podpis}}</code>.</p>
+        </fieldset>
+        <fieldset>
+          <legend>E-mail s připomenutím</legend>
+          <label class="span2">Předmět<input name="pripomenutiPredmet"></label>
+          <label class="span2">Text<textarea name="pripomenutiText" rows="10"></textarea></label>
+          <label class="span2">Podpis<textarea name="podpisEmailu" rows="3"></textarea></label>
+          <p class="span2 muted small">Údaje v e-mailu: <code>{{nazev}}</code> <code>{{ico}}</code> <code>{{smlouvaDo}}</code> <code>{{adresaSidla}}</code> <code>{{cenik}}</code> <code>{{podpis}}</code>.
+            <button type="button" class="btn small" id="resetTemplatesBtn">Vrátit výchozí text e-mailu</button></p>
+        </fieldset>
+      </div>
+      <div class="dlg-foot">
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-close>Zrušit</button>
+        <button type="submit" class="btn primary">Uložit nastavení</button>
+      </div>
+    </form>
+  </dialog>
+  <input type="file" id="tplFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+
+  <!-- Vložení e-mailu ručně -->
+  <dialog id="pasteDlg">
+    <form id="pasteForm" method="dialog">
+      <div class="dlg-head">
+        <h2>Vložit e-mail s poptávkou</h2>
+        <button type="button" class="x" data-close aria-label="Zavřít">×</button>
+      </div>
+      <div class="dlg-body">
+        <p class="muted">Zkopírujte celý e-mail (ideálně i s řádkem „Od:“) a vložte ho sem. Údaje se doplní do nové karty, kterou před uložením zkontrolujete.</p>
+        <label class="stack">E-mail odesílatele (nepovinné)<input id="pasteFrom" type="email" placeholder="např. petr@firma.cz"></label>
+        <label class="stack">Text e-mailu<textarea id="pasteText" rows="12" required></textarea></label>
+      </div>
+      <div class="dlg-foot">
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-close>Zrušit</button>
+        <button type="submit" class="btn primary">Vytáhnout údaje</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="shared/extract.js"></script>
+  <script src="app.js"></script>
+  <script src="shared/docx.js"></script>
+  <script src="contracts.js"></script>
+</body>
+</html>
