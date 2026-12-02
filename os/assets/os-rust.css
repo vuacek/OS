@@ -1,10 +1,10 @@
-/* Cihlová varianta pro Fakturaci – generováno z os.css */
+/* Tmavě hnědá varianta pro Fakturaci – generováno z os.css */
 /* ================= Lyvus OS – dashboard a Cash flow ================= */
 .logo-mark {
   display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
   font-weight: 800; color: #FFFFFF; font-size: 18px;
-  background: linear-gradient(180deg, #C19A8E, #8B6559);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 0 #53372E, 0 8px 18px rgba(161, 122, 110, 0.4);
+  background: linear-gradient(180deg, #A9856A, #705B4B);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 0 #433327, 0 8px 18px rgba(133, 108, 89, 0.4);
 }
 
 /* dashboard */
@@ -20,17 +20,17 @@
   box-shadow: var(--shadow-card); transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
 }
 .app-tile::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(125deg, rgba(255, 255, 255, 0.09), transparent 45%); }
-.app-tile:hover { transform: rotateX(7deg) translateY(-6px); border-color: rgba(161, 122, 110, 0.55); box-shadow: var(--shadow-card), 0 24px 46px rgba(0, 0, 0, 0.5), 0 0 30px rgba(161, 122, 110, 0.22); }
+.app-tile:hover { transform: rotateX(7deg) translateY(-6px); border-color: rgba(133, 108, 89, 0.55); box-shadow: var(--shadow-card), 0 24px 46px rgba(0, 0, 0, 0.5), 0 0 30px rgba(133, 108, 89, 0.22); }
 .app-tile:active { transform: translateY(-2px); }
 .app-icon {
   width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; color: #FFFFFF; margin-bottom: 6px;
-  background: linear-gradient(160deg, #C19A8E 0%, #A17A6E 50%, #704F45 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 4px 0 #462D25, 0 12px 26px rgba(161, 122, 110, 0.45);
+  background: linear-gradient(160deg, #A9856A 0%, #856C59 50%, #5A483A 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 4px 0 #382A20, 0 12px 26px rgba(133, 108, 89, 0.45);
 }
 .app-icon svg { width: 36px; height: 36px; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.35)); }
 .app-name { font-size: 18px; font-weight: 700; }
 .app-desc { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
-.app-note { margin-top: 6px; align-self: flex-start; font-size: 11.5px; padding: 2px 9px; border-radius: 99px; color: var(--accent-text); background: var(--accent-soft); border: 1px solid rgba(161, 122, 110, 0.35); }
+.app-note { margin-top: 6px; align-self: flex-start; font-size: 11.5px; padding: 2px 9px; border-radius: 99px; color: var(--accent-text); background: var(--accent-soft); border: 1px solid rgba(133, 108, 89, 0.35); }
 
 /* cash flow */
 .cf-period { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 18px 24px 0; }
@@ -39,54 +39,54 @@
 .cf-period input[type=number] { width: 92px; }
 .cf-period input[type=search] { width: 240px; }
 .chip {
-  border: 1px solid var(--line-strong); background: linear-gradient(180deg, #342824, #241B18); color: var(--text);
+  border: 1px solid var(--line-strong); background: linear-gradient(180deg, #2A231E, #1D1814); color: var(--text);
   border-radius: 99px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; box-shadow: 0 2px 0 #05060C;
 }
 .chip:hover { filter: brightness(1.2); }
-.chip.on { background: linear-gradient(180deg, #C19A8E, #8B6559); color: #FFFFFF; border-color: rgba(255, 255, 255, 0.25); }
+.chip.on { background: linear-gradient(180deg, #A9856A, #705B4B); color: #FFFFFF; border-color: rgba(255, 255, 255, 0.25); }
 .tabs { display: flex; gap: 8px; padding: 18px 24px 12px; flex-wrap: wrap; }
 .tab {
   border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-weight: 600;
   padding: 8px 16px; border-radius: 10px; cursor: pointer;
 }
-.tab.on { color: #FFFFFF; background: linear-gradient(180deg, #342824, #241B18); border-color: var(--line-strong); box-shadow: var(--shadow-btn); }
+.tab.on { color: #FFFFFF; background: linear-gradient(180deg, #2A231E, #1D1814); border-color: var(--line-strong); box-shadow: var(--shadow-btn); }
 .amt { font-variant-numeric: tabular-nums; text-align: right; }
 th.amt { text-align: right; }
 .pos { color: var(--ok-text); }
 .neg { color: var(--bad-text); }
-tr.total td { font-weight: 750; background: rgba(161, 122, 110, 0.10); border-top: 1px solid var(--line-strong); }
+tr.total td { font-weight: 750; background: rgba(133, 108, 89, 0.10); border-top: 1px solid var(--line-strong); }
 tr.total td:first-child { color: var(--accent-text); }
 .bar-cell { width: 34%; min-width: 160px; }
 .bar { position: relative; height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
 .bar span { position: absolute; top: 0; bottom: 0; border-radius: 6px; }
-.bar span.p { left: 50%; background: linear-gradient(90deg, #832D12, #C9461E); }
+.bar span.p { left: 50%; background: linear-gradient(90deg, #673813, #9E561F); }
 .bar span.n { right: 50%; background: linear-gradient(270deg, #B91C1C, #EF4444); }
 .bar::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: rgba(255, 255, 255, 0.25); }
 .matrix td, .matrix th { padding: 9px 11px; }
-.matrix td:first-child, .matrix th:first-child { position: sticky; left: 0; z-index: 1; background: #221916; }
+.matrix td:first-child, .matrix th:first-child { position: sticky; left: 0; z-index: 1; background: #1C1612; }
 .matrix td.zero { color: #3F4D5C; }
-.matrix td.rowtot, .matrix th.rowtot { background: rgba(161, 122, 110, 0.10); font-weight: 700; }
+.matrix td.rowtot, .matrix th.rowtot { background: rgba(133, 108, 89, 0.10); font-weight: 700; }
 .type-toggle { display: inline-flex; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-strong); }
 .type-toggle label { display: block; flex-direction: row; padding: 8px 16px; cursor: pointer; color: var(--muted); font-weight: 600; }
 .type-toggle input { display: none; }
 .type-toggle input:checked + span.in { color: #FFFFFF; }
-.type-toggle label:has(input:checked) { background: linear-gradient(180deg, #342824, #241B18); color: #FFFFFF; }
-.type-toggle label.in-l:has(input:checked) { box-shadow: inset 0 -3px 0 #C9461E; }
+.type-toggle label:has(input:checked) { background: linear-gradient(180deg, #2A231E, #1D1814); color: #FFFFFF; }
+.type-toggle label.in-l:has(input:checked) { box-shadow: inset 0 -3px 0 #9E561F; }
 .type-toggle label.out-l:has(input:checked) { box-shadow: inset 0 -3px 0 #EF4444; }
 .link-btn { background: none; border: 0; color: var(--accent-text); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
 .import-preview { max-height: 240px; overflow: auto; margin-top: 10px; }
 .bar.solo::after { display: none; }
 .bar.solo span.p, .bar.solo span.n { left: 0; right: auto; }
-.bar.solo span.p { background: linear-gradient(90deg, #8B6559, #C19A8E); box-shadow: 0 0 10px rgba(161, 122, 110, 0.4); }
+.bar.solo span.p { background: linear-gradient(90deg, #705B4B, #A9856A); box-shadow: 0 0 10px rgba(133, 108, 89, 0.4); }
 td.cellbtn { cursor: pointer; }
-td.cellbtn:hover { background: rgba(161, 122, 110, 0.22) !important; outline: 1px solid rgba(161, 122, 110, 0.5); outline-offset: -1px; }
+td.cellbtn:hover { background: rgba(133, 108, 89, 0.22) !important; outline: 1px solid rgba(133, 108, 89, 0.5); outline-offset: -1px; }
 .matrix tbody tr:hover { transform: none; box-shadow: none; }
 .subjrow { cursor: pointer; }
 .cf-period .spacer { flex: 1; }
 /* zelená dlaždice (Cash flow) */
-.app-tile.green .app-icon { background: linear-gradient(160deg, #C19A8E 0%, #A17A6E 50%, #704F45 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 4px 0 #462D25, 0 12px 26px rgba(161, 122, 110, 0.45); }
-.app-tile.green:hover { border-color: rgba(161, 122, 110, 0.55); box-shadow: var(--shadow-card), 0 24px 46px rgba(0, 0, 0, 0.5), 0 0 30px rgba(161, 122, 110, 0.22); }
-.app-tile.green .app-note { color: #D8BEB6; background: rgba(161, 122, 110, 0.18); border-color: rgba(161, 122, 110, 0.35); }
+.app-tile.green .app-icon { background: linear-gradient(160deg, #A9856A 0%, #856C59 50%, #5A483A 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 4px 0 #382A20, 0 12px 26px rgba(133, 108, 89, 0.45); }
+.app-tile.green:hover { border-color: rgba(133, 108, 89, 0.55); box-shadow: var(--shadow-card), 0 24px 46px rgba(0, 0, 0, 0.5), 0 0 30px rgba(133, 108, 89, 0.22); }
+.app-tile.green .app-note { color: #BCA08A; background: rgba(133, 108, 89, 0.18); border-color: rgba(133, 108, 89, 0.35); }
 
 /* historie částek, tooltip, statistiky */
 .history { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: var(--field); border: 1px solid var(--line); box-shadow: var(--shadow-field); }
@@ -99,7 +99,7 @@ td.cellbtn:hover { background: rgba(161, 122, 110, 0.22) !important; outline: 1p
 .history button:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
 .tip {
   position: fixed; z-index: 200; pointer-events: none; max-width: 360px; padding: 10px 12px; border-radius: 12px; font-size: 13px;
-  background: linear-gradient(180deg, #342824, #241B18); border: 1px solid var(--line-strong); box-shadow: var(--shadow-card);
+  background: linear-gradient(180deg, #2A231E, #1D1814); border: 1px solid var(--line-strong); box-shadow: var(--shadow-card);
 }
 .tip .t-head { font-weight: 700; margin-bottom: 4px; }
 .tip table { border-collapse: collapse; }
