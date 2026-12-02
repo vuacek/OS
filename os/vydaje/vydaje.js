@@ -161,7 +161,7 @@ function render() {
   if (!state.payments.length) {
     $('#view').innerHTML = `<div class="empty"><p>Zatím žádné platby.</p>
       <p><button type="button" class="btn primary" id="seedBtn">Načíst trvalé příkazy a splátky</button></p>
-      <p class="muted small">16 trvalých příkazů Lyvus Properties s.r.o. a 9 splátek. Nebo přidejte první platbu tlačítkem <strong>+ Přidat platbu</strong>.</p></div>`;
+      <p class="muted small">Trvalé příkazy Lyvus Properties s.r.o. (16) a Lyvus Marketing s.r.o. (10) a 9 splátek. Nebo přidejte první platbu tlačítkem <strong>+ Přidat platbu</strong>.</p></div>`;
     $('#hint').textContent = '';
     return;
   }
@@ -334,8 +334,9 @@ dlg.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) dlg
 async function loadSeed() {
   try {
     const j = await (await fetch(SEED_URL, { cache: 'no-store' })).json();
-    const have = new Set(state.payments.map((p) => `${p.name}|${p.amount}|${p.day}`));
-    const add = j.payments.filter((p) => !have.has(`${p.name}|${p.amount}|${p.day}`));
+    const key = (p) => `${p.company || ''}|${p.name}|${p.amount}|${p.day}|${p.from || ''}|${p.to || ''}`;
+    const have = new Set(state.payments.map(key));
+    const add = j.payments.filter((p) => !have.has(key(p)));
     if (!add.length) { toast('Všechny platby už jsou načtené.'); return; }
     if (await commit((list) => list.concat(add.map((p) => ({ ...p, id: uid() }))))) { toast(`Načteno ${add.length} plateb`); render(); }
   } catch (e) { toast('Načtení selhalo: ' + e.message, true); }

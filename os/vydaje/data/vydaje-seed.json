@@ -276,6 +276,120 @@
    "company": "",
    "account": "Česká",
    "active": true
+  },
+  {
+   "id": "m1",
+   "name": "Elek Bnb Perlova",
+   "amount": 1500,
+   "freq": "m",
+   "day": 10,
+   "group": "trvaly",
+   "company": "Lyvus Marketing s.r.o.",
+   "account": "19-2784000277/0100",
+   "active": true,
+   "to": "2026-12",
+   "note": "Trvalý příkaz 10. 12. 2026 – 9. 1. 2027, pak navazuje nový"
+  },
+  {
+   "id": "m2",
+   "name": "PRE Zálesí",
+   "amount": 810,
+   "freq": "m",
+   "day": 10,
+   "group": "trvaly",
+   "company": "Lyvus Marketing s.r.o.",
+   "account": "19-2784000277/0100",
+   "active": true
+  },
+  {
+   "id": "m3",
+   "name": "Elek Perlova",
+   "amount": 1810,
+   "freq": "m",
+   "day": 10,
+   "group": "trvaly",
+   "company": "Lyvus Marketing s.r.o.",
+   "account": "7770227/0100",
+   "active": true
+  },
+  {
+   "id": "m4",
+   "name": "Plyn Perlova",
+   "amount": 2750,
+   "freq": "m",
+   "day": 10,
+   "group": "trvaly",
+   "company": "Lyvus Marketing s.r.o.",
+   "account": "7106-916780043/0300",
+   "active": true
+  },
+  {
+   "id": "m5",
+   "name": "Účto",
+   "amount": 4840,
+   "freq": "m",
+   "day": 10,
+   "group": "trvaly",
+   "company": "Lyvus Marketing s.r.o.",
+   "account": "2800110960/2010",
+   "active": true
+  },
+  {
+   "id": "m6",
+   "name": "PRE cua hang to",
+   "amount": 4230,
+   "freq": "m",
+   "day": 18,
+   "group": "trvaly",
+   "company": "Lyvus Marketing s.r.o.",
+   "account": "19-2784000277/0100",
+   "active": true
+  },
+  {
+   "id": "m7",
+   "name": "Poplatky Zálesí",
+   "amount": 3500,
+   "freq": "m",
+   "day": 25,
+   "group": "trvaly",
+   "company": "Lyvus Marketing s.r.o.",
+   "account": "184701425/0300",
+   "active": true
+  },
+  {
+   "id": "m8",
+   "name": "UPC Zálesí",
+   "amount": 530,
+   "freq": "m",
+   "day": 25,
+   "group": "trvaly",
+   "company": "Lyvus Marketing s.r.o.",
+   "account": "3983815/0300",
+   "active": true
+  },
+  {
+   "id": "m9",
+   "name": "Sapa",
+   "amount": 12100,
+   "freq": "m",
+   "day": 28,
+   "group": "trvaly",
+   "company": "Lyvus Marketing s.r.o.",
+   "account": "868088/5500",
+   "active": true
+  },
+  {
+   "id": "m10",
+   "name": "Elek Bnb Perlova",
+   "amount": 1500,
+   "freq": "m",
+   "day": 10,
+   "group": "trvaly",
+   "company": "Lyvus Marketing s.r.o.",
+   "account": "19-2784000277/0100",
+   "active": true,
+   "from": "2027-01",
+   "note": "Nový trvalý příkaz – první platba 10. 1. 2027"
   }
  ]
 }
