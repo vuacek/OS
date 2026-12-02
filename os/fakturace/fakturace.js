@@ -4,7 +4,7 @@
 const INV = window.LyvusInvoice;
 const API_CANDIDATES = ['../api/fakturace', '/os/api/fakturace', '/api/fakturace'];
 const ARES_URL = '../api/ares?ico=';
-const MAIL_URL = '../evidence/api/send-mail';
+const MAIL_URL = '../api/mail';   // vlastní schránka pro faktury (FAKTURY_SMTP_* ve Vercelu)
 let API = API_CANDIDATES[0], apiResolved = false;
 const LS = { data: 'fakturace.data.v1', pwd: 'lyvus.os.pwd' };
 const LANGS = { cs: 'čeština', en: 'English', de: 'Deutsch' };
@@ -307,7 +307,7 @@ async function showMailInfo(sup) {
   const addr = (/<([^>]+)>/.exec(mailCfg.from || '') || [])[1] || mailCfg.from || '';
   el.innerHTML = mailCfg.configured
     ? `✉ Odešle se z adresy <b>${esc(addr)}</b> jménem <b>${esc(sup.name || '')}</b>${sup.email ? `, odpovědi přijdou na <b>${esc(sup.email)}</b>` : ''}. Kopie přijde i vám.`
-    : '✉ Odesílací schránka zatím není nastavená – tlačítko Odeslat stáhne PDF a otevře e-mail v telefonu, kam fakturu přiložíte.';
+    : '✉ Schránka pro faktury zatím není nastavená (ve Vercelu FAKTURY_SMTP_…) – tlačítko Odeslat stáhne PDF a otevře e-mail v telefonu, kam fakturu přiložíte.';
 }
 
 function itemsHtml(d, sup) {
@@ -540,7 +540,7 @@ async function sendInvoice() {
       toast(`Faktura odeslána na ${d.email}`);
       renderEdit();
     } else if (j.error === 'smtp_not_configured' || r.status === 404) {
-      mailFallback(d, subject, text, blob, 'Odesílání e-mailem ještě není nastavené (chybí přístup ke schránce).');
+      mailFallback(d, subject, text, blob, 'Schránka pro faktury ještě není nastavená.');
     } else {
       mailFallback(d, subject, text, blob, 'E-mail se nepodařilo odeslat: ' + (j.message || r.status));
     }

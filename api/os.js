@@ -8,6 +8,7 @@ const handlers = {
   vydaje: require('../lib/handlers/vydaje'),
   fakturace: require('../lib/handlers/fakturace'),
   ares: require('../lib/handlers/ares'),
+  mail: require('../lib/handlers/mail'),
 };
 
 module.exports = async function handler(req, res) {
