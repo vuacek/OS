@@ -438,6 +438,50 @@
    "account": "1011-7922091/0710",
    "active": true,
    "note": "z účtu 298821652/0300 (Premium Konto)"
+  },
+  {
+   "id": "a1",
+   "name": "VZP Vu",
+   "amount": 2000,
+   "freq": "m",
+   "day": 8,
+   "group": "pojisteni",
+   "company": "Ing. Hoai Vu Nguyen",
+   "account": "příjemce: Hoai Vu Nguyen",
+   "active": true
+  },
+  {
+   "id": "a2",
+   "name": "ČSOB LY 1K",
+   "amount": 1700,
+   "freq": "m",
+   "day": 10,
+   "group": "trvaly",
+   "company": "Ing. Hoai Vu Nguyen",
+   "account": "příjemce: Thi Ly Nguyen",
+   "active": true
+  },
+  {
+   "id": "a3",
+   "name": "ČSOB VU 1K",
+   "amount": 1700,
+   "freq": "m",
+   "day": 10,
+   "group": "trvaly",
+   "company": "Ing. Hoai Vu Nguyen",
+   "account": "příjemce: Hoai Vu Nguyen",
+   "active": true
+  },
+  {
+   "id": "a4",
+   "name": "PRE",
+   "amount": 700,
+   "freq": "m",
+   "day": 10,
+   "group": "trvaly",
+   "company": "Ing. Hoai Vu Nguyen",
+   "account": "",
+   "active": true
   }
  ]
 }
