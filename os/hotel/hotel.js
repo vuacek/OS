@@ -7,18 +7,19 @@ let apiResolved = false;
 const LS = { data: 'hotel.data.v1', pwd: 'lyvus.os.pwd' };
 const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
 
-const DEFAULT_HOTELS = ['B', 'E', 'M/E4', 'L', 'R', 'S', 'N', 'H', 'P'];
+const DEFAULT_HOTELS = ['Bílkova', 'Elišky', 'Kozí/E4', 'Maiselova', 'Žitná', 'Školská', 'Nerudova', 'Residence', 'Perlová'];
+const DEFAULT_OFF = ['Perlová'];   // hotely, které se nezapočítávají do obratu (jako šedý sloupec v tabulce)
 const DEFAULT_ITEMS = [
   { id: 'uklid', name: 'Úklid', kind: 'var' },
   { id: 'pradelna', name: 'Prádelna', kind: 'var' },
-  { id: 'klice', name: 'Předání klíčů', kind: 'var' },
-  { id: 'ostatni', name: 'Ostatní výdaje', kind: 'var' },
+  { id: 'klice', name: 'Klíče', kind: 'var' },
+  { id: 'dan', name: 'Daň', kind: 'var' },
+  { id: 'ostatni', name: 'Jiné', kind: 'var' },
   { id: 'najem', name: 'Nájem', kind: 'fix', def: 0 },
   { id: 'energie', name: 'Energie', kind: 'fix', def: 0 },
-  { id: 'internet', name: 'Internet a TV', kind: 'fix', def: 0 },
-  { id: 'ucetnictvi', name: 'Účetnictví', kind: 'fix', def: 0 },
-  { id: 'pojisteni', name: 'Pojištění', kind: 'fix', def: 0 },
+  { id: 'channel', name: 'Channel', kind: 'fix', def: 0 },
 ];
+const SEED_URL = 'data/hotel-seed.json';
 
 /* ================= Pomocné ================= */
 const $ = (s) => document.querySelector(s);
@@ -63,6 +64,7 @@ const sumObj = (o) => Object.values(o || {}).reduce((t, v) => t + (Number(v) || 
 const state = {
   months: {},          // { '202611': { inc: { B: 120000 }, exp: { uklid: 15000 }, note: '' } }
   hotels: DEFAULT_HOTELS.slice(),
+  hotelOff: DEFAULT_OFF.slice(),
   items: DEFAULT_ITEMS.map((x) => ({ ...x })),
   updatedAt: null,
   mode: 'server',
@@ -75,14 +77,23 @@ const state = {
 /* ================= Výpočty ================= */
 const rec = (k) => state.months[String(k)];
 const hasData = (k) => !!rec(k);
-const incOf = (k, hotel) => { const r = rec(k); if (!r) return 0; return hotel ? Number(r.inc?.[hotel]) || 0 : state.hotels.reduce((t, h) => t + (Number(r.inc?.[h]) || 0), 0); };
+const isOn = (h) => !state.hotelOff.includes(h);
+const onHotels = () => state.hotels.filter(isOn);
+const incOf = (k, hotel) => { const r = rec(k); if (!r) return 0; return hotel ? Number(r.inc?.[hotel]) || 0 : onHotels().reduce((t, h) => t + (Number(r.inc?.[h]) || 0), 0); };
 const expOf = (k, item) => { const r = rec(k); if (!r) return 0; return item ? Number(r.exp?.[item]) || 0 : state.items.reduce((t, it) => t + (Number(r.exp?.[it.id]) || 0), 0); };
 const expKind = (k, kind) => state.items.filter((it) => it.kind === kind).reduce((t, it) => t + expOf(k, it.id), 0);
 const profitOf = (k) => incOf(k) - expOf(k);
 function range(a, b) { const out = []; for (let k = a; k <= b && out.length < 600; k = ymAdd(k, 1)) out.push(k); return out; }
 const sumOver = (a, b, f) => range(a, b).reduce((t, k) => t + f(k), 0);
 const monthKeys = () => Object.keys(state.months).map(Number).sort((a, b) => a - b);
-function lastDataMonth() { const n = nowYm(); const ks = monthKeys().filter((k) => k <= n); return ks.length ? ks[ks.length - 1] : null; }
+/** Poslední uzavřený měsíc: má zadané příjmy i výdaje (rozepsaný měsíc jen s příjmy se přeskočí). */
+function lastDataMonth() {
+  const n = nowYm();
+  const ks = monthKeys().filter((k) => k <= n);
+  const done = ks.filter((k) => Object.keys(rec(k).exp || {}).length && Object.keys(rec(k).inc || {}).length);
+  const list = done.length ? done : ks;
+  return list.length ? list[list.length - 1] : null;
+}
 
 /** Předvyplněná hodnota pevného výdaje: poslední uložená před daným měsícem, jinak výchozí částka. */
 function fixedPrefill(k, item) {
@@ -116,6 +127,7 @@ function applyData(j) {
   state.months = j.months && typeof j.months === 'object' ? j.months : {};
   state.hotels = Array.isArray(j.hotels) && j.hotels.length ? j.hotels : DEFAULT_HOTELS.slice();
   state.items = Array.isArray(j.items) && j.items.length ? j.items : DEFAULT_ITEMS.map((x) => ({ ...x }));
+  state.hotelOff = Array.isArray(j.hotelOff) ? j.hotelOff : (Array.isArray(j.hotels) ? [] : DEFAULT_OFF.slice());
   state.updatedAt = j.updatedAt || null;
 }
 async function load() {
@@ -137,7 +149,7 @@ function startLocal(reason) {
   applyData(lsGet(LS.data, {}));
   showApp(`<strong>Lokální režim:</strong> data se ukládají jen v tomto prohlížeči. ${esc(reason)}`);
 }
-const snapshot = () => JSON.parse(JSON.stringify({ months: state.months, hotels: state.hotels, items: state.items }));
+const snapshot = () => JSON.parse(JSON.stringify({ months: state.months, hotels: state.hotels, hotelOff: state.hotelOff, items: state.items }));
 /** Změna dat: fn dostane kopii {months, hotels, items} a vrátí novou; při souběžné změně se použije znovu. */
 async function commit(fn) {
   if (state.mode === 'local') {
@@ -249,8 +261,8 @@ function renderDash() {
   const months = periodMonths();
   if (!monthKeys().length) {
     $('#view').innerHTML = `<div class="empty"><p>Zatím žádná data.</p>
-      <p><button type="button" class="btn primary" data-open="${lastFull()}">+ Zadat první měsíc</button></p>
-      <p class="muted small">Hotely a položky výdajů upravíte v záložce <strong>⚙ Hotely a výdaje</strong>.</p></div>`;
+      <p><button type="button" class="btn primary" id="seedBtn">Načíst data z tabulky Hotel příjmy</button></p>
+      <p class="muted small">52 měsíců 7/2022 – 10/2026, 9 hotelů a 8 položek výdajů. Nebo začněte čistě: <button type="button" class="btn sm" data-open="${lastFull()}">+ Zadat měsíc</button></p></div>`;
     $('#hint').textContent = '';
     return;
   }
@@ -281,21 +293,21 @@ function renderDash() {
   const hTot = Object.fromEntries(state.hotels.map((h) => [h, 0]));
   const hRows = months.filter(hasData).map((k) => {
     let rt = 0;
-    const cells = state.hotels.map((h) => { const v = incOf(k, h); hTot[h] += v; rt += v; return `<td class="num"><button type="button" class="cellbtn" data-open="${k}">${fmtN(v) || '–'}</button></td>`; }).join('');
+    const cells = state.hotels.map((h) => { const v = incOf(k, h); hTot[h] += v; if (isOn(h)) rt += v; return `<td class="num ${isOn(h) ? '' : 'off'}"><button type="button" class="cellbtn" data-open="${k}">${v ? fmtN(v) : '–'}</button></td>`; }).join('');
     return `<tr><td>${ymLabel(k)}</td>${cells}<td class="num strong">${fmtN(rt)}</td></tr>`;
   }).join('');
-  const hSum = Object.values(hTot).reduce((a, b) => a + b, 0);
+  const hSum = onHotels().reduce((a, h) => a + hTot[h], 0);
   const hTable = `<div class="table-wrap"><table class="htable matrix">
-    <thead><tr><th>Měsíc</th>${state.hotels.map((h) => `<th class="num">${esc(h)}</th>`).join('')}<th class="num">Celkem</th></tr></thead>
+    <thead><tr><th>Měsíc</th>${state.hotels.map((h) => `<th class="num ${isOn(h) ? '' : 'off'}" ${isOn(h) ? '' : 'title="Nezapočítává se do obratu (nastavíte v ⚙ Hotely a výdaje)"'}>${esc(h)}</th>`).join('')}<th class="num">Celkem</th></tr></thead>
     <tbody>${hRows || `<tr><td colspan="${state.hotels.length + 2}" class="muted">Ve vybraném období nejsou data.</td></tr>`}</tbody>
-    <tfoot><tr><td>Celkem</td>${state.hotels.map((h) => `<td class="num">${fmtN(hTot[h])}</td>`).join('')}<td class="num">${fmtN(hSum)}</td></tr>
-    <tr class="share"><td>Podíl</td>${state.hotels.map((h) => `<td class="num">${hSum ? pct1(pctOf(hTot[h], hSum)) : ''}</td>`).join('')}<td class="num">100 %</td></tr></tfoot>
+    <tfoot><tr><td>Celkem</td>${state.hotels.map((h) => `<td class="num ${isOn(h) ? '' : 'off'}">${fmtN(hTot[h])}</td>`).join('')}<td class="num">${fmtN(hSum)}</td></tr>
+    <tr class="share"><td>Podíl</td>${state.hotels.map((h) => `<td class="num ${isOn(h) ? '' : 'off'}">${isOn(h) && hSum ? pct1(pctOf(hTot[h], hSum)) : isOn(h) ? '' : 'mimo'}</td>`).join('')}<td class="num">100 %</td></tr></tfoot>
   </table></div>`;
 
   $('#view').innerHTML = `
     <div class="chart-card"><h3>Měsíční obrat, náklady a čistý zisk · ${periodTxt()}</h3>${chart}</div>
     ${table}
-    <div class="chart-card"><h3>Obraty jednotlivých hotelů · ${periodTxt()}</h3>${hbars(state.hotels.map((h) => ({ label: h, v: hTot[h] })).sort((a, b) => b.v - a.v), hSum)}</div>
+    <div class="chart-card"><h3>Obraty jednotlivých hotelů · ${periodTxt()}</h3>${hbars(onHotels().map((h) => ({ label: h, v: hTot[h] })).sort((a, b) => b.v - a.v), hSum)}${state.hotelOff.length ? `<p class="muted small">Do obratu se nezapočítává: ${esc(state.hotelOff.join(', '))} (v tabulce šedě).</p>` : ''}</div>
     ${hTable}`;
   $('#hint').textContent = 'Kliknutím na měsíc v tabulce ho otevřete k doplnění nebo opravě. Najetím na graf uvidíte čísla.';
 }
@@ -427,7 +439,7 @@ function renderStatsView() {
     const best = act.slice().sort((a, b) => profitOf(b) - profitOf(a))[0];
     const worst = act.slice().sort((a, b) => profitOf(a) - profitOf(b))[0];
     const items = state.items.map((it) => ({ label: it.name + (it.kind === 'fix' ? ' (pevný)' : ''), v: P((k) => expOf(k, it.id)) })).sort((a, b) => b.v - a.v);
-    const hotels = state.hotels.map((h) => ({ label: h, v: P((k) => incOf(k, h)) })).sort((a, b) => b.v - a.v);
+    const hotels = onHotels().map((h) => ({ label: h, v: P((k) => incOf(k, h)) })).sort((a, b) => b.v - a.v);
     body = kpis([
       [fmtKc(inc), `Obrat ${periodTxt()}`],
       [fmtKc(exp), `Náklady · z toho pevné ${fmtKc(P((k) => expKind(k, 'fix')))}`],
@@ -450,13 +462,13 @@ function renderStatsView() {
     const best = act.slice().sort((a, b) => incOf(b, h) - incOf(a, h))[0];
     body = kpis([
       [fmtKc(tot), `Obrat hotelu ${esc(h)} · ${periodTxt()}`],
-      [pct1(pctOf(tot, all)), `Podíl na celkovém obratu (${fmtKc(all)})`],
+      [isOn(h) ? pct1(pctOf(tot, all)) : 'mimo', isOn(h) ? `Podíl na celkovém obratu (${fmtKc(all)})` : 'Nezapočítává se do obratu'],
       [fmtKc(act.length ? tot / act.length : 0), `Průměr na měsíc (${act.length} měs. s obratem)`],
       [best ? ymLabel(best) : '–', best ? `Nejsilnější měsíc · ${fmtKc(incOf(best, h))}` : 'Nejsilnější měsíc'],
       [pctTxt(change(tot, prev)), `Proti stejnému období loni (${fmtKc(prev)})`, updown(change(tot, prev))],
     ]) +
     `<div class="chart-card"><h3>Obrat hotelu ${esc(h)} po měsících – vs. o rok dříve</h3>${bars(months.map((k) => ({ label: lbl(k), short: ymLabel(k), v: incOf(k, h), prev: incOf(shift(k), h) })), { title: h })}</div>` +
-    `<div class="chart-card"><h3>Pořadí hotelů podle obratu · ${periodTxt()}</h3>${hbars(state.hotels.map((x) => ({ label: x, v: P((k) => incOf(k, x)) })).sort((a, b) => b.v - a.v), all)}</div>`;
+    `<div class="chart-card"><h3>Pořadí hotelů podle obratu · ${periodTxt()}</h3>${hbars(onHotels().map((x) => ({ label: x, v: P((k) => incOf(k, x)) })).sort((a, b) => b.v - a.v), all)}</div>`;
   } else if (mode === 'expense') {
     const id = state.statsItem;
     const f = id === '__all' ? (k) => expOf(k) : (k) => expOf(k, id);
@@ -486,7 +498,7 @@ function renderStatsView() {
         [pctTxt(hasData(pm) ? change(pr, profitOf(pm)) : null), `Zisk proti ${ymLabel(pm)} (${hasData(pm) ? fmtKc(profitOf(pm)) : 'bez dat'})`, updown(hasData(pm) ? change(pr, profitOf(pm)) : null)],
         [pctTxt(hasData(py) ? change(pr, profitOf(py)) : null), `Zisk proti ${ymLabel(py)} (${hasData(py) ? fmtKc(profitOf(py)) : 'bez dat'})`, updown(hasData(py) ? change(pr, profitOf(py)) : null)],
       ]) +
-      `<div class="chart-grid"><div class="chart-card"><h3>Příjmy hotelů · ${ymLong(k)}</h3>${hbars(state.hotels.map((h) => ({ label: h, v: incOf(k, h) })).sort((a, b) => b.v - a.v), inc)}</div>` +
+      `<div class="chart-grid"><div class="chart-card"><h3>Příjmy hotelů · ${ymLong(k)}</h3>${hbars(onHotels().map((h) => ({ label: h, v: incOf(k, h) })).sort((a, b) => b.v - a.v), inc)}</div>` +
       `<div class="chart-card"><h3>Výdaje · ${ymLong(k)}</h3>${hbars(state.items.map((i) => ({ label: i.name, v: expOf(k, i.id) })).sort((a, b) => b.v - a.v), exp)}</div></div>` +
       (rec(k)?.note ? `<p class="muted">Poznámka: ${esc(rec(k).note)}</p>` : '');
     }
@@ -504,6 +516,7 @@ function renderSettings() {
   const used = (fn) => Object.values(state.months).some(fn);
   const hRows = state.hotels.map((h, i) => `<tr>
     <td><input class="inl" value="${esc(h)}" data-hren="${i}" aria-label="Označení hotelu"></td>
+    <td><label class="check small"><input type="checkbox" data-hon="${i}" ${isOn(h) ? 'checked' : ''}> do obratu</label></td>
     <td class="muted small">${used((r) => r.inc && r.inc[h]) ? 'má data' : ''}</td>
     <td class="acts"><button class="btn sm" data-hmove="${i}" data-d="-1" title="Nahoru">▲</button><button class="btn sm" data-hmove="${i}" data-d="1" title="Dolů">▼</button><button class="btn sm danger" data-hdel="${i}" title="Smazat">×</button></td></tr>`).join('');
   const iRows = state.items.map((it, i) => `<tr>
@@ -529,7 +542,11 @@ async function settingsChange(e) {
     const i = +t.dataset.hren, old = state.hotels[i], nu = t.value.trim();
     if (!nu || nu === old) { t.value = old; return; }
     if (state.hotels.includes(nu)) { toast('Takový hotel už existuje.', true); t.value = old; return; }
-    if (await commit((d) => { d.hotels[i] = nu; Object.values(d.months).forEach((r) => { if (r.inc && old in r.inc) { r.inc[nu] = r.inc[old]; delete r.inc[old]; } }); return d; })) toast('Hotel přejmenován');
+    if (await commit((d) => { d.hotels[i] = nu; d.hotelOff = d.hotelOff.map((x) => (x === old ? nu : x)); Object.values(d.months).forEach((r) => { if (r.inc && old in r.inc) { r.inc[nu] = r.inc[old]; delete r.inc[old]; } }); return d; })) toast('Hotel přejmenován');
+    render();
+  } else if (t.dataset.hon !== undefined) {
+    const h = state.hotels[+t.dataset.hon], on = t.checked;
+    if (await commit((d) => { d.hotelOff = d.hotelOff.filter((x) => x !== h); if (!on) d.hotelOff.push(h); return d; })) toast(on ? `${h} se počítá do obratu` : `${h} se nezapočítává do obratu`);
     render();
   } else if (t.dataset.iren !== undefined) {
     const i = +t.dataset.iren, nu = t.value.trim();
@@ -570,7 +587,7 @@ async function settingsClick(e) {
     const i = +t.dataset.hdel, h = state.hotels[i];
     const has = Object.values(state.months).some((r) => r.inc && r.inc[h]);
     if (!confirm(`Smazat hotel ${h}?${has ? ' Smažou se i jeho uložené příjmy ve všech měsících.' : ''}`)) return;
-    if (await commit((d) => { d.hotels.splice(i, 1); Object.values(d.months).forEach((r) => { if (r.inc) delete r.inc[h]; }); return d; })) toast('Hotel smazán');
+    if (await commit((d) => { d.hotels.splice(i, 1); d.hotelOff = d.hotelOff.filter((x) => x !== h); Object.values(d.months).forEach((r) => { if (r.inc) delete r.inc[h]; }); return d; })) toast('Hotel smazán');
     render();
   } else if (t.dataset.idel !== undefined) {
     const i = +t.dataset.idel, it = state.items[i];
@@ -579,6 +596,27 @@ async function settingsClick(e) {
     if (await commit((d) => { d.items.splice(i, 1); Object.values(d.months).forEach((r) => { if (r.exp) delete r.exp[it.id]; }); return d; })) toast('Výdaj smazán');
     render();
   }
+}
+
+/* ================= Načtení dat z tabulky Hotel příjmy ================= */
+async function loadSeed(btn) {
+  const hasAny = Object.keys(state.months).length;
+  if (hasAny && !confirm('Načíst data z tabulky Hotel příjmy (7/2022 – 10/2026)? Stejné měsíce se přepíšou, ostatní zůstanou.')) return;
+  if (btn) btn.disabled = true;
+  try {
+    const r = await fetch(SEED_URL, { cache: 'no-store' });
+    if (!r.ok) throw new Error('soubor s daty nenalezen');
+    const j = await r.json();
+    const ok = await commit((d) => {
+      Object.assign(d.months, j.months);
+      j.hotels.forEach((h) => { if (!d.hotels.includes(h)) d.hotels.push(h); });
+      d.hotelOff = Array.from(new Set([...(d.hotelOff || []), ...(j.hotelOff || [])]));
+      j.items.forEach((it) => { if (!d.items.some((x) => x.id === it.id)) d.items.push(it); else Object.assign(d.items.find((x) => x.id === it.id), { name: it.name, kind: it.kind }); });
+      return d;
+    });
+    if (ok) { toast(`Načteno ${Object.keys(j.months).length} měsíců`); applyPreset('default'); }
+  } catch (e) { toast('Načtení selhalo: ' + e.message, true); }
+  if (btn) btn.disabled = false;
 }
 
 /* ================= Zadání měsíce ================= */
@@ -597,7 +635,7 @@ function fillMonth(k) {
   $('#monthInfo').innerHTML = r
     ? `Upravujete uložený měsíc <strong>${ymLong(k)}</strong>. Přepište čísla a dejte <strong>Uložit</strong>.`
     : `Nový měsíc <strong>${ymLong(k)}</strong>. Pevné výdaje jsou předvyplněné, vyplňte příjmy a proměnlivé výdaje.`;
-  $('#incGrid').innerHTML = state.hotels.map((h) => fieldHtml('inc:' + h, h, r?.inc?.[h])).join('');
+  $('#incGrid').innerHTML = state.hotels.map((h) => fieldHtml('inc:' + h, isOn(h) ? h : `${h} (mimo obrat)`, r?.inc?.[h])).join('');
   $('#varGrid').innerHTML = state.items.filter((i) => i.kind === 'var').map((i) => fieldHtml('exp:' + i.id, i.name, r?.exp?.[i.id])).join('') || '<p class="muted small">Žádné položky – přidáte je v Nastavení.</p>';
   $('#fixGrid').innerHTML = state.items.filter((i) => i.kind === 'fix').map((i) => {
     const saved = r?.exp?.[i.id];
@@ -625,7 +663,7 @@ function readFields() {
 function recalc() {
   const { inc, exp } = readFields();
   const varIds = new Set(state.items.filter((i) => i.kind === 'var').map((i) => i.id));
-  const ti = sumObj(inc), te = sumObj(exp);
+  const ti = Object.entries(inc).reduce((t, [h, v]) => t + (isOn(h) ? v : 0), 0), te = sumObj(exp);
   const tv = Object.entries(exp).reduce((t, [id, v]) => t + (varIds.has(id) ? v : 0), 0);
   $('#sumInc').textContent = fmtKc(ti);
   $('#sumVar').textContent = fmtKc(tv);
@@ -731,6 +769,7 @@ $('#tabs').addEventListener('click', (e) => { const t = e.target.closest('[data-
 document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { state.tab = b.dataset.go; render(); }));
 $('#addBtn').addEventListener('click', () => openMonth(null));
 $('#view').addEventListener('click', (e) => {
+  if (e.target.id === 'seedBtn') { loadSeed(e.target); return; }
   if (state.tab === 'settings') { settingsClick(e); return; }
   const o = e.target.closest('[data-open]');
   if (o) { tip.hidden = true; openMonth(+o.dataset.open); }
@@ -746,6 +785,7 @@ $('#moreMenu').addEventListener('click', (e) => {
   $('#moreMenu').hidden = true;
   if (act === 'settings') { state.tab = 'settings'; render(); }
   if (act === 'csv') exportCsv();
+  if (act === 'seed') loadSeed();
   if (act === 'backup') download(`hotel-zaloha-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(snapshot(), null, 2), 'application/json');
   if (act === 'restore') $('#restoreFile').click();
   if (act === 'logout') { localStorage.removeItem(LS.pwd); location.href = '../'; }
@@ -758,7 +798,7 @@ $('#restoreFile').addEventListener('change', async (e) => {
     const j = JSON.parse(await f.text());
     if (!j.months || typeof j.months !== 'object') throw new Error('Soubor neobsahuje měsíce.');
     if (!confirm(`Obnovit ${Object.keys(j.months).length} měsíců ze zálohy? Současná data budou nahrazena.`)) return;
-    if (await commit(() => ({ months: j.months, hotels: j.hotels || state.hotels, items: j.items || state.items }))) { render(); toast('Záloha obnovena'); }
+    if (await commit(() => ({ months: j.months, hotels: j.hotels || state.hotels, hotelOff: j.hotelOff || [], items: j.items || state.items }))) { render(); toast('Záloha obnovena'); }
   } catch (err) { toast('Obnovení selhalo: ' + err.message, true); }
 });
 

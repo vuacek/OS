@@ -80,3 +80,5 @@ dialog.wide { width: min(980px, 96vw); }
   .dlg-head { flex-wrap: wrap; }
   .head-month { margin: 8px 0 0; order: 3; width: 100%; }
 }
+.htable .off { opacity: .45; }
+.htable th.off { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.3); }

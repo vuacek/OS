@@ -9,12 +9,13 @@ const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
 
 async function read(cfg) {
   const raw = await store.redis(cfg, ['GET', KEY]);
-  if (!raw) return { months: {}, hotels: null, items: null, updatedAt: null };
+  if (!raw) return { months: {}, hotels: null, items: null, hotelOff: null, updatedAt: null };
   const j = JSON.parse(raw);
   return {
     months: isObj(j.months) ? j.months : {},
     hotels: Array.isArray(j.hotels) ? j.hotels : null,
     items: Array.isArray(j.items) ? j.items : null,
+    hotelOff: Array.isArray(j.hotelOff) ? j.hotelOff : null,
     updatedAt: j.updatedAt || null,
   };
 }
@@ -40,7 +41,8 @@ module.exports = async function handler(req, res) {
         return res.status(409).json({ error: 'conflict', updatedAt: current.updatedAt });
       }
       const updatedAt = new Date().toISOString();
-      const payload = JSON.stringify({ months: body.months, hotels: body.hotels, items: body.items, updatedAt });
+      const hotelOff = Array.isArray(body.hotelOff) ? body.hotelOff.map(String) : [];
+      const payload = JSON.stringify({ months: body.months, hotels: body.hotels, hotelOff, items: body.items, updatedAt });
       await store.redis(cfg, ['SET', KEY, payload]);
       await store.redis(cfg, ['SET', BACKUP_PREFIX + updatedAt.slice(0, 10), payload, 'EX', String(BACKUP_TTL)]);
       return res.status(200).json({ ok: true, updatedAt });
