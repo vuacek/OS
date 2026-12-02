@@ -238,3 +238,30 @@ body.checking #loginScreen { visibility: hidden; }
   .ev.soon .ev-when-m, .ev.today .ev-when-m { color: var(--warn-text); font-weight: 650; }
   .ev-name { font-size: 14px; }
 }
+
+/* domovská stránka na mobilu: logo, události, aplikace i patička na první obrazovce */
+@media (max-width: 600px) {
+  .dash { padding: 8px 12px 0; }
+  .hero-logo { margin: 0; }
+  .hero-logo img { width: 96px; }
+  .dash-hello h2 { font-size: 18px; }
+  .now { flex-direction: row; justify-content: center; align-items: baseline; gap: 8px; margin: 2px 0 0; }
+  .now-time { font-size: 20px; }
+  .now-date { font-size: 12.5px; }
+  .dash-hello p.muted { display: none; }
+  .events-card { margin-top: 10px; padding: 10px 12px 8px; }
+  .ev-head { margin-bottom: 2px; }
+  .ev-head h3 { font-size: 14px; }
+  .ev { padding: 5px 2px; }
+  .ev-date b { font-size: 14px; }
+  .ev-name { font-size: 13.5px; }
+  .ev-foot { margin-top: 2px; }
+  .app-grid { margin-top: 10px; gap: 10px; }
+  .app-tile { padding: 10px; gap: 4px; flex-direction: row; align-items: center; }
+  .app-icon { width: 36px; height: 36px; border-radius: 11px; flex: none; }
+  .app-icon svg { width: 21px; height: 21px; }
+  .app-name { font-size: 14px; }
+  .app-desc, .app-note { display: none; }
+  .footer { padding: 10px 0 14px; margin-top: 0; }
+}
+@media (max-width: 600px) { .app-tile { gap: 10px; } }

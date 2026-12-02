@@ -5,7 +5,7 @@
   const LS_LOCAL = 'lyvus.os.events.v1';
   const GROUPS = { najem: 'Nájem', splatka: 'Splátka', dan: 'Daně', poplatek: 'Poplatky', jine: 'Ostatní' };
   const DAYS_AHEAD = 30;     // kolik dní dopředu ukazovat
-  const SHOW_FIRST = 6;      // kolik událostí je vidět bez rozbalení
+  const SHOW_FIRST = 3;      // kolik událostí je vidět bez rozbalení
 
   // Výchozí seznam (použije se, dokud v databázi nic není)
   const DEFAULT_EVENTS = [
