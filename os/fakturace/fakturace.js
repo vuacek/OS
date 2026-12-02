@@ -172,6 +172,7 @@ function renderList() {
       <tbody>${rows || `<tr><td colspan="5" class="muted">${q ? 'Nic nenalezeno.' : 'Zatím žádné faktury.'}</td></tr>`}</tbody></table></div>`;
   }).join('');
   $('#view').innerHTML = `
+    <section class="fk-manage"><button class="btn" data-go="suppliers">🏢 Dodavatelé (${state.suppliers.length})</button><button class="btn" data-go="customers">👥 Odběratelé (${state.customers.length})</button></section>
     <section class="cf-period fk-filters">${chips}<input id="search" placeholder="Hledat číslo, odběratele, IČO…" value="${esc(state.search)}"></section>
     ${sections}
     <p class="legend">Faktury jsou seřazené od nejnovější. Kliknutím fakturu otevřete, upravíte, znovu stáhnete nebo odešlete.</p>`;
@@ -657,6 +658,7 @@ function exportCsv() {
 $('#newBtn').onclick = () => startNew(state.filter);
 $('#view').addEventListener('click', (e) => {
   if (state.view !== 'list') return;
+  const go = e.target.closest('[data-go]'); if (go) { state.view = go.dataset.go; render(); return; }
   const f = e.target.closest('[data-filter]'); if (f) { state.filter = f.dataset.filter; render(); return; }
   const n = e.target.closest('[data-new]'); if (n) { startNew(n.dataset.new); return; }
   const o = e.target.closest('[data-open]'); if (o) openInvoice(o.dataset.open);

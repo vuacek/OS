@@ -64,3 +64,5 @@
 .fk-card .inrow { flex-wrap: wrap; }
 .fk-card .inrow > select#fSup { flex: 1 1 200px; }
 .fk-grid > * { min-width: 0; }
+.fk-manage { display: flex; gap: 8px; flex-wrap: wrap; padding: 16px 24px 0; }
+@media (max-width: 720px) { .fk-manage { padding: 12px 10px 0; } }
