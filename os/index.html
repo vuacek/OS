@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <script>var p = location.pathname.replace(/index\.html$/, ''); if (!p.endsWith('/')) p += '/'; document.write('<base href="' + p + '">');</script>
+  <script src="assets/idle.js"></script>
   <title>Lyvus OS</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -161,7 +162,7 @@
     }
     async function start() {
       const saved = lsGet(PWD_KEY) || lsGet('cashflow.pwd');
-      if (!saved) return lock(qs.get('err') ? 'Nesprávné heslo.' : '');
+      if (!saved) return lock(qs.get('timeout') ? 'Byl jste odhlášen po 15 minutách bez aktivity.' : qs.get('err') ? 'Nesprávné heslo.' : '');
       const res = await check(saved);
       if (res === 'ok') { lsSet(PWD_KEY, saved); return unlock(); }
       if (res === 'bad') { lsSet(PWD_KEY, ''); return lock('Heslo se změnilo, zadejte ho znovu.'); }
@@ -175,7 +176,7 @@
       btn.disabled = true;
       const res = await check(pwd);
       btn.disabled = false;
-      if (res === 'ok' || res === 'offline') { lsSet(PWD_KEY, pwd); lsSet('cashflow.pwd', ''); return unlock(); }
+      if (res === 'ok' || res === 'offline') { lsSet(PWD_KEY, pwd); lsSet('cashflow.pwd', ''); lsSet('lyvus.os.lastActive', String(Date.now())); if (qs.get('timeout')) history.replaceState(null, '', location.pathname + (next ? '?next=' + next : '')); return unlock(); }
       if (res === 'unset') return lock('Na serveru chybí proměnná OS_PASSWORD.');
       lock('Nesprávné heslo.');
     });
