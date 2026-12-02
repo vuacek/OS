@@ -5,7 +5,7 @@
 const API_CANDIDATES = ['../api/cashflow/', '../api/cashflow', '/api/cashflow/', '/api/cashflow'];
 let API = API_CANDIDATES[0];
 let apiResolved = false;
-const LS = { data: 'cashflow.data.v1', pwd: 'cashflow.pwd' };
+const LS = { data: 'cashflow.data.v1', pwd: 'lyvus.os.pwd' };
 const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
 
 /* ================= Pomocné ================= */
@@ -71,7 +71,7 @@ const state = {
   subjectInfo: {},  // { AL: { nazev: 'Celý název' } }
   updatedAt: null,
   mode: 'server',
-  pwd: localStorage.getItem(LS.pwd) || '',
+  pwd: localStorage.getItem(LS.pwd) || localStorage.getItem('cashflow.pwd') || '',
   from: null, to: null, preset: 'default',
   search: '',
   tab: 'matrix',
@@ -172,12 +172,10 @@ function withSubjects(d) {
 }
 
 /* ================= Obrazovky ================= */
+// Heslo se zadává při vstupu do Lyvus OS – bez platného hesla zpět na přihlášení OS.
 function showLogin(msg) {
-  $('#app').hidden = true;
-  $('#loginScreen').hidden = false;
-  $('#loginError').textContent = msg || '';
-  $('#loginPwd').value = '';
-  $('#loginPwd').focus();
+  try { localStorage.removeItem(LS.pwd); localStorage.removeItem('cashflow.pwd'); } catch { /* ignore */ }
+  location.replace('../?next=cashflow/' + (msg ? '&err=1' : ''));
 }
 
 function showApp(bannerHtml) {
@@ -946,7 +944,7 @@ $('#moreMenu').addEventListener('click', (e) => {
   if (act === 'csvList') exportList();
   if (act === 'backup') download(`cashflow-zaloha-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ entries: state.entries, subjects: state.subjects, subjectInfo: state.subjectInfo }, null, 2), 'application/json');
   if (act === 'restore') $('#restoreFile').click();
-  if (act === 'logout') { localStorage.removeItem(LS.pwd); state.pwd = ''; showLogin(''); }
+  if (act === 'logout') { localStorage.removeItem(LS.pwd); localStorage.removeItem('cashflow.pwd'); location.href = '../'; }
 });
 $('#restoreFile').addEventListener('change', async (e) => {
   const f = e.target.files[0];

@@ -3,7 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>var p = location.pathname.replace(/index\.html$/, ''); if (!p.endsWith('/')) p += '/'; document.write('<base href="' + p + '">');</script>
   <title>Cash flow – Lyvus OS</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Lyvus OS">
+  <meta name="theme-color" content="#08131c">
   <link rel="stylesheet" href="../assets/style-green.css">
   <link rel="stylesheet" href="../assets/os-green.css">
 </head>
@@ -25,7 +30,7 @@
   <div id="app" hidden>
     <header class="topbar">
       <div class="brand">
-        <a href="../" class="logo-mark" title="Lyvus OS" style="text-decoration:none">L</a>
+        <a href="../" title="Lyvus OS"><img class="logo-mark logo-img" src="../assets/logo-mark.png" alt="Lyvus OS"></a>
         <h1>Cash flow</h1>
         <span id="modeBadge" class="mode"></span>
       </div>

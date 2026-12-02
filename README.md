@@ -21,7 +21,7 @@ vercel.json                – adresy: / → /os/, /os/api/* → /api/*
 1. **GitHub:** nový soukromý repozitář (např. `lyvus-os`, nebo stávající `OS`). Nahrajte do něj **obsah** této složky.
 2. **Vercel:** *Add New… → Project* → repozitář → Application Preset **Other** → **Deploy**.
 3. **Databáze:** v projektu *Storage → Create Database → Upstash for Redis* (Free, Frankfurt) → *Connect*, prefix nechat prázdný.
-4. **Heslo:** *Settings → Environment Variables* → `CASHFLOW_PASSWORD` = heslo pro Cash flow → *Save*.
+4. **Heslo:** *Settings → Environment Variables* → `OS_PASSWORD (heslo do celého OS; starší CASHFLOW_PASSWORD funguje taky)` = heslo pro Cash flow → *Save*.
 5. *Deployments → ⋯ → Redeploy*.
 6. **Doména:** *Settings → Domains* → přidat `www.lyvus.eu` (a `lyvus.eu`). Vercel ukáže DNS záznamy, které nastavíte u registrátora domény.
    - Adresa `www.lyvus.eu` sama přesměruje na `www.lyvus.eu/os/`.

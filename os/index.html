@@ -3,20 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>var p = location.pathname.replace(/index\.html$/, ''); if (!p.endsWith('/')) p += '/'; document.write('<base href="' + p + '">');</script>
   <title>Lyvus OS</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Lyvus OS">
+  <meta name="theme-color" content="#08131c">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/os.css">
 </head>
-<body>
+<body class="locked checking">
+  <!-- Přihlášení do Lyvus OS -->
+  <div id="loginScreen" class="login">
+    <form id="loginForm" class="login-card" method="post" action="#">
+      <div class="login-logo"><img src="assets/logo-lyvus.jpg" alt="Lyvus"></div>
+      <p class="muted">Zadejte heslo pro vstup do Lyvus OS.</p>
+      <input type="text" name="username" autocomplete="username" value="Lyvus OS" readonly tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+      <input type="password" name="password" id="loginPwd" placeholder="Heslo" autocomplete="current-password" required>
+      <p id="loginError" class="error"></p>
+      <button class="btn primary" type="submit" id="loginBtn">Vstoupit</button>
+    </form>
+  </div>
+
+  <div id="osApp">
   <header class="topbar">
     <div class="brand">
-      <span class="logo-mark" aria-hidden="true">L</span>
+      <img class="logo-mark logo-img" src="assets/logo-mark.png" alt="" aria-hidden="true">
       <h1>Lyvus OS</h1>
     </div>
-    <div class="actions"><span id="clock" class="muted"></span></div>
+    <div class="actions"><span id="clock" class="muted"></span><button class="btn" id="logoutBtn" type="button" title="Odhlásit">Odhlásit</button></div>
   </header>
 
   <main class="dash">
+    <div class="hero-logo"><img src="assets/logo-lyvus.jpg" alt="Lyvus"></div>
     <section class="dash-hello">
       <h2 id="hello">Dobrý den</h2>
       <p class="muted">Vyberte aplikaci.</p>
@@ -25,6 +44,7 @@
   </main>
 
   <footer class="footer">© 2026 by Hoai Vu Nguyen</footer>
+  </div>
 
   <script>
     // Seznam aplikací – novou aplikaci přidáte dalším řádkem.
@@ -32,7 +52,7 @@
       {
         name: 'Evidence smluv',
         desc: 'Klienti 123Sídla, smlouvy, AML kontroly, poptávky a upomínky',
-        href: 'https://www.123sidla.cz/admin',
+        href: 'evidence/',
         icon: 'contract',
         note: '123sidla.cz',
       },
@@ -70,6 +90,60 @@
     }
     tick();
     setInterval(tick, 30000);
+
+    /* ===== Přihlášení – heslo se zadává jednou při vstupu do OS ===== */
+    const PWD_KEY = 'lyvus.os.pwd';
+    const qs = new URLSearchParams(location.search);
+    const next = /^[a-z0-9-]+\/$/.test(qs.get('next') || '') ? qs.get('next') : '';
+    const lsGet = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+    const lsSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { /* ignore */ } };
+
+    async function check(pwd) {
+      try {
+        const r = await fetch('api/auth', { headers: { 'x-app-password': encodeURIComponent(pwd) }, cache: 'no-store' });
+        const json = (r.headers.get('content-type') || '').includes('json');
+        if (r.status === 200 && json) return 'ok';
+        if (r.status === 401) return 'bad';
+        if (r.status === 503 && json) return 'unset';
+        return 'offline';
+      } catch { return 'offline'; }
+    }
+    function unlock() {
+      document.body.classList.remove('checking');
+      if (next) { location.replace(next); return; }
+      document.body.classList.remove('locked');
+    }
+    function lock(msg) {
+      document.body.classList.remove('checking');
+      document.body.classList.add('locked');
+      document.getElementById('loginError').textContent = msg || '';
+      const i = document.getElementById('loginPwd'); i.value = ''; setTimeout(() => i.focus(), 50);
+    }
+    async function start() {
+      const saved = lsGet(PWD_KEY) || lsGet('cashflow.pwd');
+      if (!saved) return lock(qs.get('err') ? 'Nesprávné heslo.' : '');
+      const res = await check(saved);
+      if (res === 'ok') { lsSet(PWD_KEY, saved); return unlock(); }
+      if (res === 'bad') { lsSet(PWD_KEY, ''); return lock('Heslo se změnilo, zadejte ho znovu.'); }
+      if (res === 'offline') return unlock(); // náhled bez serveru
+      lock('Na serveru chybí proměnná OS_PASSWORD.');
+    }
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pwd = document.getElementById('loginPwd').value;
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      const res = await check(pwd);
+      btn.disabled = false;
+      if (res === 'ok' || res === 'offline') { lsSet(PWD_KEY, pwd); lsSet('cashflow.pwd', ''); return unlock(); }
+      if (res === 'unset') return lock('Na serveru chybí proměnná OS_PASSWORD.');
+      lock('Nesprávné heslo.');
+    });
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      lsSet(PWD_KEY, ''); lsSet('cashflow.pwd', ''); lsSet('evidence.pwd', '');
+      lock('');
+    });
+    start();
   </script>
 </body>
 </html>
