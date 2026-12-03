@@ -61,7 +61,7 @@
         <button class="btn" id="mailBtn" type="button" title="Robot projde nové e-maily a z poptávek vytvoří karty">📧 Zkontrolovat e-maily</button>
         <button class="btn" id="pasteBtn" type="button" title="Vložit text e-mailu a vytvořit z něj kartu">Vložit e-mail</button>
         <button class="btn primary" id="addBtn" type="button">+ Nový klient</button>
-        <button class="btn logout-top" type="button" title="Odhlásit z Lyvus OS" onclick="['lyvus.os.pwd','cashflow.pwd','evidence.pwd'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.href='../';">⎋ Odhlásit</button>
+        <button class="btn logout-top" type="button" title="Odhlásit z Lyvus OS" onclick="lyvusLogout()">⎋ Odhlásit</button>
       </div>
     </header>
 

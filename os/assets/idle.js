@@ -12,11 +12,22 @@
   function del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
   var loggedIn = function () { return !!get('lyvus.os.pwd'); };
 
+  function serverLogout() {
+    try { fetch(root + 'api/auth', { method: 'DELETE', credentials: 'same-origin', keepalive: true }); } catch (e) { /* ignore */ }
+  }
   function logout() {
     PWD_KEYS.forEach(del);
     del(KEY_ACTIVE);
+    serverLogout();
     location.replace(root + '?timeout=1');
   }
+  /** Tlačítko Odhlásit ve všech aplikacích. */
+  window.lyvusLogout = function () {
+    PWD_KEYS.forEach(del);
+    del(KEY_ACTIVE);
+    serverLogout();
+    setTimeout(function () { location.href = root; }, 150);
+  };
   function last() { var v = Number(get(KEY_ACTIVE)); return isFinite(v) && v > 0 ? v : 0; }
 
   // Hned při otevření stránky: pokud od poslední aktivity uplynulo víc než 15 minut, odhlásit.

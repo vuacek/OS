@@ -20,7 +20,8 @@ Běží na **Vercelu** (projekt OS, doména **www.lyvus.eu/os**), data v **Upsta
   - `os/vydaje/` – **Výdaje** (jantarová), trvalé příkazy/pojištění/splátky, data `vydaje:data`.
   - `os/fakturace/` – **Fakturace** (šedá, soubory `*-rust.css`), faktury CZ/EN/DE s QR platbou (SPAYD), PDF z canvasu, data `fakturace:data`.
 - Serverové funkce: **max. 12 na Vercel Hobby!** Proto jsou API aplikací OS sloučené v `api/os.js` (kód v `lib/handlers/*.js`), adresy `/os/api/<název>` přesměrovává `vercel.json` na `/api/os?fn=<název>`. Nový endpoint = nový handler + doplnit název do regexu ve `vercel.json`, NE nový soubor v `api/`.
-- Heslo: hlavička `x-app-password`, ověření v `lib/store.js` (`OS_PASSWORD`, případně `APP_PASSWORD`/`CASHFLOW_PASSWORD`). Klíč v prohlížeči `lyvus.os.pwd`.
+- Přihlášení: `POST /os/api/auth` (heslo `OS_PASSWORD` + volitelně TOTP kód, tajný klíč v Redis `os:totp`) → HttpOnly/Secure/SameSite=Strict cookie `lyvus_os` (12 h, podpis HMAC v `lib/session.js`). API přijímají JEN cookie (`passwordOk` v `lib/store.js` i `lib/evidence/store.js`). Heslo se v prohlížeči neukládá; `lyvus.os.pwd` = jen značka `session`. Odhlášení `DELETE /os/api/auth` (`window.lyvusLogout` v `idle.js`). Ochrana proti hádání: 5 chyb/IP/15 min, 30 chyb/h celkem. Nouzové vypnutí 2FA: `OS_TOTP_DISABLE=1`.
+- Bezpečnostní hlavičky (CSP bez externích zdrojů, HSTS, X-Frame-Options DENY…) ve `vercel.json` – nepřidávat externí skripty/fonty bez úpravy CSP.
 - Ukládání: optimistická souběžnost (`updatedAt` + 409), denní zálohy klíčů `*:zaloha:YYYY-MM-DD`.
 
 ## Proměnné prostředí (Vercel, projekt OS)

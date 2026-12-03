@@ -751,7 +751,7 @@ $('#moreMenu').addEventListener('click', (e) => {
   if (act === 'backup') exportBackup();
   if (act === 'restore') $('#restoreFile').click();
   if (act === 'settings') openSettings();
-  if (act === 'logout') { localStorage.removeItem(LS.pwd); localStorage.removeItem('evidence.pwd'); location.href = '../'; }
+  if (act === 'logout') { if (window.lyvusLogout) window.lyvusLogout(); else location.href = '../'; }
 });
 $('#restoreFile').addEventListener('change', (e) => {
   const f = e.target.files[0];

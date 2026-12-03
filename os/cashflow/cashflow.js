@@ -960,7 +960,7 @@ $('#moreMenu').addEventListener('click', (e) => {
   if (act === 'csvList') exportList();
   if (act === 'backup') download(`cashflow-zaloha-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ entries: state.entries, subjects: state.subjects, subjectInfo: state.subjectInfo }, null, 2), 'application/json');
   if (act === 'restore') $('#restoreFile').click();
-  if (act === 'logout') { localStorage.removeItem(LS.pwd); localStorage.removeItem('cashflow.pwd'); location.href = '../'; }
+  if (act === 'logout') { if (window.lyvusLogout) window.lyvusLogout(); else location.href = '../'; }
 });
 $('#restoreFile').addEventListener('change', async (e) => {
   const f = e.target.files[0];

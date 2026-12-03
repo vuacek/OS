@@ -310,3 +310,9 @@ body.checking #loginScreen { visibility: hidden; }
   .ev-table td:nth-child(5) { grid-column: 2 / 3; }
   .ev-table td:nth-child(6) { grid-column: 3 / 4; align-self: center; }
 }
+
+.sec-dlg { width: min(520px, 94vw); }
+.sec-qr { display: flex; justify-content: center; margin: 8px 0; }
+.sec-key { font-size: 13px; letter-spacing: .04em; user-select: all; }
+.sec-steps { margin: 8px 0 4px; padding-left: 20px; }
+#loginCode { margin-top: 8px; text-align: center; letter-spacing: .3em; font-size: 18px; }
