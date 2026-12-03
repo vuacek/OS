@@ -4,7 +4,7 @@
   const API_CANDIDATES = ['api/events', '/os/api/events', '/api/events'];
   const LS_LOCAL = 'lyvus.os.events.v1';
   const GROUPS = { najem: 'Nájem', splatka: 'Splátka', dan: 'Daně', poplatek: 'Poplatky', jine: 'Ostatní' };
-  const DAYS_AHEAD = 30;     // kolik dní dopředu ukazovat
+  const DAYS_AHEAD = 92;     // kolik dní dopředu ukazovat (Zobrazit vše = cca 3 měsíce)
   const SHOW_FIRST = 5;      // kolik událostí je vidět bez rozbalení
 
   // Výchozí seznam (použije se, dokud v databázi nic není)
@@ -110,21 +110,27 @@
 
   /* ---------- výpočet termínů ---------- */
   const lastDay = (y, m) => new Date(y, m + 1, 0).getDate();
-  function occurrences(ev, from, to) {
-    const out = [];
+  /** Vlastní událost → tvar pro výpočet termínů (LyvusSchedule). Starší záznamy mají jen `day` (každý měsíc). */
+  function norm(ev) {
+    const rep = ev.repeat || (ev.date ? 'once' : 'm');
+    if (rep === 'once') return { freq: 'once', date: ev.date };
+    const out = { freq: rep };
     if (ev.date) {
-      const d = new Date(ev.date + 'T00:00:00');
-      if (!isNaN(d) && d >= from && d <= to) out.push(d);
-      return out;
-    }
-    for (let y = from.getFullYear(), m = from.getMonth(); new Date(y, m, 1) <= to; m++) {
-      if (m > 11) { m = 0; y++; }
-      const ld = lastDay(y, m);
-      const day = ev.day === 'last' ? ld : Math.min(Number(ev.day) || 1, ld);
-      const d = new Date(y, m, day);
-      if (d >= from && d <= to) out.push(d);
-    }
+      const [y, m, d] = ev.date.split('-').map(Number);
+      out.day = ev.last ? 'last' : d;
+      out.month = m;
+      out.from = `${y}-${pad(m)}`;
+    } else out.day = ev.day === 'last' ? 'last' : Number(ev.day) || 1;
     return out;
+  }
+  function occurrences(ev, from, to) {
+    const S = window.LyvusSchedule;
+    return S ? S.occurrences(norm(ev), from, to) : [];
+  }
+  function nextDate(ev) {
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    const to = new Date(t); to.setFullYear(to.getFullYear() + 2);
+    return occurrences(ev, t, to)[0] || null;
   }
   const ymKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
   const MES = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
@@ -152,7 +158,7 @@
     const H = st.hotel;
     if (H && Array.isArray(H.items)) {
       H.items.filter((it) => it.payDay).forEach((it) => {
-        for (let y = today.getFullYear(), m = today.getMonth() + 1, n = 0; n < 3; n++, m++) {
+        for (let y = today.getFullYear(), m = today.getMonth() + 1, n = 0; n < 5; n++, m++) {
           if (m > 12) { m = 1; y++; }
           const last = new Date(y, m, 0).getDate();
           const d = new Date(y, m - 1, it.payDay === 'last' ? last : Math.min(Number(it.payDay) || 1, last));
@@ -176,7 +182,7 @@
     const list = upcoming();
     const week = list.filter((x) => x.diff <= 7);
     const sumWeek = week.reduce((t, x) => t + (Number(x.amt) || 0), 0);
-    const sumAll = list.reduce((t, x) => t + (Number(x.amt) || 0), 0);
+    const sumAll = list.filter((x) => x.diff <= 30).reduce((t, x) => t + (Number(x.amt) || 0), 0);
     const shown = st.expanded ? list : list.slice(0, SHOW_FIRST);
     const rows = shown.map((x) => {
       const { ev, d, diff } = x;
@@ -196,9 +202,9 @@
     box.innerHTML = `
       <div class="ev-head">
         <h3>🔔 Nadcházející události</h3>
-        <button type="button" class="btn sm" id="evEdit">Upravit</button>
+        <span class="ev-btns"><button type="button" class="btn sm" id="evNew">+ Termín</button><button type="button" class="btn sm" id="evEdit">Upravit</button></span>
       </div>
-      ${list.length ? `<ul class="ev-list">${rows}</ul>` : '<p class="muted small">Během příštích 30 dní nic nečeká.</p>'}
+      ${list.length ? `<ul class="ev-list">${rows}</ul>` : '<p class="muted small">V příštích 3 měsících nic nečeká.</p>'}
       <div class="ev-foot">
         <span class="muted small">${sumWeek ? `Do 7 dní: <b>${fmtKc(sumWeek)}</b> · ` : ''}${sumAll ? `do 30 dní: <b>${fmtKc(sumAll)}</b>` : ''}${st.mode === 'local' ? ' · <span class="ev-local">uloženo jen v tomto prohlížeči</span>' : ''}</span>
         <a class="link-btn ev-vy" href="vydaje/">Platby ve Výdajích</a>
@@ -208,25 +214,28 @@
 
   /* ---------- úprava ---------- */
   const dlg = $('#evDlg');
+  const REPEAT = { once: 'jednorázově', m: 'každý měsíc', mlast: 'každý měsíc – poslední den', q: 'čtvrtletně', y: 'každý rok' };
+  const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   function rowHtml(ev) {
-    const kind = ev.date ? 'once' : 'month';
+    let rep = ev.repeat || (ev.date ? 'once' : 'm');
+    if (rep === 'm' && (ev.last || (!ev.date && ev.day === 'last'))) rep = 'mlast';
+    let date = ev.date;
+    if (!date || rep !== 'once') { const nd = nextDate(ev); date = nd ? isoDate(nd) : (ev.date || isoDate(new Date())); }
     return `<tr data-id="${esc(ev.id)}">
       <td><input name="name" value="${esc(ev.name)}" placeholder="např. Nájem Nerudova" required></td>
-      <td><select name="kind"><option value="month" ${kind === 'month' ? 'selected' : ''}>každý měsíc</option><option value="once" ${kind === 'once' ? 'selected' : ''}>jednorázově</option></select></td>
-      <td class="ev-when-cell">${kind === 'month'
-        ? `<select name="day">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${String(ev.day) === String(i + 1) ? 'selected' : ''}>${i + 1}.</option>`).join('')}<option value="last" ${ev.day === 'last' ? 'selected' : ''}>poslední den</option></select>`
-        : `<input name="date" type="date" value="${esc(ev.date || '')}" required>`}</td>
+      <td><input name="date" type="date" value="${esc(date)}" required title="Datum (u opakovaných první termín)"></td>
+      <td><select name="repeat">${Object.entries(REPEAT).map(([k, v]) => `<option value="${k}" ${k === rep ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
       <td><select name="group">${Object.entries(GROUPS).map(([k, v]) => `<option value="${k}" ${ev.group === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
-      <td><input name="amount" inputmode="decimal" class="num" value="${ev.amount ? nf.format(ev.amount) : ''}" placeholder="—"></td>
+      <td><input name="amount" inputmode="decimal" class="num" value="${ev.amount ? nf.format(ev.amount) : ''}" placeholder="částka Kč"></td>
       <td><button type="button" class="btn sm danger" data-del title="Smazat">×</button></td>
     </tr>`;
   }
-  function openEdit() {
-    $('#evRows').innerHTML = st.events.slice().sort(sortKey).map(rowHtml).join('');
+  function openEdit(addNew) {
+    const sorted = st.events.slice().sort((a, b) => ((nextDate(a) || 9e15) - (nextDate(b) || 9e15)));
+    $('#evRows').innerHTML = sorted.map(rowHtml).join('');
     dlg.showModal();
+    if (addNew) addRow();
   }
-  const dayNum = (e) => (e.date ? 100 : e.day === 'last' ? 32 : Number(e.day));
-  const sortKey = (a, b) => dayNum(a) - dayNum(b) || String(a.date || '').localeCompare(String(b.date || ''));
   function readRows() {
     const out = [];
     let bad = false;
@@ -237,44 +246,38 @@
       const amount = parseAmount(f('amount').value);
       f('amount').classList.toggle('invalid', Number.isNaN(amount));
       if (Number.isNaN(amount)) bad = true;
+      const date = f('date').value;
+      f('date').classList.toggle('invalid', !date);
+      if (!date) bad = true;
       const prev = st.events.find((x) => x.id === tr.dataset.id);
-      const ev = { id: tr.dataset.id, name, group: f('group').value };
+      const rep = f('repeat').value;
+      const ev = { id: tr.dataset.id, name, group: f('group').value, date, repeat: rep === 'mlast' ? 'm' : rep };
+      if (rep === 'mlast') ev.last = true;
       if (prev && prev.amounts) ev.amounts = prev.amounts;
-      if (f('kind').value === 'once') { ev.date = f('date') ? f('date').value : ''; if (!ev.date) bad = true; }
-      else ev.day = f('day') ? (f('day').value === 'last' ? 'last' : Number(f('day').value)) : 1;
       if (amount) ev.amount = amount;
       out.push(ev);
     });
     return bad ? null : out;
   }
-  dlg.addEventListener('change', (e) => {
-    if (e.target.name !== 'kind') return;
-    const tr = e.target.closest('tr');
-    const cur = readRowsOne(tr);
-    tr.outerHTML = rowHtml(e.target.value === 'once' ? { ...cur, day: undefined, date: cur.date || new Date().toISOString().slice(0, 10) } : { ...cur, date: undefined, day: cur.day || 1 });
-  });
-  function readRowsOne(tr) {
-    const f = (n) => tr.querySelector(`[name="${n}"]`);
-    return { id: tr.dataset.id, name: f('name').value, group: f('group').value, amount: parseAmount(f('amount').value) || undefined, day: f('day') ? f('day').value : undefined, date: f('date') ? f('date').value : undefined };
+  function addRow() {
+    $('#evRows').insertAdjacentHTML('afterbegin', rowHtml({ id: uid(), name: '', date: isoDate(new Date()), repeat: 'once', group: 'jine' }));
+    dlg.querySelector('#evRows input[name="name"]').focus();
   }
   dlg.addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) dlg.close();
     const del = e.target.closest('[data-del]');
     if (del) del.closest('tr').remove();
   });
-  $('#evAdd').addEventListener('click', () => {
-    $('#evRows').insertAdjacentHTML('beforeend', rowHtml({ id: uid(), name: '', day: 1, group: 'jine' }));
-    const inputs = dlg.querySelectorAll('#evRows input[name="name"]');
-    inputs[inputs.length - 1].focus();
-  });
+  $('#evAdd').addEventListener('click', addRow);
   $('#evForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const list = readRows();
-    if (!list) { toast('Zkontrolujte červeně označená pole a data u jednorázových událostí.', true); return; }
+    if (!list) { toast('Zkontrolujte červeně označená pole (datum a částka).', true); return; }
     if (await save(list)) { dlg.close(); render(); toast('Události uloženy'); }
   });
   document.addEventListener('click', (e) => {
-    if (e.target.id === 'evEdit') openEdit();
+    if (e.target.id === 'evEdit') openEdit(false);
+    if (e.target.id === 'evNew') openEdit(true);
     if (e.target.id === 'evMore') { st.expanded = !st.expanded; render(); }
     const ab = e.target.closest('[data-amt]');
     if (ab) setMonthAmount(ab.dataset.amt, ab.dataset.ym);

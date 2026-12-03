@@ -31,5 +31,5 @@ Běží na **Vercelu** (projekt OS, doména **www.lyvus.eu/os**), data v **Upsta
 ## Konvence
 - Barevná témata vznikají přebarvením zelené varianty (`style-green.css`, `os-green.css`); status barvy (zelená/červená/žlutá) zachovat.
 - Faktura: černobílá, jednoduchá; název PDF `Lyvus_Marketing_Faktura_20260001.pdf`; QR ověřit dekodérem (`cv2.wechat_qrcode_WeChatQRCode`).
-- Na mobilu musí být domovská stránka (logo, 5 událostí, dlaždice, patička) na jedné obrazovce. Události = vlastní události (nájmy, DPH… s částkou zadávanou pro každý měsíc, `amounts[YYYY-MM]`) + platby z Výdajů + náklady Hotelu s nastaveným dnem platby (`items[].payDay`, `payLag`); vše se načítá znovu při návratu na stránku.
+- Na mobilu musí být domovská stránka (logo, 5 událostí, dlaždice, patička) na jedné obrazovce. Události = vlastní události (datum z kalendáře + opakování once/m/q/y, `last` = poslední den; částka pro každý měsíc v `amounts[YYYY-MM]`) + platby z Výdajů + náklady Hotelu s nastaveným dnem platby (`items[].payDay`, `payLag`); vše se načítá znovu při návratu na stránku.
 - Commity končí řádky `Co-Authored-By:` dle nastavení.
