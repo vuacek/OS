@@ -523,6 +523,8 @@ function renderSettings() {
     <td><input class="inl" value="${esc(it.name)}" data-iren="${i}" aria-label="Název výdaje"></td>
     <td><select data-ikind="${i}"><option value="var" ${it.kind === 'var' ? 'selected' : ''}>proměnlivý</option><option value="fix" ${it.kind === 'fix' ? 'selected' : ''}>pevný</option></select></td>
     <td>${it.kind === 'fix' ? `<input class="inl num" inputmode="decimal" value="${esc(fmtN(it.def || ''))}" data-idef="${i}" placeholder="výchozí Kč" title="Použije se, dokud v žádném měsíci není zadaná částka">` : '<span class="muted small">zadává se každý měsíc</span>'}</td>
+    <td class="nowrap"><select data-ipay="${i}" title="Den platby – zobrazí se v Nadcházejících událostech na domovské stránce OS"><option value="">—</option>${Array.from({ length: 31 }, (_, d) => `<option value="${d + 1}" ${String(it.payDay) === String(d + 1) ? 'selected' : ''}>${d + 1}.</option>`).join('')}<option value="last" ${it.payDay === 'last' ? 'selected' : ''}>posl.</option></select>
+      ${it.payDay ? `<select data-ilag="${i}" title="Za který měsíc se platí"><option value="1" ${it.payLag !== 0 ? 'selected' : ''}>za minulý měsíc</option><option value="0" ${it.payLag === 0 ? 'selected' : ''}>za tento měsíc</option></select>` : ''}</td>
     <td class="acts"><button class="btn sm" data-imove="${i}" data-d="-1">▲</button><button class="btn sm" data-imove="${i}" data-d="1">▼</button><button class="btn sm danger" data-idel="${i}">×</button></td></tr>`).join('');
   $('#view').innerHTML = `<div class="chart-grid">
     <div class="chart-card"><h3>Hotely (příjmy)</h3>
@@ -530,10 +532,10 @@ function renderSettings() {
       <div class="addrow"><input id="newHotel" placeholder="nový hotel, např. K"><button class="btn" id="addHotel" type="button">+ Přidat hotel</button></div>
     </div>
     <div class="chart-card"><h3>Položky výdajů</h3>
-      <table class="htable admin"><thead><tr><th>Název</th><th>Typ</th><th>Výchozí částka</th><th></th></tr></thead><tbody>${iRows}</tbody></table>
+      <table class="htable admin"><thead><tr><th>Název</th><th>Typ</th><th>Výchozí částka</th><th>Platí se dne</th><th></th></tr></thead><tbody>${iRows}</tbody></table>
       <div class="addrow"><input id="newItem" placeholder="nový výdaj, např. Opravy"><select id="newItemKind"><option value="var">proměnlivý</option><option value="fix">pevný</option></select><button class="btn" id="addItem" type="button">+ Přidat výdaj</button></div>
     </div></div>`;
-  $('#hint').textContent = 'Změny se ukládají hned. Přejmenování hotelu převede i jeho uložené částky. Pevné výdaje se v dalším měsíci předvyplní poslední zadanou částkou.';
+  $('#hint').textContent = 'Změny se ukládají hned. Přejmenování hotelu převede i jeho uložené částky. Pevné výdaje se v dalším měsíci předvyplní poslední zadanou částkou. Když výdaji nastavíte „Platí se dne“, objeví se s částkou zadaného měsíce v Nadcházejících událostech na domovské stránce OS.';
 }
 
 async function settingsChange(e) {
@@ -556,6 +558,13 @@ async function settingsChange(e) {
     const i = +t.dataset.ikind;
     if (await commit((d) => { d.items[i].kind = t.value; return d; })) toast('Uloženo');
     render();
+  } else if (t.dataset.ipay !== undefined) {
+    const i = +t.dataset.ipay, v = t.value === 'last' ? 'last' : (t.value ? Number(t.value) : null);
+    if (await commit((d) => { if (v) { d.items[i].payDay = v; if (d.items[i].payLag === undefined) d.items[i].payLag = 1; } else { delete d.items[i].payDay; delete d.items[i].payLag; } return d; })) toast(v ? 'Den platby uložen' : 'Den platby zrušen');
+    render();
+  } else if (t.dataset.ilag !== undefined) {
+    const i = +t.dataset.ilag;
+    if (await commit((d) => { d.items[i].payLag = Number(t.value); return d; })) toast('Uloženo');
   } else if (t.dataset.idef !== undefined) {
     const i = +t.dataset.idef, v = parseAmount(t.value);
     if (Number.isNaN(v)) { toast('Neplatná částka.', true); return; }

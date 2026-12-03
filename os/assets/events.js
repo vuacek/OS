@@ -45,7 +45,7 @@
     return isFinite(n) ? n : NaN;
   }
 
-  const st = { events: [], payments: [], updatedAt: null, mode: 'server', api: null, expanded: false };
+  const st = { events: [], payments: [], hotel: null, updatedAt: null, mode: 'server', api: null, expanded: false };
   const VY_GROUPS = { trvaly: 'Trvalý příkaz', pojisteni: 'Pojištění', investice: 'Investice', splatka: 'Splátka', jine: 'Výdaje' };
 
   /* ---------- server ---------- */
@@ -83,6 +83,10 @@
       const j = r.ok ? await r.json() : {};
       st.payments = Array.isArray(j.payments) ? j.payments : [];
     } catch { st.payments = []; }
+    try {
+      const r = await call('GET', null, 'hotel');
+      st.hotel = r.ok ? await r.json() : null;
+    } catch { st.hotel = null; }
     render();
   }
 
@@ -122,19 +126,45 @@
     }
     return out;
   }
+  const ymKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+  const MES = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
   function upcoming() {
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const to = new Date(today); to.setDate(to.getDate() + DAYS_AHEAD);
     const list = [];
     const S = window.LyvusSchedule;
+    const diffOf = (d) => Math.round((d - today) / 864e5);
     const pays = (st.payments.length ? st.payments : FALLBACK_PAYMENTS.map((p) => ({ ...p, freq: 'm' }))).filter((p) => p.active !== false);
-    // událost, která je zároveň platbou ve Výdajích (stejný den a částka), se nezobrazí dvakrát
+    // vlastní událost, která je zároveň platbou ve Výdajích (stejný den a částka), se nezobrazí dvakrát
     const payKey = new Set(pays.map((p) => `${p.day}|${Number(p.amount) || 0}`));
+    // 1) vlastní události (nájmy, DPH, poplatky, ruční) – částka může být pro každý měsíc jiná
     st.events.forEach((ev) => {
       if (ev.amount && !ev.date && payKey.has(`${ev.day}|${Number(ev.amount)}`)) return;
-      occurrences(ev, today, to).forEach((d) => list.push({ ev, d, diff: Math.round((d - today) / 864e5) }));
+      occurrences(ev, today, to).forEach((d) => {
+        const k = ymKey(d);
+        const own = ev.amounts && ev.amounts[k] !== undefined ? Number(ev.amounts[k]) : null;
+        list.push({ ev, d, diff: diffOf(d), src: 'ev', ym: k, amt: own !== null ? own : (Number(ev.amount) || null), label: GROUPS[ev.group] || '', monthSet: own !== null });
+      });
     });
-    if (S) pays.forEach((p) => S.occurrences(p, today, to).forEach((d) => list.push({ ev: { ...p, label: VY_GROUPS[p.group] || 'Výdaje', fromVydaje: true }, d, diff: Math.round((d - today) / 864e5) })));
+    // 2) platby z Výdajů
+    if (S) pays.forEach((p) => S.occurrences(p, today, to).forEach((d) => list.push({ ev: p, d, diff: diffOf(d), src: 'vy', amt: Number(p.amount) || null, label: VY_GROUPS[p.group] || 'Výdaje' })));
+    // 3) náklady hotelu s nastaveným dnem platby (částka z měsíce zadaného v aplikaci Hotel)
+    const H = st.hotel;
+    if (H && Array.isArray(H.items)) {
+      H.items.filter((it) => it.payDay).forEach((it) => {
+        for (let y = today.getFullYear(), m = today.getMonth() + 1, n = 0; n < 3; n++, m++) {
+          if (m > 12) { m = 1; y++; }
+          const last = new Date(y, m, 0).getDate();
+          const d = new Date(y, m - 1, it.payDay === 'last' ? last : Math.min(Number(it.payDay) || 1, last));
+          if (d < today || d > to) continue;
+          let fy = y, fm = m - (it.payLag === 0 ? 0 : 1);
+          if (fm < 1) { fm = 12; fy--; }
+          const rec = (H.months || {})[String(fy * 100 + fm)];
+          const v = rec && rec.exp && rec.exp[it.id] !== undefined ? Number(rec.exp[it.id]) : null;
+          list.push({ ev: { name: `Hotel – ${it.name}` }, d, diff: diffOf(d), src: 'hotel', amt: v, label: `Hotel · za ${MES[fm - 1]} ${fy}`, missing: v === null });
+        }
+      });
+    }
     return list.sort((a, b) => a.d - b.d || String(a.ev.name).localeCompare(String(b.ev.name), 'cs'));
   }
   const whenTxt = (n) => (n === 0 ? 'dnes' : n === 1 ? 'zítra' : n < 5 ? `za ${n} dny` : `za ${n} dní`);
@@ -145,16 +175,23 @@
     if (!box) return;
     const list = upcoming();
     const week = list.filter((x) => x.diff <= 7);
-    const sumWeek = week.reduce((t, x) => t + (Number(x.ev.amount) || 0), 0);
-    const sumAll = list.reduce((t, x) => t + (Number(x.ev.amount) || 0), 0);
+    const sumWeek = week.reduce((t, x) => t + (Number(x.amt) || 0), 0);
+    const sumAll = list.reduce((t, x) => t + (Number(x.amt) || 0), 0);
     const shown = st.expanded ? list : list.slice(0, SHOW_FIRST);
-    const rows = shown.map(({ ev, d, diff }) => `
+    const rows = shown.map((x) => {
+      const { ev, d, diff } = x;
+      // částka: u vlastních událostí jde kliknutím zadat/změnit pro daný měsíc
+      let amt = x.amt ? fmtKc(x.amt) : '';
+      if (x.src === 'ev') amt = `<button type="button" class="ev-amt-btn ${x.amt ? '' : 'empty'}" data-amt="${esc(ev.id)}" data-ym="${x.ym}" title="Zadat částku za ${MES[d.getMonth()]} ${d.getFullYear()}">${x.amt ? fmtKc(x.amt) : '+ částka'}</button>`;
+      if (x.src === 'hotel' && x.missing) amt = '<a class="ev-amt-btn empty" href="hotel/" title="Částka se doplní po zadání měsíce v aplikaci Hotel">nezadáno</a>';
+      return `
       <li class="ev ${diff === 0 ? 'today' : diff <= 3 ? 'soon' : ''}">
         <span class="ev-date"><b>${d.getDate()}.${d.getMonth() + 1}.</b><i>${DNY[d.getDay()]}</i></span>
-        <span class="ev-name">${esc(ev.name)}<small>${esc(ev.fromVydaje ? ev.label : GROUPS[ev.group] || '')}<em class="ev-when-m"> · ${whenTxt(diff)}</em></small></span>
-        <span class="ev-amt">${ev.amount ? fmtKc(ev.amount) : ''}</span>
+        <span class="ev-name">${esc(ev.name)}<small>${esc(x.label)}<em class="ev-when-m"> · ${whenTxt(diff)}</em></small></span>
+        <span class="ev-amt">${amt}</span>
         <span class="ev-when">${whenTxt(diff)}</span>
-      </li>`).join('');
+      </li>`;
+    }).join('');
     box.hidden = false;
     box.innerHTML = `
       <div class="ev-head">
@@ -163,7 +200,7 @@
       </div>
       ${list.length ? `<ul class="ev-list">${rows}</ul>` : '<p class="muted small">Během příštích 30 dní nic nečeká.</p>'}
       <div class="ev-foot">
-        <span class="muted small">${sumWeek ? `Do 7 dní k úhradě: <b>${fmtKc(sumWeek)}</b> · ` : ''}${sumAll ? `do 30 dní: <b>${fmtKc(sumAll)}</b>` : ''}${st.mode === 'local' ? ' · <span class="ev-local">uloženo jen v tomto prohlížeči</span>' : ''}</span>
+        <span class="muted small">${sumWeek ? `Do 7 dní: <b>${fmtKc(sumWeek)}</b> · ` : ''}${sumAll ? `do 30 dní: <b>${fmtKc(sumAll)}</b>` : ''}${st.mode === 'local' ? ' · <span class="ev-local">uloženo jen v tomto prohlížeči</span>' : ''}</span>
         <a class="link-btn ev-vy" href="vydaje/">Platby ve Výdajích</a>
         ${list.length > SHOW_FIRST ? `<button type="button" class="link-btn" id="evMore">${st.expanded ? 'Méně' : `Zobrazit vše (${list.length})`}</button>` : ''}
       </div>`;
@@ -200,7 +237,9 @@
       const amount = parseAmount(f('amount').value);
       f('amount').classList.toggle('invalid', Number.isNaN(amount));
       if (Number.isNaN(amount)) bad = true;
+      const prev = st.events.find((x) => x.id === tr.dataset.id);
       const ev = { id: tr.dataset.id, name, group: f('group').value };
+      if (prev && prev.amounts) ev.amounts = prev.amounts;
       if (f('kind').value === 'once') { ev.date = f('date') ? f('date').value : ''; if (!ev.date) bad = true; }
       else ev.day = f('day') ? (f('day').value === 'last' ? 'last' : Number(f('day').value)) : 1;
       if (amount) ev.amount = amount;
@@ -237,7 +276,28 @@
   document.addEventListener('click', (e) => {
     if (e.target.id === 'evEdit') openEdit();
     if (e.target.id === 'evMore') { st.expanded = !st.expanded; render(); }
+    const ab = e.target.closest('[data-amt]');
+    if (ab) setMonthAmount(ab.dataset.amt, ab.dataset.ym);
   });
+
+  /** Částka události za konkrétní měsíc (nájmy a daně se mění každý měsíc). */
+  async function setMonthAmount(id, ym) {
+    const ev = st.events.find((x) => x.id === id);
+    if (!ev) return;
+    const [y, m] = ym.split('-').map(Number);
+    const cur = ev.amounts && ev.amounts[ym] !== undefined ? ev.amounts[ym] : (ev.amount || '');
+    const v = prompt(`${ev.name} – částka za ${MES[m - 1]} ${y} (Kč).\nPrázdné = smazat částku pro tento měsíc.`, cur ? String(cur).replace('.', ',') : '');
+    if (v === null) return;
+    const n = parseAmount(v);
+    if (Number.isNaN(n)) { toast('Neplatná částka.', true); return; }
+    const list = st.events.map((x) => {
+      if (x.id !== id) return x;
+      const amounts = { ...(x.amounts || {}) };
+      if (n === null) delete amounts[ym]; else amounts[ym] = n;
+      return { ...x, amounts };
+    });
+    if (await save(list)) { render(); toast(n === null ? 'Částka smazána' : `Uloženo: ${fmtKc(n)}`); }
+  }
 
   let tt;
   function toast(msg, err) {
