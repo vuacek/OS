@@ -5,7 +5,7 @@
   const LS_LOCAL = 'lyvus.os.events.v1';
   const GROUPS = { najem: 'Nájem', splatka: 'Splátka', dan: 'Daně', poplatek: 'Poplatky', jine: 'Ostatní' };
   const DAYS_AHEAD = 30;     // kolik dní dopředu ukazovat
-  const SHOW_FIRST = 3;      // kolik událostí je vidět bez rozbalení
+  const SHOW_FIRST = 5;      // kolik událostí je vidět bez rozbalení
 
   // Výchozí seznam (použije se, dokud v databázi nic není)
   const DEFAULT_EVENTS = [
@@ -252,6 +252,16 @@
 
   // o půlnoci přepočítat „dnes / zítra“
   setInterval(render, 10 * 60 * 1000);
+  // Návrat na domovskou stránku (např. z Výdajů tlačítkem Zpět) → znovu načíst platby, ať je přehled vždy aktuální
+  let lastLoad = 0;
+  function refresh() {
+    if (document.body.classList.contains('locked') || Date.now() - lastLoad < 3000) return;
+    lastLoad = Date.now();
+    load();
+  }
+  window.addEventListener('pageshow', (e) => { if (e.persisted) refresh(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  setInterval(refresh, 5 * 60 * 1000);
   window.osEvents = { load };
   if (!document.body.classList.contains('locked')) load();
 })();

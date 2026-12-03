@@ -277,3 +277,14 @@ body.checking #loginScreen { visibility: hidden; }
 .app-tile.rust .app-icon { background: linear-gradient(160deg, #999EA5 0%, #797F88 50%, #51555B 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 4px 0 #303236, 0 12px 26px rgba(121, 127, 136, 0.45); }
 .app-tile.rust:hover { border-color: rgba(121, 127, 136, 0.55); box-shadow: var(--shadow-card), 0 24px 46px rgba(0, 0, 0, 0.5), 0 0 30px rgba(121, 127, 136, 0.22); }
 .app-tile.rust .app-note { color: #B9BCC1; background: rgba(121, 127, 136, 0.18); border-color: rgba(121, 127, 136, 0.35); }
+/* 5 událostí: ještě kompaktnější hlavička na mobilu */
+@media (max-width: 600px) {
+  .hero-logo img { width: 78px; }
+  .dash-hello h2 { font-size: 16px; }
+  .now { margin-top: 0; }
+  .now-time { font-size: 17px; }
+  .events-card { margin-top: 8px; }
+  .ev { padding: 4px 2px; }
+  .app-grid { margin-top: 8px; gap: 8px; }
+  .app-tile { padding: 8px 10px; }
+}
