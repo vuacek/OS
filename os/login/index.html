@@ -7,6 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <title>Přihlášení</title>
   <meta name="theme-color" content="#0b0f14">
+  <link rel="icon" type="image/png" href="/os/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/os/assets/apple-touch-icon.png">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
@@ -14,7 +16,9 @@
       font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
     form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; background: #121922;
       border: 1px solid #1e2a36; border-radius: 16px; padding: 26px 22px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
-    .lock { width: 44px; height: 44px; margin: 0 auto 4px; color: #7f8fa0; }
+    .logo { display: flex; justify-content: center; margin: -8px 0 2px; }
+    .logo img { width: 220px; max-width: 80%; height: auto; mix-blend-mode: screen;
+      -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 60%, transparent 98%); mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 60%, transparent 98%); }
     h1 { margin: 0; font-size: 17px; font-weight: 600; text-align: center; color: #e6edf3; }
     input { width: 100%; font: inherit; font-size: 16px; color: #e6edf3; background: #0b0f14; border: 1px solid #263445;
       border-radius: 10px; padding: 12px 14px; outline: none; }
@@ -27,7 +31,7 @@
 </head>
 <body>
   <form id="f" method="post" action="#" autocomplete="on">
-    <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.2"/></svg>
+    <div class="logo"><img src="/os/assets/logo-lyvus.jpg" alt="Lyvus"></div>
     <h1>Přihlášení</h1>
     <input class="hide" type="text" name="username" autocomplete="username" value="Lyvus OS" readonly tabindex="-1" aria-hidden="true">
     <input type="password" name="password" id="pwd" placeholder="Heslo" autocomplete="current-password" required autofocus>

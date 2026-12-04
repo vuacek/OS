@@ -96,6 +96,8 @@ export default async function middleware(req: Request): Promise<Response | undef
   if (!HOSTS.includes(host)) return notFound();           // náhledové adresy *.vercel.app
 
   if (path === '/' || path === '/index.html' || path === '/robots.txt') return undefined;
+  // logo a ikony pro přihlašovací stránku
+  if (path === '/os/assets/logo-lyvus.jpg' || path === '/os/assets/favicon.png' || path === '/os/assets/apple-touch-icon.png') return undefined;
 
   const isLogin = path === '/os/login' || path === '/os/login/' || path === '/os/login/index.html';
   const ok = await loggedIn(req);
