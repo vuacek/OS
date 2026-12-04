@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Přihlášení</title>
+  <meta name="theme-color" content="#0b0f14">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; align-items: center; justify-content: center; padding: 20px; background: #0b0f14; color: #c9d3dd;
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; background: #121922;
+      border: 1px solid #1e2a36; border-radius: 16px; padding: 26px 22px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+    .lock { width: 44px; height: 44px; margin: 0 auto 4px; color: #7f8fa0; }
+    h1 { margin: 0; font-size: 17px; font-weight: 600; text-align: center; color: #e6edf3; }
+    input { width: 100%; font: inherit; font-size: 16px; color: #e6edf3; background: #0b0f14; border: 1px solid #263445;
+      border-radius: 10px; padding: 12px 14px; outline: none; }
+    input:focus { border-color: #5b8db8; box-shadow: 0 0 0 3px rgba(91,141,184,.25); }
+    button { font: inherit; font-weight: 600; color: #0b0f14; background: #9fb6c9; border: 0; border-radius: 10px; padding: 12px; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .err { min-height: 1.2em; margin: 0; color: #f08a8a; font-size: 14px; text-align: center; }
+    .hide { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <form id="f" method="post" action="#" autocomplete="on">
+    <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.2"/></svg>
+    <h1>Přihlášení</h1>
+    <input class="hide" type="text" name="username" autocomplete="username" value="Lyvus OS" readonly tabindex="-1" aria-hidden="true">
+    <input type="password" name="password" id="pwd" placeholder="Heslo" autocomplete="current-password" required autofocus>
+    <input type="text" name="otp" id="code" placeholder="6místný kód z telefonu" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" hidden>
+    <p class="err" id="err" role="alert"></p>
+    <button type="submit" id="btn">Přihlásit</button>
+  </form>
+  <script>
+    (function () {
+      var qs = new URLSearchParams(location.search);
+      var next = /^[a-z0-9-]+\/$/.test(qs.get('next') || '') ? qs.get('next') : '';
+      var f = document.getElementById('f'), pwd = document.getElementById('pwd'), code = document.getElementById('code');
+      var err = document.getElementById('err'), btn = document.getElementById('btn');
+      function set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+      function needCode(on) { code.hidden = !on; code.required = on; if (on) { code.value = ''; code.focus(); } }
+      function go() { location.replace('/os/' + next); }
+
+      if (qs.get('timeout')) err.textContent = 'Byl jste odhlášen po 15 minutách bez aktivity.';
+      else if (qs.get('err')) err.textContent = 'Přihlášení vypršelo, přihlaste se znovu.';
+      ['lyvus.os.pwd', 'cashflow.pwd', 'evidence.pwd'].forEach(function (k) { set(k, ''); });
+
+      fetch('/os/api/auth', { cache: 'no-store', credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j.ok) { set('lyvus.os.pwd', 'session'); go(); } else if (j.totp) needCode(true); })
+        .catch(function () { /* ignore */ });
+
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        btn.disabled = true;
+        fetch('/os/api/auth', {
+          method: 'POST', cache: 'no-store', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pwd.value, code: code.hidden ? '' : code.value.trim() })
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; });
+        }).catch(function () { return { status: 0 }; }).then(function (r) {
+          btn.disabled = false;
+          if (r.status === 200 && r.ok) {
+            set('lyvus.os.pwd', 'session'); set('lyvus.os.lastActive', String(Date.now()));
+            return go();
+          }
+          if (r.status === 429) { err.textContent = 'Příliš mnoho chybných pokusů. Zkuste to znovu za ' + Math.ceil((r.retryIn || 900) / 60) + ' min.'; pwd.value = ''; return; }
+          if (r.error === 'totp_required') { err.textContent = 'Zadejte 6místný kód z aplikace v telefonu.'; return needCode(true); }
+          if (r.error === 'totp_invalid') { err.textContent = 'Kód nesouhlasí, zadejte aktuální kód.'; code.value = ''; code.focus(); return; }
+          if (r.status === 503) { err.textContent = 'Na serveru chybí nastavení.'; return; }
+          if (r.status === 0) { err.textContent = 'Server není dostupný.'; return; }
+          var left = r.left;
+          var tail = left === undefined || left > 2 ? '' : left === 2 ? ' Zbývají 2 pokusy.' : left === 1 ? ' Zbývá 1 pokus.' : ' Další chybný pokus zablokuje přihlášení na 15 minut.';
+          err.textContent = 'Nesprávné heslo.' + tail;
+          pwd.value = ''; pwd.focus();
+          if (!code.hidden) code.value = '';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

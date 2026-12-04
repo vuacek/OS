@@ -12,21 +12,25 @@
   function del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
   var loggedIn = function () { return !!get('lyvus.os.pwd'); };
 
-  function serverLogout() {
-    try { fetch(root + 'api/auth', { method: 'DELETE', credentials: 'same-origin', keepalive: true }); } catch (e) { /* ignore */ }
+  /** Odhlášení na serveru (smaže cookie); pak teprve přesměrovat, ať se nevrátíme přihlášení. */
+  function serverLogout(then) {
+    var done = false;
+    var go = function () { if (!done) { done = true; if (then) then(); } };
+    try {
+      fetch(root + 'api/auth', { method: 'DELETE', credentials: 'same-origin', keepalive: true }).then(go, go);
+    } catch (e) { go(); }
+    setTimeout(go, 2500);
   }
   function logout() {
     PWD_KEYS.forEach(del);
     del(KEY_ACTIVE);
-    serverLogout();
-    location.replace(root + '?timeout=1');
+    serverLogout(function () { location.replace(root + 'login/?timeout=1'); });
   }
   /** Tlačítko Odhlásit ve všech aplikacích. */
   window.lyvusLogout = function () {
     PWD_KEYS.forEach(del);
     del(KEY_ACTIVE);
-    serverLogout();
-    setTimeout(function () { location.href = root; }, 150);
+    serverLogout(function () { location.replace(root + 'login/'); });
   };
   function last() { var v = Number(get(KEY_ACTIVE)); return isFinite(v) && v > 0 ? v : 0; }
 
@@ -81,5 +85,5 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   window.addEventListener('pageshow', check);
   // aktivita v jiné záložce OS
-  window.addEventListener('storage', function (e) { if (e.key === KEY_ACTIVE) hideWarn(); if (e.key === 'lyvus.os.pwd' && !e.newValue) location.replace(root); });
+  window.addEventListener('storage', function (e) { if (e.key === KEY_ACTIVE) hideWarn(); if (e.key === 'lyvus.os.pwd' && !e.newValue) location.replace(root + 'login/'); });
 })();
