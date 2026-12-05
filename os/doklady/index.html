@@ -34,10 +34,22 @@
     <div id="banner" class="banner" hidden></div>
 
     <section class="dk-bar">
-      <div class="dk-month">
-        <button class="btn" id="prevM" type="button" aria-label="Předchozí měsíc">‹</button>
-        <b id="monthLbl"></b>
-        <button class="btn" id="nextM" type="button" aria-label="Další měsíc">›</button>
+      <div class="dk-period">
+        <select id="ptype" aria-label="Období">
+          <option value="m">Měsíc</option>
+          <option value="q">Čtvrtletí</option>
+          <option value="y">Rok</option>
+          <option value="c">Vlastní období</option>
+        </select>
+        <div class="dk-month">
+          <button class="btn" id="prevM" type="button" aria-label="Předchozí">‹</button>
+          <b id="monthLbl"></b>
+          <button class="btn" id="nextM" type="button" aria-label="Další">›</button>
+        </div>
+        <div class="dk-range" id="customRange" hidden>
+          <label>od <input type="date" id="dFrom"></label>
+          <label>do <input type="date" id="dTo"></label>
+        </div>
       </div>
       <div class="dk-acts">
         <button class="btn" id="scanBtn" type="button">⟳ Prohledat schránku</button>
@@ -61,7 +73,7 @@
         <label class="stack">Další klíčová slova (každé na nový řádek)<textarea name="extra" rows="4" placeholder="např. vyúčtování služeb"></textarea></label>
         <label class="stack">Vyřazení odesílatelé – e-mail nebo doména (každý na nový řádek)<textarea name="ignore" rows="4" placeholder="např. newsletter@obchod.cz"></textarea></label>
         <p class="muted small">Vyřazené e-maily se nestahují, ale zůstávají vidět v části „Vyřazené“, abyste měl kontrolu.</p>
-        <p><button type="button" class="btn" id="rescanBtn">Projít vybraný měsíc znovu od začátku</button></p>
+        <p><button type="button" class="btn" id="rescanBtn">Projít vybrané období znovu od začátku</button></p>
       </div>
       <div class="dlg-foot"><span class="spacer"></span><button type="button" class="btn" data-close>Zavřít</button><button type="submit" class="btn primary">Uložit</button></div>
     </form>
@@ -69,12 +81,12 @@
 
   <dialog id="moveDlg" class="dk-dlg dk-small">
     <form id="moveForm" method="dialog">
-      <div class="dlg-head"><h2>Přesunout do měsíce</h2><button type="button" class="x" data-close aria-label="Zavřít">×</button></div>
+      <div class="dlg-head"><h2 id="moveTitle">Přesunout do měsíce</h2><button type="button" class="x" data-close aria-label="Zavřít">×</button></div>
       <div class="dlg-body">
-        <p class="muted small">Když faktura za listopad přišla až v prosinci, přesuňte ji k listopadu.</p>
+        <p class="muted small" id="moveHint">Když faktura za listopad přišla až v prosinci, přesuňte ji k listopadu.</p>
         <label class="stack">Měsíc<input type="month" name="to" required></label>
       </div>
-      <div class="dlg-foot"><span class="spacer"></span><button type="button" class="btn" data-close>Zrušit</button><button type="submit" class="btn primary">Přesunout</button></div>
+      <div class="dlg-foot"><span class="spacer"></span><button type="button" class="btn" data-close>Zrušit</button><button type="submit" class="btn primary" id="moveOk">Přesunout</button></div>
     </form>
   </dialog>
 
