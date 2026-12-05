@@ -34,7 +34,7 @@ const state = {
   // do 15. dne v měsíci ukazovat předchozí měsíc (ten se uzavírá), pak aktuální
   month: isYM(QS.get('m')) ? QS.get('m') : (today.getDate() <= 15 ? shiftMonth(ymOf(today), -1) : ymOf(today)),
   from: isD(QS.get('od')) ? QS.get('od') : '', to: isD(QS.get('do')) ? QS.get('do') : '',
-  data: null, scanning: false, showOther: false, uploadFor: null, moveId: null, moveMode: 'move',
+  data: null, scanning: false, showOther: false, uploadFor: null, moveId: null, moveMode: 'move', got: {},
 };
 const lastDay = (m) => { const [y, mo] = m.split('-').map(Number); return `${m}-${pad(new Date(y, mo, 0).getDate())}`; };
 /** Vybrané období: měsíc / čtvrtletí / rok / vlastní od–do */
@@ -128,7 +128,7 @@ function render() {
   const notScanned = d.monthsState ? d.monthsState.filter((x) => !x.scannedAt || !x.done).map((x) => monthName(x.month)) : [];
   if (!d.scannedAt && rg.single) { cls = 'warn'; txt = `Měsíc ${esc(rg.label)} ještě nebyl prohledán.`; }
   else if (!d.done) { cls = 'warn'; txt = notScanned.length ? `Neprohledáno: ${esc(notScanned.slice(0, 4).join(', '))}${notScanned.length > 4 ? ` a další (${notScanned.length - 4})` : ''} – klikněte na „Prohledat schránku“.` : 'Prohledávání není dokončené – klikněte na „Prohledat schránku“.'; }
-  else if (d.complete) { cls = 'ok'; txt = `✓ Kompletní – ${nDocs} ${nDocs === 1 ? 'doklad' : nDocs >= 2 && nDocs <= 4 ? 'doklady' : 'dokladů'}, nic nechybí.`; }
+  else if (d.complete) { cls = 'ok'; txt = nDocs ? `✓ Kompletní – ${nDocs} ${nDocs === 1 ? 'doklad' : nDocs >= 2 && nDocs <= 4 ? 'doklady' : 'dokladů'} připraveno ke stažení.` : `✓ Kompletní${d.downloaded ? ` – vše staženo (${d.downloaded})` : ''}.`; }
   else {
     cls = 'warn';
     const parts = [];
@@ -142,7 +142,7 @@ function render() {
     <span class="muted small">${d.scannedAt ? `Prohledáno ${d.scanned} e-mailů · naposledy ${esc(fmtDT(d.scannedAt))}` : ''}${isCur ? ' · období ještě běží' : ''}${!rg.single && d.monthsState ? ` · ${d.monthsState.filter((x) => x.complete).length}/${d.monthsState.length} měsíců kompletních` : ''}</span>${cronErr}`;
 
   $('#stats').innerHTML = [
-    ['Staženo souborů', nDocs, `z ${ok.length} e-mailů`],
+    ['Připraveno ke stažení', nDocs, d.downloaded ? `už staženo ${d.downloaded}` : `z ${ok.length} e-mailů`],
     ['K vyřízení', open.length, open.length ? 'vyžaduje vaši akci' : 'nic'],
     ['Chybí od dodavatelů', d.missing.length, 'pravidelní dodavatelé'],
     ['Prohledáno e-mailů', d.scanned, d.folders && d.folders.length ? `${d.folders.length} ${d.folders.length === 1 ? 'složka' : 'složky'}` : ''],
@@ -161,9 +161,9 @@ function render() {
       <div class="dk-cards">${d.missing.map((x) => `<div class="dk-card warn"><div class="dk-main"><b>${esc(x.name)}</b><span class="muted small">${esc(x.key)} · chybí v ${esc(monthGen(x.month))}</span></div>
         <div class="dk-btns"><button class="btn" data-act="upmiss" data-key="${esc(x.key)}" data-name="${esc(x.name)}" data-m="${x.month}">⇪ Nahrát</button><button class="btn" data-act="dismiss" data-key="${esc(x.key)}" data-m="${x.month}">Tento měsíc nefakturoval</button></div></div>`).join('')}</div>`;
   }
-  html += `<h3 class="dk-h">Stažené doklady <span class="muted">(${nDocs})</span></h3>`;
+  html += `<h3 class="dk-h">Připraveno ke stažení <span class="muted">(${nDocs})</span></h3><p class="muted small dk-note">Po stažení (jednotlivě nebo v ZIPu) se doklad ze serveru automaticky odstraní.</p>`;
   html += ok.length ? `<div class="table-wrap"><table class="htable dk-table"><thead><tr><th>Datum</th><th>Od / předmět</th><th class="hide-m">Soubory</th><th></th></tr></thead><tbody>${ok.map(rowOk).join('')}</tbody></table></div>`
-    : `<p class="muted dk-empty">${d.scannedAt ? 'Zatím žádné doklady.' : 'Klikněte na „Prohledat schránku“.'}</p>`;
+    : `<p class="muted dk-empty">${!d.scannedAt ? 'Klikněte na „Prohledat schránku“.' : d.downloaded ? `Vše staženo (${d.downloaded}).` : 'Zatím žádné doklady.'}</p>`;
   if (other.length) {
     html += `<h3 class="dk-h"><button class="linkbtn" data-act="toggleOther">${state.showOther ? '▾' : '▸'} Ostatní a vyřazené (${other.length})</button></h3>`;
     if (state.showOther) html += `<div class="dk-cards">${other.map(cardOther).join('')}</div>`;
@@ -286,13 +286,13 @@ async function downloadZip() {
   ok.forEach((x) => x.docs.forEach((f, i) => list.push({ x, f, i })));
   if (!list.length) { toast('V tomto měsíci zatím nejsou žádné doklady.', true); return; }
   const btn = $('#zipBtn'); btn.disabled = true;
-  const used = new Set(), files = [], failed = [], rg = range(), multi = rg.months.length > 1;
+  const used = new Set(), files = [], failed = [], rg = range(), multi = rg.months.length > 1, okDocs = {};
   try {
     let done = 0;
     const worker = async () => {
       while (list.length) {
         const { x, f, i } = list.shift();
-        try { files.push({ name: (multi ? `${x.month}/` : '') + zipName(x, f, used), data: await fetchFile(x.id, i), date: new Date(x.date) }); }
+        try { files.push({ name: (multi ? `${x.month}/` : '') + zipName(x, f, used), data: await fetchFile(x.id, i), date: new Date(x.date) }); okDocs[x.id] = (okDocs[x.id] || 0) + 1; }
         catch (e) { failed.push(`${f.name} (${x.fromName || x.from}): ${e.message}`); }
         done++; btn.textContent = `⬇ Stahuji ${done}/${done + list.length}…`;
       }
@@ -301,9 +301,22 @@ async function downloadZip() {
     files.sort((a, b) => a.name.localeCompare(b.name));
     if (failed.length) files.push({ name: '_NESTAZENO.txt', data: new TextEncoder().encode('Tyto soubory se nepodařilo stáhnout:\r\n' + failed.join('\r\n')), date: new Date() });
     saveBlob(makeZip(files), `Doklady_${rg.zip}.zip`, 'application/zip');
-    if (failed.length) toast(`Staženo, ale ${failed.length} souborů selhalo – viz _NESTAZENO.txt v ZIPu.`, true);
-    else toast(`Staženo ${files.length} souborů.`);
+    const doneIds = ok.filter((x) => okDocs[x.id] === x.docs.length).map((x) => x.id);
+    await markDownloaded(doneIds);
+    if (failed.length) toast(`Staženo ${doneIds.length} dokladů a odebráno ze serveru. ${failed.length} souborů selhalo – zůstávají v seznamu (viz _NESTAZENO.txt).`, true);
+    else toast(`Staženo ${files.length} souborů – ze serveru odebráno.`);
+    await load();
   } finally { btn.disabled = false; btn.textContent = '⬇ Stáhnout vše (ZIP)'; }
+}
+
+/** Po stažení: položky, jejichž všechny soubory jsou stažené, smazat ze serveru */
+async function markDownloaded(ids) {
+  const items = state.data.items.filter((x) => ids.includes(x.id));
+  const byMonth = {};
+  items.forEach((x) => { (byMonth[x.month] = byMonth[x.month] || []).push(x.id); });
+  for (const [m, list] of Object.entries(byMonth)) {
+    try { await post({ action: 'downloaded', month: m, ids: list }); } catch (e) { toast('Nepodařilo se odebrat stažené ze seznamu: ' + e.message, true); }
+  }
 }
 
 /* ZIP bez komprese (PDF jsou už komprimovaná) */
@@ -371,7 +384,12 @@ document.addEventListener('click', async (e) => {
     if (act === 'file') {
       const x = state.data.items.find((i) => i.id === id), f = x && x.docs[Number(t.dataset.d)];
       t.disabled = true;
-      try { saveBlob(await fetchFile(id, t.dataset.d), zipName(x, f, new Set()), f.type); } finally { t.disabled = false; }
+      try {
+        saveBlob(await fetchFile(id, t.dataset.d), zipName(x, f, new Set()), f.type);
+        const got = state.got[id] = state.got[id] || new Set();
+        got.add(Number(t.dataset.d));
+        if (x.status === 'ok' && got.size >= x.docs.length) { await markDownloaded([id]); toast('Staženo – ze serveru odebráno.'); await load(); }
+      } finally { t.disabled = false; }
     }
     if (act === 'set') {
       const j = await post({ action: 'set', month: itemMonth, id, status: t.dataset.st });
