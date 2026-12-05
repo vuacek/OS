@@ -1,0 +1,52 @@
+/* Doklady – faktury z Gmailu (základ: modrý vzhled OS) */
+.dk-period { gap: 8px 10px; }
+.dk-period select { width: auto; min-width: 0; max-width: 100%; }
+.dk-small { font-size: 18px !important; }
+.dk-note { font-size: 12.5px; margin: 6px 0 0; }
+.dk-check { margin-top: 14px; }
+.dk-steps { margin: 8px 0 2px; padding-left: 20px; line-height: 1.55; }
+.banner code { background: rgba(0, 0, 0, .25); padding: 1px 5px; border-radius: 5px; font-size: 12.5px; word-break: break-all; }
+
+.dk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; padding: 14px 24px 4px; }
+.dk-item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius, 14px); box-shadow: var(--shadow-card); padding: 13px 15px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.dk-item.done { border-color: rgba(34, 197, 94, 0.45); }
+.dk-item.done .dk-subj { opacity: .7; }
+.dk-item.hid { opacity: .55; }
+.dk-head { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
+.dk-date { color: var(--accent-text); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dk-from { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.dk-subj { color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; }
+.dk-atts { display: flex; flex-direction: column; gap: 6px; }
+.dk-att { display: flex; align-items: center; gap: 8px; background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 5px 6px 5px 10px; min-width: 0; }
+.dk-att a:first-child { color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.dk-att a:first-child:hover { color: var(--accent-text); }
+.dk-att small { color: var(--muted); white-space: nowrap; font-size: 11.5px; }
+.dk-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 2px; }
+.dk-acts .check { font-size: 13px; margin-right: auto; }
+.dk-more { margin: 16px 24px 0; }
+.dk-more summary { cursor: pointer; color: var(--muted); font-size: 13.5px; padding: 6px 0; }
+.dk-more .dk-list { padding: 8px 0 4px; }
+
+@media (max-width: 700px) {
+  .dk-list { grid-template-columns: 1fr; padding: 12px 12px 4px; }
+  .dk-more { margin: 14px 12px 0; }
+  .dk-period { padding-left: 12px; padding-right: 12px; }
+  .dk-period .spacer { flex-basis: 100%; height: 0; }
+  .dk-period #scanBtn, .dk-period #zipBtn { flex: 1; }
+  .dk-period select { flex: 1; }
+}
+
+/* hlavička – stejně jako ostatní aplikace OS */
+.logout-top { opacity: .85; }
+.back-btn { text-decoration: none; display: inline-flex; align-items: center; margin-right: 4px; }
+a.btn { text-decoration: none; }
+@media (max-width: 600px) {
+  .back-btn, .logout-top { padding: 6px 10px; font-size: 13px; }
+  .topbar .brand { flex-wrap: nowrap; gap: 8px; min-width: 0; }
+  .topbar .brand .logo-img { display: none; }
+  .topbar .brand h1 { font-size: 19px; white-space: nowrap; }
+  .topbar .brand .mode { display: none; }
+  .topbar .actions { gap: 6px; flex-wrap: nowrap; }
+  .topbar .actions .btn { padding: 6px 10px; font-size: 13px; }
+  #setBtn .lbl { display: none; }
+}

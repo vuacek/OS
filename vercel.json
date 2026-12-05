@@ -4,12 +4,19 @@
   "functions": {
     "api/evidence/check-mail.js": {
       "maxDuration": 60
+    },
+    "api/os.js": {
+      "maxDuration": 60
     }
   },
   "crons": [
     {
       "path": "/api/evidence/check-mail",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/doklady",
+      "schedule": "30 4 * * *"
     }
   ],
   "rewrites": [
@@ -18,19 +25,19 @@
       "destination": "/api/evidence/:path*"
     },
     {
-      "source": "/os/api/:fn(auth|cashflow|hotel|events|vydaje|fakturace|ares|mail)",
+      "source": "/os/api/:fn(auth|cashflow|hotel|events|vydaje|fakturace|ares|mail|doklady)",
       "destination": "/api/os?fn=:fn"
     },
     {
-      "source": "/os/api/:fn(auth|cashflow|hotel|events|vydaje|fakturace|ares|mail)/",
+      "source": "/os/api/:fn(auth|cashflow|hotel|events|vydaje|fakturace|ares|mail|doklady)/",
       "destination": "/api/os?fn=:fn"
     },
     {
-      "source": "/api/:fn(auth|cashflow|hotel|events|vydaje|fakturace|ares|mail)",
+      "source": "/api/:fn(auth|cashflow|hotel|events|vydaje|fakturace|ares|mail|doklady)",
       "destination": "/api/os?fn=:fn"
     },
     {
-      "source": "/api/:fn(auth|cashflow|hotel|events|vydaje|fakturace|ares|mail)/",
+      "source": "/api/:fn(auth|cashflow|hotel|events|vydaje|fakturace|ares|mail|doklady)/",
       "destination": "/api/os?fn=:fn"
     },
     {

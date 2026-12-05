@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <script>var p = location.pathname.replace(/index\.html$/, ''); if (!p.endsWith('/')) p += '/'; document.write('<base href="' + p + '">');</script>
+  <script src="../assets/idle.js"></script>
+  <title>Doklady – Lyvus OS</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Lyvus OS">
+  <meta name="theme-color" content="#08131c">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/os.css">
+  <link rel="stylesheet" href="doklady.css">
+</head>
+<body>
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <a class="btn back-btn" href="../" title="Zpět na Lyvus OS">← Zpět</a>
+        <a href="../" title="Lyvus OS"><img class="logo-mark logo-img" src="../assets/logo-mark.png" alt="Lyvus OS"></a>
+        <h1>Doklady</h1>
+        <span id="accBadge" class="mode"></span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="setBtn" type="button" title="Klíčová slova">⚙<span class="lbl"> Klíčová slova</span></button>
+        <button class="btn logout-top" type="button" title="Odhlásit z Lyvus OS" onclick="lyvusLogout()">⎋ Odhlásit</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <section class="cf-period dk-period">
+      <button class="btn small" id="prevM" type="button" aria-label="Předchozí měsíc">‹</button>
+      <select id="monthSel" aria-label="Měsíc"></select>
+      <button class="btn small" id="nextM" type="button" aria-label="Další měsíc">›</button>
+      <span class="spacer"></span>
+      <button class="btn primary" id="scanBtn" type="button">🔍 Prohledat Gmail</button>
+      <button class="btn" id="zipBtn" type="button">⤓ Stáhnout vše (ZIP)</button>
+    </section>
+
+    <section class="stats hstats" id="stats"></section>
+    <div id="view"></div>
+    <p class="legend" id="hint"></p>
+    <footer class="footer">© 2026 by Hoai Vu Nguyen</footer>
+  </div>
+
+  <!-- Nastavení hledání -->
+  <dialog id="setDlg">
+    <form id="setForm" method="dialog">
+      <div class="dlg-head">
+        <h2>Co hledat v Gmailu</h2>
+        <button type="button" class="x" data-close aria-label="Zavřít">×</button>
+      </div>
+      <div class="dlg-body">
+        <label class="stack">Klíčová slova (každé na nový řádek)
+          <textarea name="keywords" rows="8" placeholder="faktura&#10;daňový doklad&#10;invoice"></textarea>
+        </label>
+        <p class="muted dk-note">Hledá se v předmětu, textu e-mailu i v názvu přílohy. Slova s diakritikou se hledají i bez ní.</p>
+        <label class="stack">Ukládat přílohy typu (oddělte čárkou)
+          <input name="exts" placeholder="pdf, isdoc, isdocx, xml">
+        </label>
+        <label class="check dk-check"><input type="checkbox" name="skipSent"> Vynechat e-maily, které jsem odeslal já</label>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn primary" type="submit" value="save">Uložit</button>
+        <button class="btn" type="button" data-close>Zrušit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="doklady.js"></script>
+</body>
+</html>
