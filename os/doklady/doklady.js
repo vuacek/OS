@@ -189,7 +189,7 @@ function cardOpen(x) {
 }
 function rowOk(x) {
   const files = x.docs.map((f, i) => `<button class="filebtn" data-act="file" data-id="${x.id}" data-d="${i}" title="Stáhnout">⬇ ${esc(f.name)} <span class="muted">${f.size ? fmtSize(f.size) : ''}</span></button>`).join('');
-  const tag = x.docs.some((f) => f.src === 'store' && !f.manual) ? '<span class="tag">z odkazu</span>' : x.manual || x.docs.some((f) => f.manual) ? '<span class="tag">nahráno</span>' : '';
+  const tag = x.docs.some((f) => f.src === 'link' || (f.src === 'store' && !f.manual)) ? '<span class="tag">z odkazu</span>' : x.manual || x.docs.some((f) => f.manual) ? '<span class="tag">nahráno</span>' : '';
   return `<tr><td class="nowrap">${fmtDate(x.date)}</td><td>${who(x)}<small class="sub">${esc(x.subject || '')}</small>${x.movedFrom ? `<small class="sub">přesunuto z ${esc(x.movedFrom)}</small>` : ''}<div class="show-m">${files}${tag}</div></td>
     <td class="hide-m">${files}${tag}</td><td class="acts"><button class="btn sm" data-act="move" data-id="${x.id}" title="Přesunout do jiného měsíce">⇄</button><button class="btn sm" data-act="set" data-st="ignored" data-id="${x.id}" title="Není doklad">✕</button></td></tr>`;
 }
