@@ -103,6 +103,8 @@ function render() {
   b.className = 'mode' + (d.mailbox.configured ? '' : ' local');
   const nExc = (d.settings.ignoreSenders || []).length;
   $('#excBtn').textContent = `🚫 Výjimky${nExc ? ` (${nExc})` : ''}`;
+  const nW = (d.settings.watch || []).length;
+  $('#watchBtn').textContent = `⭐ Sledovaní${nW ? ` (${nW})` : ''}`;
 
   // banner: nastavení schránky
   const ban = $('#banner');
@@ -171,7 +173,7 @@ function render() {
   $('#view').innerHTML = html;
 }
 
-function who(x) { return `<b>${esc(x.fromName || x.from || 'neznámý odesílatel')}</b>${x.from && x.fromName && x.fromName !== x.from ? ` <span class="muted small">${esc(x.from)}</span>` : ''}`; }
+function who(x) { return `${x.watched ? '<span title="Sledovaný odesílatel">⭐</span> ' : ''}<b>${esc(x.fromName || x.from || 'neznámý odesílatel')}</b>${x.from && x.fromName && x.fromName !== x.from ? ` <span class="muted small">${esc(x.from)}</span>` : ''}`; }
 function cardOpen(x) {
   const icon = x.status === 'link' ? '🔗' : '❓';
   const links = (x.links || []).slice(0, 3).map((l, i) => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">↗ ${esc(l.text || `Otevřít odkaz ${i + 1}`).slice(0, 40)}</a>`).join('');
@@ -184,6 +186,7 @@ function cardOpen(x) {
       ${x.docs.length ? `<button class="btn primary" data-act="set" data-st="ok" data-id="${x.id}">✓ Je to doklad</button>` : ''}
       <button class="btn" data-act="up" data-id="${x.id}">⇪ Nahrát fakturu</button>
       <button class="btn" data-act="set" data-st="ignored" data-id="${x.id}">Není doklad</button>
+      ${x.watched ? '' : `<button class="btn ghost" data-act="watchsender" data-key="${esc(x.from || x.key)}" title="Hledat u tohoto odesílatele s větší pozorností">⭐ Sledovat</button>`}
       <button class="btn ghost" data-act="ignsender" data-key="${esc(x.from || x.key)}" title="Přidat odesílatele do výjimek – u něj se už nebude hledat">🚫 Výjimka</button>
     </div></div>`;
 }
@@ -409,6 +412,11 @@ document.addEventListener('click', async (e) => {
       for (const m of range().months) await post({ action: 'ignoreSender', month: m, key: t.dataset.key });
       await load();
     }
+    if (act === 'watchsender') {
+      if (!confirm(`Sledovat „${t.dataset.key}“? U tohoto odesílatele se nic nebude ignorovat a když za měsíc nepošle doklad, ukáže se „Chybí“.`)) return;
+      await post({ action: 'watchSender', key: t.dataset.key });
+      toast('Přidáno mezi sledované.'); await load();
+    }
     if (act === 'dismiss') { await post({ action: 'dismissMissing', month: itemMonth, key: t.dataset.key }); await load(); }
     if (act === 'up') pickUpload({ id });
     if (act === 'upmiss') pickUpload({ key: t.dataset.key, name: t.dataset.name, month: t.dataset.m });
@@ -449,12 +457,19 @@ $('#moveForm').addEventListener('submit', async (e) => {
 });
 
 // nastavení
+$('#watchBtn').addEventListener('click', () => { $('#setBtn').click(); setTimeout(() => { const t = $('#setForm').watch; t.focus(); t.scrollIntoView({ block: 'center' }); }, 50); });
+async function rescanKeep() {
+  // po změně sledovaných projít období znovu (stažené zůstanou stažené)
+  for (const m of range().months.filter((x) => x <= ymOf(today))) await post({ action: 'rescan', month: m, keepDownloaded: true });
+  await load(); scan();
+}
 $('#excBtn').addEventListener('click', () => { $('#setBtn').click(); setTimeout(() => { const t = $('#setForm').ignore; t.focus(); t.scrollIntoView({ block: 'center' }); }, 50); });
 $('#setBtn').addEventListener('click', () => {
   const d = state.data, f = $('#setForm');
   f.extra.value = (d.settings.extraKeywords || []).join('\n');
   f.ignore.value = (d.settings.ignoreSenders || []).join('\n');
   f.trusted.value = (d.settings.trusted || []).join('\n');
+  f.watch.value = (d.settings.watch || []).join('\n');
   f.notdoc.value = (d.settings.notDoc || []).join('\n');
   $('#kwBuiltIn').textContent = d.keywords;
   $('#boxInfo').innerHTML = d.mailbox.configured
@@ -469,7 +484,10 @@ $('#setForm').addEventListener('submit', async (e) => {
   try {
     const before = new Set((state.data.settings.ignoreSenders || []).map((x) => x.toLowerCase()));
     const ign = lines(f.ignore.value);
-    await post({ action: 'settings', extraKeywords: lines(f.extra.value), ignoreSenders: ign, trusted: lines(f.trusted.value), notDoc: lines(f.notdoc.value) });
+    const watchBefore = (state.data.settings.watch || []).join('\n');
+    const watch = lines(f.watch.value);
+    await post({ action: 'settings', extraKeywords: lines(f.extra.value), ignoreSenders: ign, trusted: lines(f.trusted.value), notDoc: lines(f.notdoc.value), watch });
+    if (watch.map((x) => x.toLowerCase()).join('\n') !== watchBefore && watch.length && confirm('Projít vybrané období znovu podle nových sledovaných odesílatelů? (Stažené doklady zůstanou stažené.)')) { $('#setDlg').close(); toast('Uloženo'); await rescanKeep(); return; }
     // nové výjimky hned uplatnit na už nalezené e-maily ve vybraném období
     for (const k of ign.map((x) => x.toLowerCase()).filter((x) => !before.has(x))) for (const m of range().months) await post({ action: 'ignoreSender', month: m, key: k });
     $('#setDlg').close(); toast('Uloženo'); load();

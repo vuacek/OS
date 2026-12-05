@@ -26,6 +26,7 @@
         <span id="modeBadge" class="mode"></span>
       </div>
       <div class="actions">
+        <button class="btn" id="watchBtn" type="button" title="Odesílatelé, u kterých se hledá s větší pozorností">⭐ Sledovaní</button>
         <button class="btn" id="excBtn" type="button" title="Odesílatelé, u kterých se nehledá">🚫 Výjimky</button>
         <button class="btn" id="setBtn" type="button" title="Nastavení">⚙ Nastavení</button>
         <button class="btn logout-top" type="button" title="Odhlásit z Lyvus OS" onclick="lyvusLogout()">⎋ Odhlásit</button>
@@ -73,6 +74,7 @@
         <div id="boxInfo" class="dk-info"></div>
         <p class="muted small"><b>Pravidlo:</b> <span id="kwBuiltIn"></span></p>
         <label class="stack">Další klíčová slova (každé na nový řádek)<textarea name="extra" rows="4" placeholder="např. vyúčtování služeb"></textarea></label>
+        <label class="stack">⭐ Sledovaní odesílatelé – hledá se u nich s větší pozorností: nic se neignoruje (co nesplní obě podmínky, jde ke kontrole), prochází se všechny odkazy a když za měsíc nepošlou doklad, ukáže se „Chybí“. Každý na nový řádek: e-mail nebo doména.<textarea name="watch" rows="4" placeholder="faktury@cez.cz&#10;o2.cz"></textarea></label>
         <label class="stack">🚫 Výjimky – u těchto odesílatelů se vůbec nehledá. Každý na nový řádek: celý e-mail (<i>news@obchod.cz</i>) nebo doména (<i>obchod.cz</i> – platí pro všechny adresy z ní).<textarea name="ignore" rows="6" placeholder="newsletter@obchod.cz&#10;facebookmail.com"></textarea></label>
         <p class="muted small">Pozor: když dáte do výjimek doménu dodavatele, nestáhnou se ani jeho faktury.</p>
         <label class="stack">✓ Potvrzení dodavatelé – jejich nečitelné přílohy (skeny) se stáhnou bez kontroly (doplňuje se samo, když kliknete „Je to doklad“)<textarea name="trusted" rows="3"></textarea></label>
