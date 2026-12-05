@@ -151,6 +151,24 @@ function render() {
   ].map(([l, v, s], i) => `<div class="stat ${(i === 1 || i === 2) && v ? 'warn' : ''}"><span class="n">${v}</span><span class="l">${l}</span><small class="muted dk-s">${esc(s)}</small></div>`).join('');
 
   let html = '';
+  const S = d.stats;
+  if (S && S.docs) {
+    const auto = !S.both && !state.diagToggled;
+    const open = state.showDiag || auto;
+    html += `<div class="dk-diag"><button class="linkbtn" data-act="toggleDiag">${open ? '▾' : '▸'} 🔍 Kontrola příloh: ${S.docs} ${S.docs === 1 ? 'soubor' : S.docs <= 4 ? 'soubory' : 'souborů'} z ${S.withDocs} e-mailů · ${S.both} ${S.both === 1 ? 'doklad' : S.both >= 2 && S.both <= 4 ? 'doklady' : 'dokladů'}</button>`;
+    if (open) {
+      html += `<ul class="dk-diag-list">
+        <li>✅ slovo dokladu + Lyvus na 1. straně: <b>${S.both}</b></li>
+        <li>➖ slovo dokladu, ale <b>bez Lyvus</b>: <b>${S.kwOnly}</b></li>
+        <li>➖ Lyvus, ale <b>bez slova dokladu</b>: <b>${S.partyOnly}</b></li>
+        <li>➖ bez slova dokladu i Lyvus: <b>${S.neither}</b></li>
+        <li>⚠ nejde přečíst (sken, zašifrované, nečitelné písmo): <b>${S.unreadable}</b></li></ul>`;
+      if (S.samples && S.samples.length) {
+        html += `<p class="muted small">Přílohy, které těsně neprošly (pokud je mezi nimi faktura, pošlete mi ji – doladím čtení):</p><div class="dk-diag-rows">${S.samples.map((x) => `<div class="dk-diag-row"><div><b>${esc(x.from)}</b> <span class="muted small">· ${fmtDate(x.date)}</span></div><div class="muted small">${esc(x.subject)}</div><div class="small">📎 ${esc(x.file)}</div><div class="small dk-why">→ ${esc(x.why)}</div></div>`).join('')}</div>`;
+      }
+    }
+    html += '</div>';
+  }
   if (open.length || d.missing.length) {
     html += `<div class="dk-clear"><button class="btn sm" data-act="clearall">🗑 Vymazat vše k vyřízení (${open.length + d.missing.length})</button></div>`;
   }
@@ -429,6 +447,7 @@ document.addEventListener('click', async (e) => {
       $('#moveForm').to.value = shiftMonth(itemMonth || state.month, -1); $('#moveDlg').showModal();
     }
     if (act === 'toggleOther') { state.showOther = !state.showOther; render(); }
+    if (act === 'toggleDiag') { const S = state.data.stats; const cur = state.showDiag || (S && !S.both && !state.diagToggled); state.showDiag = !cur; state.diagToggled = true; render(); }
   } catch (err) { toast(err.message, true); }
 });
 const STEP = { m: 1, q: 3, y: 12 };
