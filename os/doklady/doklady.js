@@ -101,6 +101,8 @@ function render() {
   const b = $('#modeBadge');
   b.textContent = d.mailbox.configured ? d.mailbox.user : 'Schránka nenastavena';
   b.className = 'mode' + (d.mailbox.configured ? '' : ' local');
+  const nExc = (d.settings.ignoreSenders || []).length;
+  $('#excBtn').textContent = `🚫 Výjimky${nExc ? ` (${nExc})` : ''}`;
 
   // banner: nastavení schránky
   const ban = $('#banner');
@@ -135,6 +137,7 @@ function render() {
     txt = `Neúplné – ${parts.join(', ')}.`;
   }
   const isCur = rg.to >= isoDay(today) || rg.months.includes(ymOf(today));
+  st.hidden = state.scanning;
   st.innerHTML = `<div class="dk-pill ${cls}">${txt}</div>
     <span class="muted small">${d.scannedAt ? `Prohledáno ${d.scanned} e-mailů · naposledy ${esc(fmtDT(d.scannedAt))}` : ''}${isCur ? ' · období ještě běží' : ''}${!rg.single && d.monthsState ? ` · ${d.monthsState.filter((x) => x.complete).length}/${d.monthsState.length} měsíců kompletních` : ''}</span>${cronErr}`;
 
@@ -178,7 +181,7 @@ function cardOpen(x) {
       ${x.docs.length ? `<button class="btn primary" data-act="set" data-st="ok" data-id="${x.id}">✓ Je to doklad</button>` : ''}
       <button class="btn" data-act="up" data-id="${x.id}">⇪ Nahrát fakturu</button>
       <button class="btn" data-act="set" data-st="ignored" data-id="${x.id}">Není doklad</button>
-      <button class="btn ghost" data-act="ignsender" data-key="${esc(x.key)}" title="Vyřadit odesílatele natrvalo">Vyřadit odesílatele</button>
+      <button class="btn ghost" data-act="ignsender" data-key="${esc(x.from || x.key)}" title="Přidat odesílatele do výjimek – u něj se už nebude hledat">🚫 Výjimka</button>
     </div></div>`;
 }
 function rowOk(x) {
@@ -193,30 +196,57 @@ function cardOther(x) {
 }
 
 /* ---------- prohledání ---------- */
+function progress(p) {
+  const el = $('#scanProg');
+  if (!p) { el.hidden = true; return; }
+  el.hidden = false;
+  const pct = p.total ? Math.min(100, Math.round((p.seen / p.total) * 100)) : 0;
+  el.innerHTML = `<div class="dk-prog-top"><b>${esc(p.title)}</b><button class="btn sm" type="button" id="stopScan">⏸ Zastavit</button></div>
+    <div class="dk-bar-out"><div class="dk-bar-in" style="width:${pct}%"></div></div>
+    <div class="muted small">${p.total ? `Prohledáno ${p.seen.toLocaleString('cs-CZ')} z ${p.total.toLocaleString('cs-CZ')} e-mailů (${pct} %)` : 'Připojuji se ke schránce…'} · nalezeno <b>${p.found}</b> ${p.found === 1 ? 'doklad' : p.found >= 2 && p.found <= 4 ? 'doklady' : 'dokladů'}${p.open ? ` · ${p.open} k vyřízení` : ''}</div>`;
+  $('#stopScan').onclick = () => { state.stop = true; $('#stopScan').disabled = true; $('#stopScan').textContent = 'Zastavuji…'; };
+}
+async function refresh() {
+  // průběžně překreslit seznam (bez blikání tlačítek)
+  try {
+    const rg = range();
+    const r = await call('GET', rg.single ? { m: state.month } : { from: rg.from, to: rg.to });
+    if (r.ok) { state.data = await r.json(); render(); }
+  } catch { /* ignore */ }
+}
 async function scan() {
   if (state.scanning) return;
   if (!state.data.mailbox.configured) { toast('Nejdřív připojte schránku (viz žlutý pruh nahoře).', true); return; }
   state.scanning = true;
   const btn = $('#scanBtn');
   btn.disabled = true;
-  let total = 0, stop = false;
+  btn.textContent = '⟳ Prohledávám…';
+  state.stop = false;
+  let total = 0, stop = false, busy = false;
   const months = range().months.filter((m) => m <= ymOf(today));
   try {
     for (let k = 0; k < months.length && !stop; k++) {
       const m = months[k];
-      for (let i = 0; i < 40; i++) {
-        btn.textContent = `⟳ ${months.length > 1 ? `${k + 1}/${months.length} ${monthName(m)}` : 'Prohledávám…'} ${total ? `(${total} e-mailů)` : ''}`;
-        const r = await call('POST', null, { action: 'scan', month: m });
+      const title = months.length > 1 ? `Prohledávám ${monthName(m)} (${k + 1}/${months.length})` : `Prohledávám ${monthName(m)}`;
+      progress({ title, seen: 0, total: 0, found: 0 });
+      for (let i = 0; i < 500; i++) {
+        if (state.stop) { stop = true; break; }
+        const r = await call('POST', null, { action: 'scan', month: m, budget: 15000 });
         const j = await r.json().catch(() => ({}));
-        if (r.status === 409) { toast(j.message || 'Prohledávání už běží, zkuste to za chvíli.', true); stop = true; break; }
+        if (r.status === 409) { toast(j.message || 'Prohledávání už běží (možná automatické), zkuste to za chvíli.', true); stop = true; busy = true; break; }
         if (!r.ok) throw new Error(j.message || (j.error === 'not_configured' ? 'Schránka není nastavená.' : j.error) || `HTTP ${r.status}`);
         total += j.scannedNow || 0;
+        await refresh();
+        const open = (state.data.items || []).filter((x) => OPEN.includes(x.status)).length;
+        progress({ title, seen: j.progress ? j.progress.seen : 0, total: j.progress ? j.progress.total : 0, found: j.found || 0, open });
         if (j.done) break;
       }
     }
-    if (!stop) toast(`Hotovo – prohledáno ${months.length > 1 ? `${months.length} měsíců` : 'celý měsíc'}${total ? `, nově ${total} e-mailů` : ''}.`);
+    if (state.stop) toast('Prohledávání zastaveno – pokračovat můžete znovu tlačítkem „Prohledat schránku“.');
+    else if (!busy) toast(`Hotovo – prohledáno ${months.length > 1 ? `${months.length} měsíců` : 'celý měsíc'}.`);
   } catch (e) { toast('Prohledání selhalo: ' + e.message, true); }
   state.scanning = false;
+  progress(null);
   btn.disabled = false;
   btn.textContent = '⟳ Prohledat schránku';
   await load();
@@ -340,7 +370,7 @@ document.addEventListener('click', async (e) => {
     }
     if (act === 'set') { await post({ action: 'set', month: itemMonth, id, status: t.dataset.st }); await load(); }
     if (act === 'ignsender') {
-      if (!confirm(`Vyřadit natrvalo všechny e-maily od „${t.dataset.key}“? Jejich e-maily se už nebudou nabízet ke kontrole.`)) return;
+      if (!confirm(`Přidat „${t.dataset.key}“ do výjimek? U tohoto odesílatele se už nebude hledat. (Změnit jde v 🚫 Výjimky.)`)) return;
       for (const m of range().months) await post({ action: 'ignoreSender', month: m, key: t.dataset.key });
       await load();
     }
@@ -384,6 +414,7 @@ $('#moveForm').addEventListener('submit', async (e) => {
 });
 
 // nastavení
+$('#excBtn').addEventListener('click', () => { $('#setBtn').click(); setTimeout(() => { const t = $('#setForm').ignore; t.focus(); t.scrollIntoView({ block: 'center' }); }, 50); });
 $('#setBtn').addEventListener('click', () => {
   const d = state.data, f = $('#setForm');
   f.extra.value = (d.settings.extraKeywords || []).join('\n');
@@ -398,7 +429,14 @@ $('#setBtn').addEventListener('click', () => {
 $('#setForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target, lines = (s) => s.split('\n').map((x) => x.trim()).filter(Boolean);
-  try { await post({ action: 'settings', extraKeywords: lines(f.extra.value), ignoreSenders: lines(f.ignore.value) }); $('#setDlg').close(); toast('Uloženo'); load(); } catch (err) { toast(err.message, true); }
+  try {
+    const before = new Set((state.data.settings.ignoreSenders || []).map((x) => x.toLowerCase()));
+    const ign = lines(f.ignore.value);
+    await post({ action: 'settings', extraKeywords: lines(f.extra.value), ignoreSenders: ign });
+    // nové výjimky hned uplatnit na už nalezené e-maily ve vybraném období
+    for (const k of ign.map((x) => x.toLowerCase()).filter((x) => !before.has(x))) for (const m of range().months) await post({ action: 'ignoreSender', month: m, key: k });
+    $('#setDlg').close(); toast('Uloženo'); load();
+  } catch (err) { toast(err.message, true); }
 });
 $('#rescanBtn').addEventListener('click', async () => {
   const rg = range();

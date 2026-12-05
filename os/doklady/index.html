@@ -26,6 +26,7 @@
         <span id="modeBadge" class="mode"></span>
       </div>
       <div class="actions">
+        <button class="btn" id="excBtn" type="button" title="Odesílatelé, u kterých se nehledá">🚫 Výjimky</button>
         <button class="btn" id="setBtn" type="button" title="Nastavení">⚙ Nastavení</button>
         <button class="btn logout-top" type="button" title="Odhlásit z Lyvus OS" onclick="lyvusLogout()">⎋ Odhlásit</button>
       </div>
@@ -58,6 +59,7 @@
       </div>
     </section>
 
+    <section id="scanProg" class="dk-prog" hidden></section>
     <section id="stateCard" class="dk-state"></section>
     <section class="stats hstats" id="stats"></section>
     <div id="view"></div>
@@ -71,8 +73,8 @@
         <div id="boxInfo" class="dk-info"></div>
         <p class="muted small"><b>Hledaná slova (vždy):</b> <span id="kwBuiltIn"></span></p>
         <label class="stack">Další klíčová slova (každé na nový řádek)<textarea name="extra" rows="4" placeholder="např. vyúčtování služeb"></textarea></label>
-        <label class="stack">Vyřazení odesílatelé – e-mail nebo doména (každý na nový řádek)<textarea name="ignore" rows="4" placeholder="např. newsletter@obchod.cz"></textarea></label>
-        <p class="muted small">Vyřazené e-maily se nestahují, ale zůstávají vidět v části „Vyřazené“, abyste měl kontrolu.</p>
+        <label class="stack">🚫 Výjimky – u těchto odesílatelů se vůbec nehledá. Každý na nový řádek: celý e-mail (<i>news@obchod.cz</i>) nebo doména (<i>obchod.cz</i> – platí pro všechny adresy z ní).<textarea name="ignore" rows="6" placeholder="newsletter@obchod.cz&#10;facebookmail.com"></textarea></label>
+        <p class="muted small">Pozor: když dáte do výjimek doménu dodavatele, nestáhnou se ani jeho faktury.</p>
         <p><button type="button" class="btn" id="rescanBtn">Projít vybrané období znovu od začátku</button></p>
       </div>
       <div class="dlg-foot"><span class="spacer"></span><button type="button" class="btn" data-close>Zavřít</button><button type="submit" class="btn primary">Uložit</button></div>

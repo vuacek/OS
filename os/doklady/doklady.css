@@ -70,3 +70,10 @@
   .dk-table .acts .btn { padding: 4px 7px; display: block; }
   .dk-table .acts .btn + .btn { margin: 6px 0 0; }
 }
+.dk-prog { margin: 14px 24px 0; padding: 12px 14px; background: var(--surface); border: 1px solid var(--accent-soft); border-radius: var(--radius); box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 8px; }
+.dk-prog[hidden] { display: none; }
+.dk-prog-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.dk-bar-out { height: 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.dk-bar-in { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #9470BA, #C3A6E3); transition: width .4s ease; }
+@media (max-width: 720px) { .dk-prog { margin: 12px 12px 0; } }
+.dk-state[hidden] { display: none; }
