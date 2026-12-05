@@ -118,7 +118,7 @@ function render() {
   const items = d.items || [];
   const ok = items.filter((x) => x.status === 'ok');
   const open = items.filter((x) => OPEN.includes(x.status));
-  const other = items.filter((x) => x.status === 'ignored' || x.status === 'mention');
+  const other = items.filter((x) => x.status === 'ignored' || x.status === 'mention' || x.status === 'other');
   const nDocs = ok.reduce((s, x) => s + x.docs.length, 0);
 
   // stav měsíce
@@ -150,7 +150,8 @@ function render() {
 
   let html = '';
   if (open.length) {
-    html += `<h3 class="dk-h">K vyřízení <span class="muted">(${open.length})</span></h3><div class="dk-cards">${open.map(cardOpen).join('')}</div>`;
+    const nAtt = open.filter((x) => x.status === 'check' && x.docs.length).length;
+    html += `<h3 class="dk-h dk-hrow"><span>K vyřízení <span class="muted">(${open.length})</span></span>${nAtt > 1 ? `<button class="btn sm" data-act="bulkno">Žádná z ${nAtt} příloh není doklad</button>` : ''}</h3><div class="dk-cards">${open.map(cardOpen).join('')}</div>`;
   }
   if (d.missing.length) {
     html += `<h3 class="dk-h">Chybí od pravidelných dodavatelů <span class="muted">(${d.missing.length})</span></h3>
@@ -162,7 +163,7 @@ function render() {
   html += ok.length ? `<div class="table-wrap"><table class="htable dk-table"><thead><tr><th>Datum</th><th>Od / předmět</th><th class="hide-m">Soubory</th><th></th></tr></thead><tbody>${ok.map(rowOk).join('')}</tbody></table></div>`
     : `<p class="muted dk-empty">${d.scannedAt ? 'Zatím žádné doklady.' : 'Klikněte na „Prohledat schránku“.'}</p>`;
   if (other.length) {
-    html += `<h3 class="dk-h"><button class="linkbtn" data-act="toggleOther">${state.showOther ? '▾' : '▸'} Vyřazené a hromadné e-maily (${other.length})</button></h3>`;
+    html += `<h3 class="dk-h"><button class="linkbtn" data-act="toggleOther">${state.showOther ? '▾' : '▸'} Ostatní přílohy, vyřazené a hromadné e-maily (${other.length})</button></h3>`;
     if (state.showOther) html += `<div class="dk-cards">${other.map(cardOther).join('')}</div>`;
   }
   $('#view').innerHTML = html;
@@ -192,7 +193,9 @@ function rowOk(x) {
 }
 function cardOther(x) {
   return `<div class="dk-card dim"><div class="dk-main"><div>${who(x)} <span class="muted small">· ${fmtDate(x.date)}</span></div><div class="dk-subj">${esc(x.subject || '')}</div><div class="dk-reason">${esc(x.reason)}</div></div>
-    <div class="dk-btns"><button class="btn" data-act="set" data-st="check" data-id="${x.id}">↺ Vrátit ke kontrole</button></div></div>`;
+    <div class="dk-btns">${x.docs.map((f, i) => `<button class="btn" data-act="file" data-id="${x.id}" data-d="${i}">⬇ ${esc(f.name)}</button>`).join('')}
+      ${x.docs.length ? `<button class="btn" data-act="set" data-st="ok" data-id="${x.id}">✓ Je to doklad</button>` : ''}
+      <button class="btn" data-act="set" data-st="check" data-id="${x.id}">↺ Vrátit ke kontrole</button></div></div>`;
 }
 
 /* ---------- prohledání ---------- */
@@ -368,7 +371,17 @@ document.addEventListener('click', async (e) => {
       t.disabled = true;
       try { saveBlob(await fetchFile(id, t.dataset.d), zipName(x, f, new Set()), f.type); } finally { t.disabled = false; }
     }
-    if (act === 'set') { await post({ action: 'set', month: itemMonth, id, status: t.dataset.st }); await load(); }
+    if (act === 'set') {
+      const j = await post({ action: 'set', month: itemMonth, id, status: t.dataset.st });
+      if (j.learned) toast(j.learned.list === 'trusted' ? `Zapamatováno: přílohy od ${j.learned.key} jsou doklady.` : `Zapamatováno: přílohy od ${j.learned.key} nejsou doklady (pokud v nich nebude slovo faktura).`);
+      await load();
+    }
+    if (act === 'bulkno') {
+      const list = state.data.items.filter((x) => x.status === 'check' && x.docs.length);
+      if (!confirm(`Označit ${list.length} příloh jako „není doklad“? Najdete je pak ve složce „Ostatní přílohy“ a můžete je kdykoli vrátit.`)) return;
+      for (const x of list) await post({ action: 'set', month: x.month, id: x.id, status: 'ignored', learn: false });
+      toast('Hotovo'); await load();
+    }
     if (act === 'ignsender') {
       if (!confirm(`Přidat „${t.dataset.key}“ do výjimek? U tohoto odesílatele se už nebude hledat. (Změnit jde v 🚫 Výjimky.)`)) return;
       for (const m of range().months) await post({ action: 'ignoreSender', month: m, key: t.dataset.key });
@@ -419,6 +432,8 @@ $('#setBtn').addEventListener('click', () => {
   const d = state.data, f = $('#setForm');
   f.extra.value = (d.settings.extraKeywords || []).join('\n');
   f.ignore.value = (d.settings.ignoreSenders || []).join('\n');
+  f.trusted.value = (d.settings.trusted || []).join('\n');
+  f.notdoc.value = (d.settings.notDoc || []).join('\n');
   $('#kwBuiltIn').textContent = d.keywords;
   $('#boxInfo').innerHTML = d.mailbox.configured
     ? `<p>📬 Schránka <b>${esc(d.mailbox.user)}</b> (${esc(d.mailbox.host)})${d.folders.length ? `<br><span class="muted small">Prohledávané složky: ${esc(d.folders.join(', '))}</span>` : ''}</p>
@@ -432,7 +447,7 @@ $('#setForm').addEventListener('submit', async (e) => {
   try {
     const before = new Set((state.data.settings.ignoreSenders || []).map((x) => x.toLowerCase()));
     const ign = lines(f.ignore.value);
-    await post({ action: 'settings', extraKeywords: lines(f.extra.value), ignoreSenders: ign });
+    await post({ action: 'settings', extraKeywords: lines(f.extra.value), ignoreSenders: ign, trusted: lines(f.trusted.value), notDoc: lines(f.notdoc.value) });
     // nové výjimky hned uplatnit na už nalezené e-maily ve vybraném období
     for (const k of ign.map((x) => x.toLowerCase()).filter((x) => !before.has(x))) for (const m of range().months) await post({ action: 'ignoreSender', month: m, key: k });
     $('#setDlg').close(); toast('Uloženo'); load();

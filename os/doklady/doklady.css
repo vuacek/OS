@@ -65,7 +65,9 @@
   .stats.hstats { grid-template-columns: 1fr 1fr; gap: 10px; }
   .stat .n { font-size: 22px; }
   .dk-table th, .dk-table td { padding: 8px 6px; font-size: 13px; }
-  .dk-table th:first-child, .dk-table td:first-child { width: 70px; }
+  .dk-table { table-layout: fixed; width: 100%; min-width: 0 !important; }
+  .dk-table th:first-child, .dk-table td:first-child { width: 74px; }
+  .dk-table th:last-child, .dk-table td:last-child { width: 44px; }
   .dk-table .acts { width: 38px; padding-left: 2px; padding-right: 4px; }
   .dk-table .acts .btn { padding: 4px 7px; display: block; }
   .dk-table .acts .btn + .btn { margin: 6px 0 0; }
@@ -77,3 +79,7 @@
 .dk-bar-in { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #9470BA, #C3A6E3); transition: width .4s ease; }
 @media (max-width: 720px) { .dk-prog { margin: 12px 12px 0; } }
 .dk-state[hidden] { display: none; }
+.dk-hrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dk-hrow .btn { font-size: 12.5px; font-weight: 600; }
+.dk-table td:nth-child(2) { overflow: hidden; }
+.dk-table td:nth-child(2) span, .dk-table td:nth-child(2) b { overflow-wrap: anywhere; word-break: break-word; white-space: normal; }
