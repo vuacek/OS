@@ -74,6 +74,6 @@
 .dk-prog[hidden] { display: none; }
 .dk-prog-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .dk-bar-out { height: 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
-.dk-bar-in { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #E07B3F, #F5B183); transition: width .4s ease; }
+.dk-bar-in { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #9470BA, #C3A6E3); transition: width .4s ease; }
 @media (max-width: 720px) { .dk-prog { margin: 12px 12px 0; } }
 .dk-state[hidden] { display: none; }
