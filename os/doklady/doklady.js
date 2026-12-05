@@ -152,11 +152,13 @@ function render() {
 
   let html = '';
   const S = d.stats;
-  if (S && S.docs) {
+  if (S && d.scannedAt) {
     const auto = !S.both && !state.diagToggled;
     const open = state.showDiag || auto;
     html += `<div class="dk-diag"><button class="linkbtn" data-act="toggleDiag">${open ? '▾' : '▸'} 🔍 Kontrola příloh: ${S.docs} ${S.docs === 1 ? 'soubor' : S.docs <= 4 ? 'soubory' : 'souborů'} z ${S.withDocs} e-mailů · ${S.both} ${S.both === 1 ? 'doklad' : S.both >= 2 && S.both <= 4 ? 'doklady' : 'dokladů'}</button>`;
     if (open) {
+      const ext = Object.entries(S.ext || {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([e, n]) => `${esc(e)} ${n}×`).join(', ');
+      html += `<p class="small">Prohledáno e-mailů: <b>${S.mails || 0}</b> · s přílohou: <b>${S.withAtts || 0}</b> · s PDF/DOC/DOCX: <b>${S.withDocs || 0}</b>${ext ? `<br><span class="muted">Typy příloh: ${ext}</span>` : ''}</p>`;
       html += `<ul class="dk-diag-list">
         <li>✅ slovo dokladu + Lyvus na 1. straně: <b>${S.both}</b></li>
         <li>➖ slovo dokladu, ale <b>bez Lyvus</b>: <b>${S.kwOnly}</b></li>
@@ -256,7 +258,8 @@ async function scan() {
       const title = months.length > 1 ? `Prohledávám ${monthName(m)} (${k + 1}/${months.length})` : `Prohledávám ${monthName(m)}`;
       // už jednou dokončený měsíc → prohledat znovu celý (duplikáty se přepíšou, stažené zůstanou stažené)
       const ms = state.data.monthsState ? state.data.monthsState.find((x) => x.month === m) : (state.data.month === m ? { done: state.data.done, scannedAt: state.data.scannedAt } : null);
-      if (ms && ms.done && ms.scannedAt) await post({ action: 'rescan', month: m, keepDownloaded: true });
+      // každé prohledání = úplně od nuly: všechny e-maily, všechny doklady znovu (i už stažené)
+      if (ms && ms.scannedAt) await post({ action: 'rescan', month: m, full: true });
       progress({ title, seen: 0, total: 0, found: 0 });
       for (let i = 0; i < 500; i++) {
         if (state.stop) { stop = true; break; }
