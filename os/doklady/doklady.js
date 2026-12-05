@@ -1,0 +1,338 @@
+'use strict';
+/* Doklady – faktury, daňové doklady a účtenky stažené z e-mailové schránky. */
+
+const API = '/api/os';   // přímo funkce (parametry adresy se tak nikde neztratí)
+const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+const MONTHS_GEN = ['lednu', 'únoru', 'březnu', 'dubnu', 'květnu', 'červnu', 'červenci', 'srpnu', 'září', 'říjnu', 'listopadu', 'prosinci'];
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = (n) => String(n).padStart(2, '0');
+const fmtDate = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`; };
+const fmtDT = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${fmtDate(iso)} ${d.getHours()}:${pad(d.getMinutes())}`; };
+const fmtSize = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(n / 1024))} kB`);
+const ymOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+function shiftMonth(m, k) { let [y, mo] = m.split('-').map(Number); mo += k; while (mo > 12) { mo -= 12; y++; } while (mo < 1) { mo += 12; y--; } return `${y}-${pad(mo)}`; }
+const monthName = (m) => { const [y, mo] = m.split('-').map(Number); return `${MONTHS[mo - 1]} ${y}`; };
+const monthGen = (m) => { const [y, mo] = m.split('-').map(Number); return `${MONTHS_GEN[mo - 1]} ${y}`; };
+
+function toast(msg, bad) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = 'toast' + (bad ? ' err' : ''); t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, bad ? 6000 : 3000);
+}
+
+/* ---------- stav ---------- */
+const today = new Date();
+const qsM = new URLSearchParams(location.search).get('m');
+const state = {
+  // do 15. dne v měsíci ukazovat předchozí měsíc (ten se uzavírá), pak aktuální
+  month: /^\d{4}-\d{2}$/.test(qsM || '') ? qsM : (today.getDate() <= 15 ? shiftMonth(ymOf(today), -1) : ymOf(today)),
+  data: null, scanning: false, showOther: false, uploadFor: null, moveId: null,
+};
+
+/* ---------- server ---------- */
+async function call(method, params, body) {
+  const url = API + '?' + new URLSearchParams({ fn: 'doklady', ...(params || {}) });
+  const r = await fetch(url, { method, cache: 'no-store', credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { location.replace('../?next=doklady/&err=1'); throw new Error('unauthorized'); }
+  return r;
+}
+async function post(body) {
+  const r = await call('POST', null, { month: state.month, ...body });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 409) throw new Error(j.message || 'Právě probíhá prohledávání schránky, zkuste to za chvíli.');
+  if (!r.ok || j.ok === false) throw new Error(j.message || j.error || `HTTP ${r.status}`);
+  return j;
+}
+async function load() {
+  let r;
+  try { r = await call('GET', { m: state.month }); } catch (e) { if (e.message !== 'unauthorized') showError('Server není dostupný.'); return; }
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j) { showError(`API není k dispozici (HTTP ${r.status}).`); return; }
+  state.data = j;
+  $('#app').hidden = false;
+  render();
+}
+function showError(msg) {
+  $('#app').hidden = false;
+  $('#banner').hidden = false;
+  $('#banner').innerHTML = esc(msg);
+}
+
+/* ---------- vykreslení ---------- */
+const OPEN = ['link', 'check'];
+function render() {
+  const d = state.data;
+  history.replaceState(null, '', `?m=${state.month}`);
+  $('#monthLbl').textContent = monthName(state.month);
+  $('#nextM').disabled = state.month >= ymOf(today);
+  const b = $('#modeBadge');
+  b.textContent = d.mailbox.configured ? d.mailbox.user : 'Schránka nenastavena';
+  b.className = 'mode' + (d.mailbox.configured ? '' : ' local');
+
+  // banner: nastavení schránky
+  const ban = $('#banner');
+  if (!d.mailbox.configured) {
+    ban.hidden = false;
+    ban.innerHTML = `<strong>Schránka zatím není připojená.</strong> Na vercel.com → projekt <b>OS</b> → <b>Settings</b> → <b>Environment Variables</b> přidejte:
+      <code>DOKLADY_IMAP_USER</code> (e-mail schránky), <code>DOKLADY_IMAP_PASSWORD</code> (heslo; u Gmailu „heslo aplikace“) a u jiných než Gmail/Seznam/Outlook i <code>DOKLADY_IMAP_HOST</code>. Pak <b>Deployments → … → Redeploy</b>.`;
+  } else if (!d.cron) {
+    ban.hidden = false;
+    ban.innerHTML = '<strong>Automatické stahování není zapnuté.</strong> Na Vercelu přidejte proměnnou <code>CRON_SECRET</code> (libovolný dlouhý náhodný text) a dejte Redeploy. Do té doby prohledávejte tlačítkem „Prohledat schránku“.';
+  } else ban.hidden = true;
+
+  const items = d.items || [];
+  const ok = items.filter((x) => x.status === 'ok');
+  const open = items.filter((x) => OPEN.includes(x.status));
+  const other = items.filter((x) => x.status === 'ignored' || x.status === 'mention');
+  const nDocs = ok.reduce((s, x) => s + x.docs.length, 0);
+
+  // stav měsíce
+  const st = $('#stateCard');
+  const cronErr = d.status && d.status.ok === false && d.status.error ? `<div class="dk-err">⚠ Poslední automatické stahování ${esc(fmtDT(d.status.lastRun))} selhalo: ${esc(d.status.error)}</div>` : '';
+  let cls, txt;
+  if (!d.scannedAt) { cls = 'warn'; txt = `Měsíc ${esc(monthName(state.month))} ještě nebyl prohledán.`; }
+  else if (!d.done) { cls = 'warn'; txt = 'Prohledávání není dokončené – klikněte na „Prohledat schránku“.'; }
+  else if (d.complete) { cls = 'ok'; txt = `✓ Kompletní – ${nDocs} ${nDocs === 1 ? 'doklad' : nDocs >= 2 && nDocs <= 4 ? 'doklady' : 'dokladů'}, nic nechybí.`; }
+  else {
+    cls = 'warn';
+    const parts = [];
+    if (open.length) parts.push(`${open.length} k vyřízení`);
+    if (d.missing.length) parts.push(`${d.missing.length} ${d.missing.length === 1 ? 'chybějící dodavatel' : 'chybějící dodavatelé'}`);
+    txt = `Neúplné – ${parts.join(', ')}.`;
+  }
+  const isCur = state.month === ymOf(today);
+  st.innerHTML = `<div class="dk-pill ${cls}">${txt}</div>
+    <span class="muted small">${d.scannedAt ? `Prohledáno ${d.scanned} e-mailů · naposledy ${esc(fmtDT(d.scannedAt))}` : ''}${isCur ? ' · měsíc ještě běží' : ''}</span>${cronErr}`;
+
+  $('#stats').innerHTML = [
+    ['Staženo souborů', nDocs, `z ${ok.length} e-mailů`],
+    ['K vyřízení', open.length, open.length ? 'vyžaduje vaši akci' : 'nic'],
+    ['Chybí od dodavatelů', d.missing.length, 'pravidelní dodavatelé'],
+    ['Prohledáno e-mailů', d.scanned, d.folders && d.folders.length ? `${d.folders.length} ${d.folders.length === 1 ? 'složka' : 'složky'}` : ''],
+  ].map(([l, v, s], i) => `<div class="stat ${(i === 1 || i === 2) && v ? 'warn' : ''}"><span class="n">${v}</span><span class="l">${l}</span><small class="muted dk-s">${esc(s)}</small></div>`).join('');
+
+  let html = '';
+  if (open.length) {
+    html += `<h3 class="dk-h">K vyřízení <span class="muted">(${open.length})</span></h3><div class="dk-cards">${open.map(cardOpen).join('')}</div>`;
+  }
+  if (d.missing.length) {
+    html += `<h3 class="dk-h">Chybí od pravidelných dodavatelů <span class="muted">(${d.missing.length})</span></h3>
+      <p class="muted small dk-note">Tito odesílatelé poslali doklad aspoň ve 2 ze 3 předchozích měsíců, ale v ${esc(monthGen(state.month))} zatím ne.</p>
+      <div class="dk-cards">${d.missing.map((x) => `<div class="dk-card warn"><div class="dk-main"><b>${esc(x.name)}</b><span class="muted small">${esc(x.key)}</span></div>
+        <div class="dk-btns"><button class="btn" data-act="upmiss" data-key="${esc(x.key)}" data-name="${esc(x.name)}">⇪ Nahrát</button><button class="btn" data-act="dismiss" data-key="${esc(x.key)}">Tento měsíc nefakturoval</button></div></div>`).join('')}</div>`;
+  }
+  html += `<h3 class="dk-h">Stažené doklady <span class="muted">(${nDocs})</span></h3>`;
+  html += ok.length ? `<div class="table-wrap"><table class="htable dk-table"><thead><tr><th>Datum</th><th>Od / předmět</th><th class="hide-m">Soubory</th><th></th></tr></thead><tbody>${ok.map(rowOk).join('')}</tbody></table></div>`
+    : `<p class="muted dk-empty">${d.scannedAt ? 'Zatím žádné doklady.' : 'Klikněte na „Prohledat schránku“.'}</p>`;
+  if (other.length) {
+    html += `<h3 class="dk-h"><button class="linkbtn" data-act="toggleOther">${state.showOther ? '▾' : '▸'} Vyřazené a hromadné e-maily (${other.length})</button></h3>`;
+    if (state.showOther) html += `<div class="dk-cards">${other.map(cardOther).join('')}</div>`;
+  }
+  $('#view').innerHTML = html;
+}
+
+function who(x) { return `<b>${esc(x.fromName || x.from || 'neznámý odesílatel')}</b>${x.from && x.fromName && x.fromName !== x.from ? ` <span class="muted small">${esc(x.from)}</span>` : ''}`; }
+function cardOpen(x) {
+  const icon = x.status === 'link' ? '🔗' : '❓';
+  const links = (x.links || []).slice(0, 3).map((l, i) => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">↗ ${esc(l.text || `Otevřít odkaz ${i + 1}`).slice(0, 40)}</a>`).join('');
+  const docs = x.docs.map((f, i) => `<button class="btn" data-act="file" data-id="${x.id}" data-d="${i}">⬇ ${esc(f.name)}</button>`).join('');
+  return `<div class="dk-card"><div class="dk-main">
+      <div>${icon} ${who(x)} <span class="muted small">· ${fmtDate(x.date)}</span></div>
+      <div class="dk-subj">${esc(x.subject || '(bez předmětu)')}</div>
+      <div class="dk-reason">${esc(x.reason)}</div></div>
+    <div class="dk-btns">${links}${docs}
+      ${x.docs.length ? `<button class="btn primary" data-act="set" data-st="ok" data-id="${x.id}">✓ Je to doklad</button>` : ''}
+      <button class="btn" data-act="up" data-id="${x.id}">⇪ Nahrát fakturu</button>
+      <button class="btn" data-act="set" data-st="ignored" data-id="${x.id}">Není doklad</button>
+      <button class="btn ghost" data-act="ignsender" data-key="${esc(x.key)}" title="Vyřadit odesílatele natrvalo">Vyřadit odesílatele</button>
+    </div></div>`;
+}
+function rowOk(x) {
+  const files = x.docs.map((f, i) => `<button class="filebtn" data-act="file" data-id="${x.id}" data-d="${i}" title="Stáhnout">⬇ ${esc(f.name)} <span class="muted">${f.size ? fmtSize(f.size) : ''}</span></button>`).join('');
+  const tag = x.docs.some((f) => f.src === 'store' && !f.manual) ? '<span class="tag">z odkazu</span>' : x.manual || x.docs.some((f) => f.manual) ? '<span class="tag">nahráno</span>' : '';
+  return `<tr><td class="nowrap">${fmtDate(x.date)}</td><td>${who(x)}<small class="sub">${esc(x.subject || '')}</small>${x.movedFrom ? `<small class="sub">přesunuto z ${esc(x.movedFrom)}</small>` : ''}<div class="show-m">${files}${tag}</div></td>
+    <td class="hide-m">${files}${tag}</td><td class="acts"><button class="btn sm" data-act="move" data-id="${x.id}" title="Přesunout do jiného měsíce">⇄</button><button class="btn sm" data-act="set" data-st="ignored" data-id="${x.id}" title="Není doklad">✕</button></td></tr>`;
+}
+function cardOther(x) {
+  return `<div class="dk-card dim"><div class="dk-main"><div>${who(x)} <span class="muted small">· ${fmtDate(x.date)}</span></div><div class="dk-subj">${esc(x.subject || '')}</div><div class="dk-reason">${esc(x.reason)}</div></div>
+    <div class="dk-btns"><button class="btn" data-act="set" data-st="check" data-id="${x.id}">↺ Vrátit ke kontrole</button></div></div>`;
+}
+
+/* ---------- prohledání ---------- */
+async function scan() {
+  if (state.scanning) return;
+  if (!state.data.mailbox.configured) { toast('Nejdřív připojte schránku (viz žlutý pruh nahoře).', true); return; }
+  state.scanning = true;
+  const btn = $('#scanBtn');
+  btn.disabled = true;
+  let total = 0;
+  try {
+    for (let i = 0; i < 40; i++) {
+      btn.textContent = `⟳ Prohledávám… ${total ? `(${total} e-mailů)` : ''}`;
+      const r = await call('POST', null, { action: 'scan', month: state.month });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 409) { toast(j.message || 'Prohledávání už běží, zkuste to za chvíli.', true); break; }
+      if (!r.ok) throw new Error(j.message || (j.error === 'not_configured' ? 'Schránka není nastavená.' : j.error) || `HTTP ${r.status}`);
+      total += j.scannedNow || 0;
+      if (j.done) { toast(`Hotovo – prohledáno ${j.scanned} e-mailů.`); break; }
+    }
+  } catch (e) { toast('Prohledání selhalo: ' + e.message, true); }
+  state.scanning = false;
+  btn.disabled = false;
+  btn.textContent = '⟳ Prohledat schránku';
+  await load();
+}
+
+/* ---------- soubory ---------- */
+async function fetchFile(id, d) {
+  const r = await call('GET', { action: 'file', m: state.month, id, d });
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.message || `HTTP ${r.status}`); }
+  return new Uint8Array(await r.arrayBuffer());
+}
+function saveBlob(bytes, name, type) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: type || 'application/octet-stream' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+const slug = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '').slice(0, 40);
+function zipName(x, f, used) {
+  const sender = slug((x.fromName || x.from || '').replace(/\s*<.*$/, '')) || 'neznamy';
+  const base = slug(f.name.replace(/\.[^.]+$/, '')) || 'doklad';
+  const ext = (f.name.match(/\.[a-z0-9]{1,6}$/i) || ['.pdf'])[0].toLowerCase();
+  let n = `${x.date.slice(0, 10)}_${sender}_${base}${ext}`, k = 2;
+  while (used.has(n)) n = `${x.date.slice(0, 10)}_${sender}_${base}_${k++}${ext}`;
+  used.add(n);
+  return n;
+}
+async function downloadZip() {
+  const ok = (state.data.items || []).filter((x) => x.status === 'ok');
+  const list = [];
+  ok.forEach((x) => x.docs.forEach((f, i) => list.push({ x, f, i })));
+  if (!list.length) { toast('V tomto měsíci zatím nejsou žádné doklady.', true); return; }
+  const btn = $('#zipBtn'); btn.disabled = true;
+  const used = new Set(), files = [], failed = [];
+  try {
+    let done = 0;
+    const worker = async () => {
+      while (list.length) {
+        const { x, f, i } = list.shift();
+        try { files.push({ name: zipName(x, f, used), data: await fetchFile(x.id, i), date: new Date(x.date) }); }
+        catch (e) { failed.push(`${f.name} (${x.fromName || x.from}): ${e.message}`); }
+        done++; btn.textContent = `⬇ Stahuji ${done}/${done + list.length}…`;
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    files.sort((a, b) => a.name.localeCompare(b.name));
+    if (failed.length) files.push({ name: '_NESTAZENO.txt', data: new TextEncoder().encode('Tyto soubory se nepodařilo stáhnout:\r\n' + failed.join('\r\n')), date: new Date() });
+    saveBlob(makeZip(files), `Doklady_${state.month}.zip`, 'application/zip');
+    if (failed.length) toast(`Staženo, ale ${failed.length} souborů selhalo – viz _NESTAZENO.txt v ZIPu.`, true);
+    else toast(`Staženo ${files.length} souborů.`);
+  } finally { btn.disabled = false; btn.textContent = '⬇ Stáhnout vše (ZIP)'; }
+}
+
+/* ZIP bez komprese (PDF jsou už komprimovaná) */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), d = f.date || new Date();
+    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true);
+    h.setUint32(18, f.data.length, true); h.setUint32(22, f.data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), name, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true); c.setUint32(20, f.data.length, true); c.setUint32(24, f.data.length, true);
+    c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + f.data.length;
+  }
+  const csize = central.reduce((s, p) => s + p.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)]);
+}
+
+/* ---------- nahrání ---------- */
+function pickUpload(target) { state.uploadFor = target; $('#upFile').value = ''; $('#upFile').click(); }
+$('#upFile').addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files || []);
+  const target = state.uploadFor || {};
+  for (const f of files) {
+    if (f.size > 3 * 1024 * 1024) { toast(`${f.name}: soubor je větší než 3 MB.`, true); continue; }
+    try {
+      const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(f); });
+      await post({ action: 'upload', id: target.id || '', key: target.key || '', fromName: target.name || '', name: f.name, type: f.type, data });
+      toast(`Nahráno: ${f.name}`);
+    } catch (err) { toast(`${f.name}: ${err.message}`, true); }
+  }
+  state.uploadFor = null;
+  load();
+});
+
+/* ---------- akce ---------- */
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  const act = t.dataset.act, id = t.dataset.id;
+  try {
+    if (act === 'file') {
+      const x = state.data.items.find((i) => i.id === id), f = x && x.docs[Number(t.dataset.d)];
+      t.disabled = true;
+      try { saveBlob(await fetchFile(id, t.dataset.d), zipName(x, f, new Set()), f.type); } finally { t.disabled = false; }
+    }
+    if (act === 'set') { await post({ action: 'set', id, status: t.dataset.st }); await load(); }
+    if (act === 'ignsender') {
+      if (!confirm(`Vyřadit natrvalo všechny e-maily od „${t.dataset.key}“? Jejich e-maily se už nebudou nabízet ke kontrole.`)) return;
+      await post({ action: 'ignoreSender', key: t.dataset.key }); await load();
+    }
+    if (act === 'dismiss') { await post({ action: 'dismissMissing', key: t.dataset.key }); await load(); }
+    if (act === 'up') pickUpload({ id });
+    if (act === 'upmiss') pickUpload({ key: t.dataset.key, name: t.dataset.name });
+    if (act === 'move') { state.moveId = id; $('#moveForm').to.value = shiftMonth(state.month, -1); $('#moveDlg').showModal(); }
+    if (act === 'toggleOther') { state.showOther = !state.showOther; render(); }
+  } catch (err) { toast(err.message, true); }
+});
+$('#prevM').addEventListener('click', () => { state.month = shiftMonth(state.month, -1); load(); });
+$('#nextM').addEventListener('click', () => { if (state.month < ymOf(today)) { state.month = shiftMonth(state.month, 1); load(); } });
+$('#scanBtn').addEventListener('click', scan);
+$('#zipBtn').addEventListener('click', downloadZip);
+$('#upBtn').addEventListener('click', () => pickUpload({}));
+
+$('#moveForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try { await post({ action: 'move', id: state.moveId, to: e.target.to.value }); $('#moveDlg').close(); toast('Přesunuto'); load(); } catch (err) { toast(err.message, true); }
+});
+
+// nastavení
+$('#setBtn').addEventListener('click', () => {
+  const d = state.data, f = $('#setForm');
+  f.extra.value = (d.settings.extraKeywords || []).join('\n');
+  f.ignore.value = (d.settings.ignoreSenders || []).join('\n');
+  $('#kwBuiltIn').textContent = d.keywords;
+  $('#boxInfo').innerHTML = d.mailbox.configured
+    ? `<p>📬 Schránka <b>${esc(d.mailbox.user)}</b> (${esc(d.mailbox.host)})${d.folders.length ? `<br><span class="muted small">Prohledávané složky: ${esc(d.folders.join(', '))}</span>` : ''}</p>
+       <p class="muted small">Automaticky: ${d.cron ? `každý den ráno; předchozí měsíc od 2. do 25. dne (dohledá i opožděné faktury).${d.status && d.status.lastRun ? ` Naposledy ${esc(fmtDT(d.status.lastRun))} – ${d.status.ok === false ? 'chyba' : 'v pořádku'}.` : ''}` : 'vypnuto (chybí CRON_SECRET).'} Schránku aplikace jen čte – nic nemaže ani nepřesouvá.</p>`
+    : '<p>📭 Schránka není připojená – viz žlutý pruh na hlavní stránce aplikace.</p>';
+  $('#setDlg').showModal();
+});
+$('#setForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, lines = (s) => s.split('\n').map((x) => x.trim()).filter(Boolean);
+  try { await post({ action: 'settings', extraKeywords: lines(f.extra.value), ignoreSenders: lines(f.ignore.value) }); $('#setDlg').close(); toast('Uloženo'); load(); } catch (err) { toast(err.message, true); }
+});
+$('#rescanBtn').addEventListener('click', async () => {
+  if (!confirm(`Projít ${monthName(state.month)} znovu od začátku? Vaše rozhodnutí u už nalezených e-mailů zůstanou.`)) return;
+  try { await post({ action: 'rescan' }); $('#setDlg').close(); await load(); scan(); } catch (err) { toast(err.message, true); }
+});
+document.querySelectorAll('dialog').forEach((dl) => dl.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) dl.close(); }));
+
+load();

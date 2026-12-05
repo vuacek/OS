@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <script>var p = location.pathname.replace(/index\.html$/, ''); if (!p.endsWith('/')) p += '/'; document.write('<base href="' + p + '">');</script>
+  <script src="../assets/idle.js"></script>
+  <title>Doklady – Lyvus OS</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Lyvus OS">
+  <meta name="theme-color" content="#08131c">
+  <link rel="stylesheet" href="../assets/style-purple.css">
+  <link rel="stylesheet" href="../assets/os-purple.css">
+  <link rel="stylesheet" href="../hotel/hotel.css">
+  <link rel="stylesheet" href="doklady.css">
+</head>
+<body>
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <a class="btn back-btn" href="../" title="Zpět na Lyvus OS">← Zpět</a>
+        <a href="../" title="Lyvus OS"><img class="logo-mark logo-img" src="../assets/logo-mark.png" alt="Lyvus OS"></a>
+        <h1>Doklady</h1>
+        <span id="modeBadge" class="mode"></span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="setBtn" type="button" title="Nastavení">⚙ Nastavení</button>
+        <button class="btn logout-top" type="button" title="Odhlásit z Lyvus OS" onclick="lyvusLogout()">⎋ Odhlásit</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <section class="dk-bar">
+      <div class="dk-month">
+        <button class="btn" id="prevM" type="button" aria-label="Předchozí měsíc">‹</button>
+        <b id="monthLbl"></b>
+        <button class="btn" id="nextM" type="button" aria-label="Další měsíc">›</button>
+      </div>
+      <div class="dk-acts">
+        <button class="btn" id="scanBtn" type="button">⟳ Prohledat schránku</button>
+        <button class="btn" id="upBtn" type="button">⇪ Nahrát doklad</button>
+        <button class="btn primary" id="zipBtn" type="button">⬇ Stáhnout vše (ZIP)</button>
+      </div>
+    </section>
+
+    <section id="stateCard" class="dk-state"></section>
+    <section class="stats hstats" id="stats"></section>
+    <div id="view"></div>
+    <footer class="footer">© 2026 by Hoai Vu Nguyen</footer>
+  </div>
+
+  <dialog id="setDlg" class="dk-dlg">
+    <form id="setForm" method="dialog">
+      <div class="dlg-head"><h2>Nastavení dokladů</h2><button type="button" class="x" data-close aria-label="Zavřít">×</button></div>
+      <div class="dlg-body">
+        <div id="boxInfo" class="dk-info"></div>
+        <p class="muted small"><b>Hledaná slova (vždy):</b> <span id="kwBuiltIn"></span></p>
+        <label class="stack">Další klíčová slova (každé na nový řádek)<textarea name="extra" rows="4" placeholder="např. vyúčtování služeb"></textarea></label>
+        <label class="stack">Vyřazení odesílatelé – e-mail nebo doména (každý na nový řádek)<textarea name="ignore" rows="4" placeholder="např. newsletter@obchod.cz"></textarea></label>
+        <p class="muted small">Vyřazené e-maily se nestahují, ale zůstávají vidět v části „Vyřazené“, abyste měl kontrolu.</p>
+        <p><button type="button" class="btn" id="rescanBtn">Projít vybraný měsíc znovu od začátku</button></p>
+      </div>
+      <div class="dlg-foot"><span class="spacer"></span><button type="button" class="btn" data-close>Zavřít</button><button type="submit" class="btn primary">Uložit</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="moveDlg" class="dk-dlg dk-small">
+    <form id="moveForm" method="dialog">
+      <div class="dlg-head"><h2>Přesunout do měsíce</h2><button type="button" class="x" data-close aria-label="Zavřít">×</button></div>
+      <div class="dlg-body">
+        <p class="muted small">Když faktura za listopad přišla až v prosinci, přesuňte ji k listopadu.</p>
+        <label class="stack">Měsíc<input type="month" name="to" required></label>
+      </div>
+      <div class="dlg-foot"><span class="spacer"></span><button type="button" class="btn" data-close>Zrušit</button><button type="submit" class="btn primary">Přesunout</button></div>
+    </form>
+  </dialog>
+
+  <input type="file" id="upFile" accept=".pdf,.doc,.docx,.isdoc,.isdocx,.xml,.jpg,.jpeg,.png,application/pdf,image/*" multiple hidden>
+  <div id="toast" class="toast" hidden></div>
+  <script src="doklady.js"></script>
+</body>
+</html>

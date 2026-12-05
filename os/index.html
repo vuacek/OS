@@ -108,9 +108,19 @@
         note: 'faktury',
         theme: 'rust',
       },
+      {
+        name: 'Doklady',
+        desc: 'Faktury, daňové doklady a účtenky z e-mailu – každý měsíc automaticky',
+        href: 'doklady/',
+        icon: 'receipt',
+        note: 'faktury z e-mailu',
+        theme: 'purple',
+        id: 'doklady',
+      },
     ];
 
     const ICONS = {
+      receipt: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l18 12 18-12"/><rect x="6" y="10" width="36" height="26" rx="3"/><path d="M30 30h12v12H30z" fill="currentColor" fill-opacity=".15"/><path d="M33 34h6M33 38h4"/></svg>',
       invoice: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h18l8 8v30l-4-2.5-4 2.5-4-2.5-4 2.5-4-2.5-4 2.5V5z"/><path d="M30 5v8h8"/><path d="M17 20h14M17 27h14M17 34h8"/></svg>',
       wallet: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M38 15V11a3 3 0 0 0-3-3H10a4 4 0 0 0 0 8h28a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H10a4 4 0 0 1-4-4V12"/><path d="M41 24h-8a4 4 0 0 0 0 8h8"/><circle cx="34" cy="28" r="0.6" fill="currentColor"/></svg>',
       hotel: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 42V10a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v32"/><path d="M32 20h7a2 2 0 0 1 2 2v20"/><path d="M5 42h38"/><path d="M15 15h3M22 15h3M15 22h3M22 22h3M15 29h3M22 29h3"/><path d="M17 42v-6h6v6"/></svg>',
@@ -120,7 +130,7 @@
 
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     document.getElementById('apps').innerHTML = APPS.map((a) => `
-      <a class="app-tile ${a.theme || ''}" href="${esc(a.href)}">
+      <a class="app-tile ${a.theme || ''}" href="${esc(a.href)}"${a.id ? ` id="tile-${a.id}"` : ''}>
         <span class="app-icon">${ICONS[a.icon] || ''}</span>
         <span class="app-name">${esc(a.name)}</span>
         <span class="app-desc">${esc(a.desc)}</span>
@@ -171,7 +181,27 @@
       if (next) { location.replace(next); return; }
       document.body.classList.remove('checking', 'locked');
       if (window.osEvents) window.osEvents.load();
+      dokladyNote();
     }
+    /* Stav dokladů za minulý měsíc přímo na dlaždici */
+    const MES1 = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+    async function dokladyNote() {
+      const note = document.querySelector('#tile-doklady .app-note');
+      if (!note) return;
+      try {
+        const r = await fetch('/api/os?fn=doklady&action=summary', { cache: 'no-store', credentials: 'same-origin' });
+        if (!r.ok) return;
+        const j = await r.json();
+        if (!j.configured) return;
+        const mn = MES1[Number(j.prev.month.slice(5)) - 1];
+        note.classList.remove('note-ok', 'note-warn', 'note-bad');
+        if ((!j.lastOk && j.lastError) || j.stale) { note.textContent = '⚠ stahování selhalo'; note.dataset.short = '!'; note.classList.add('note-bad'); }
+        else if (j.prev.open || j.prev.missing) { note.textContent = `${j.prev.open + j.prev.missing} k vyřízení`; note.dataset.short = String(j.prev.open + j.prev.missing); note.title = `Doklady za ${mn}`; note.classList.add('note-warn'); }
+        else if (j.prev.complete) { note.textContent = `${mn} ✓`; note.title = `Doklady za ${mn} kompletní`; note.classList.add('note-ok'); }
+        else if (j.prev.scannedAt) { note.textContent = `${mn}: ${j.prev.docs} dokladů`; }
+      } catch { /* ignore */ }
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.body.classList.contains('locked')) dokladyNote(); });
     async function start() {
       const st = await status();
       if (st.state === 'ok') { lsSet(PWD_KEY, MARK); if (!lsGet('lyvus.os.lastActive')) lsSet('lyvus.os.lastActive', String(Date.now())); return unlock(); }
