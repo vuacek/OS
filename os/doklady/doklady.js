@@ -236,6 +236,9 @@ async function scan() {
     for (let k = 0; k < months.length && !stop; k++) {
       const m = months[k];
       const title = months.length > 1 ? `Prohledávám ${monthName(m)} (${k + 1}/${months.length})` : `Prohledávám ${monthName(m)}`;
+      // už jednou dokončený měsíc → prohledat znovu celý (duplikáty se přepíšou, stažené zůstanou stažené)
+      const ms = state.data.monthsState ? state.data.monthsState.find((x) => x.month === m) : (state.data.month === m ? { done: state.data.done, scannedAt: state.data.scannedAt } : null);
+      if (ms && ms.done && ms.scannedAt) await post({ action: 'rescan', month: m, keepDownloaded: true });
       progress({ title, seen: 0, total: 0, found: 0 });
       for (let i = 0; i < 500; i++) {
         if (state.stop) { stop = true; break; }
