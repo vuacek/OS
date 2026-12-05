@@ -18,6 +18,7 @@ Běží na **Vercelu** (projekt OS, doména **www.lyvus.eu/os**), data v **Upsta
   - `os/cashflow/` – **Cash flow** (zelená), data `cashflow:data`.
   - `os/hotel/` – **Hotel** (růžová), příjmy hotelů a výdaje, data `hotel:data`.
   - `os/vydaje/` – **Výdaje** (jantarová), trvalé příkazy/pojištění/splátky, data `vydaje:data`.
+  - `os/doklady/` – **Doklady** (modrá): sám prohledá Gmail přes IMAP (dotaz `gmraw`, složka \All) podle klíčových slov a najde faktury za měsíc; v Redis jen přehled (`doklady:m:YYYY-MM`, `doklady:settings`, `doklady:meta`), přílohy se stahují na požádání z Gmailu, ZIP se skládá v prohlížeči. Handler `lib/handlers/doklady.js`, cron `/api/doklady` denně (aktuální měsíc, 1.–5. den i předchozí).
   - `os/fakturace/` – **Fakturace** (šedá, soubory `*-rust.css`), faktury CZ/EN/DE s QR platbou (SPAYD), PDF z canvasu, data `fakturace:data`.
 - Serverové funkce: **max. 12 na Vercel Hobby!** Proto jsou API aplikací OS sloučené v `api/os.js` (kód v `lib/handlers/*.js`), adresy `/os/api/<název>` přesměrovává `vercel.json` na `/api/os?fn=<název>`. Nový endpoint = nový handler + doplnit název do regexu ve `vercel.json`, NE nový soubor v `api/`.
 - Přihlášení: `POST /os/api/auth` (heslo `OS_PASSWORD` + volitelně TOTP kód, tajný klíč v Redis `os:totp`) → HttpOnly/Secure/SameSite=Strict cookie `lyvus_os` (12 h, podpis HMAC v `lib/session.js`). API přijímají JEN cookie (`passwordOk` v `lib/store.js` i `lib/evidence/store.js`). Heslo se v prohlížeči neukládá; `lyvus.os.pwd` = jen značka `session`. Odhlášení `DELETE /os/api/auth` (`window.lyvusLogout` v `idle.js`). Ochrana proti hádání: 5 chyb/IP/15 min, 30 chyb/h celkem. Nouzové vypnutí 2FA: `OS_TOTP_DISABLE=1`.
@@ -31,6 +32,8 @@ Běží na **Vercelu** (projekt OS, doména **www.lyvus.eu/os**), data v **Upsta
 - `OS_PASSWORD`, `KV_REST_API_URL`, `KV_REST_API_TOKEN` (Upstash, sdílená databáze).
 - 123Sídla schránka: `IMAP_HOST`, `IMAP_USER`, `IMAP_PASSWORD`, volitelně `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` (nebo nastavení v aplikaci).
 - Fakturace schránka (oddělená): `FAKTURY_SMTP_HOST`, `FAKTURY_SMTP_PORT`, `FAKTURY_SMTP_USER`, `FAKTURY_SMTP_PASSWORD`, volitelně `FAKTURY_MAIL_FROM` (Gmail = heslo aplikace).
+
+- Doklady (Gmail): `DOKLADY_IMAP_USER`, `DOKLADY_IMAP_PASSWORD` (heslo aplikace Google), volitelně `DOKLADY_IMAP_HOST`; když chybí a Fakturace má Gmail, použije se ten. Automatika potřebuje `CRON_SECRET`.
 
 ## Konvence
 - Barevná témata vznikají přebarvením zelené varianty (`style-green.css`, `os-green.css`); status barvy (zelená/červená/žlutá) zachovat.
