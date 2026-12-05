@@ -71,12 +71,12 @@
       <div class="dlg-head"><h2>Nastavení dokladů</h2><button type="button" class="x" data-close aria-label="Zavřít">×</button></div>
       <div class="dlg-body">
         <div id="boxInfo" class="dk-info"></div>
-        <p class="muted small"><b>Hledaná slova (vždy):</b> <span id="kwBuiltIn"></span></p>
+        <p class="muted small"><b>Pravidlo:</b> <span id="kwBuiltIn"></span></p>
         <label class="stack">Další klíčová slova (každé na nový řádek)<textarea name="extra" rows="4" placeholder="např. vyúčtování služeb"></textarea></label>
         <label class="stack">🚫 Výjimky – u těchto odesílatelů se vůbec nehledá. Každý na nový řádek: celý e-mail (<i>news@obchod.cz</i>) nebo doména (<i>obchod.cz</i> – platí pro všechny adresy z ní).<textarea name="ignore" rows="6" placeholder="newsletter@obchod.cz&#10;facebookmail.com"></textarea></label>
         <p class="muted small">Pozor: když dáte do výjimek doménu dodavatele, nestáhnou se ani jeho faktury.</p>
-        <label class="stack">✓ Potvrzení dodavatelé – jejich přílohy jsou vždy doklad (doplňuje se samo, když kliknete „Je to doklad“)<textarea name="trusted" rows="3"></textarea></label>
-        <label class="stack">✕ Přílohy nejsou doklady – PDF bez slova faktura od nich jdou do „Ostatní přílohy“ (doplňuje se samo, když kliknete „Není doklad“)<textarea name="notdoc" rows="3"></textarea></label>
+        <label class="stack">✓ Potvrzení dodavatelé – jejich nečitelné přílohy (skeny) se stáhnou bez kontroly (doplňuje se samo, když kliknete „Je to doklad“)<textarea name="trusted" rows="3"></textarea></label>
+        <label class="stack">✕ Nepodezřelí odesílatelé – jejich nečitelné přílohy nejdou ke kontrole (doplňuje se samo, když kliknete „Není doklad“)<textarea name="notdoc" rows="3"></textarea></label>
         <p><button type="button" class="btn" id="rescanBtn">Projít vybrané období znovu od začátku</button></p>
       </div>
       <div class="dlg-foot"><span class="spacer"></span><button type="button" class="btn" data-close>Zavřít</button><button type="submit" class="btn primary">Uložit</button></div>
