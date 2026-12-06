@@ -298,13 +298,14 @@ function saveBlob(bytes, name, type) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 const slug = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '').slice(0, 40);
+/** Původní název souboru z e-mailu; při shodě názvů v ZIPu se doplní „(2)“, „(3)“… */
 function zipName(x, f, used) {
-  const sender = slug((x.fromName || x.from || '').replace(/\s*<.*$/, '')) || 'neznamy';
-  const base = slug(f.name.replace(/\.[^.]+$/, '')) || 'doklad';
-  const ext = (f.name.match(/\.[a-z0-9]{1,6}$/i) || ['.pdf'])[0].toLowerCase();
-  let n = `${x.date.slice(0, 10)}_${sender}_${base}${ext}`, k = 2;
-  while (used.has(n)) n = `${x.date.slice(0, 10)}_${sender}_${base}_${k++}${ext}`;
-  used.add(n);
+  const orig = String(f.name || 'doklad.pdf').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').trim() || 'doklad.pdf';
+  const m = orig.match(/^(.*?)(\.[^.]{1,6})?$/);
+  const base = m[1] || 'doklad', ext = m[2] || '';
+  let n = orig, k = 2;
+  while (used.has(n.toLowerCase())) n = `${base} (${k++})${ext}`;
+  used.add(n.toLowerCase());
   return n;
 }
 async function downloadZip() {
