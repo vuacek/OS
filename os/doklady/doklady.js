@@ -86,6 +86,14 @@ function showError(msg) {
   $('#banner').innerHTML = esc(msg);
 }
 
+/* ---------- firmy ---------- */
+const GROUPS = [
+  { key: 'Lyvus Marketing s.r.o.', label: 'Lyvus Marketing s.r.o.', zip: 'Lyvus_Marketing' },
+  { key: 'Lyvus Properties s.r.o.', label: 'Lyvus Properties s.r.o.', zip: 'Lyvus_Properties' },
+  { key: '', label: 'Nezařazené (firma nerozpoznána)', zip: 'Doklady_nezarazene' },
+];
+const groupOf = (x) => (GROUPS.find((g) => g.key && g.key === x.party) || GROUPS[2]);
+
 /* ---------- vykreslení ---------- */
 const OPEN = ['link', 'check'];
 function render() {
@@ -184,7 +192,13 @@ function render() {
         <div class="dk-btns"><button class="btn" data-act="upmiss" data-key="${esc(x.key)}" data-name="${esc(x.name)}" data-m="${x.month}">⇪ Nahrát</button><button class="btn" data-act="dismiss" data-key="${esc(x.key)}" data-m="${x.month}">Tento měsíc nefakturoval</button></div></div>`).join('')}</div>`;
   }
   html += `<h3 class="dk-h">Připraveno ke stažení <span class="muted">(${nDocs})</span></h3><p class="muted small dk-note">Po stažení (jednotlivě nebo v ZIPu) se doklad ze serveru automaticky odstraní.</p>`;
-  html += ok.length ? `<div class="table-wrap"><table class="htable dk-table"><thead><tr><th>Datum</th><th>Od / předmět</th><th class="hide-m">Soubory</th><th></th></tr></thead><tbody>${ok.map(rowOk).join('')}</tbody></table></div>`
+  html += ok.length ? GROUPS.map((g) => {
+    const list = ok.filter((x) => groupOf(x) === g);
+    if (!list.length) return '';
+    const n = list.reduce((a, x) => a + x.docs.length, 0);
+    return `<div class="dk-group"><h4 class="dk-gh"><span>${esc(g.label)} <span class="muted">(${n})</span></span><button class="btn sm" data-act="zipgroup" data-g="${esc(g.zip)}">⬇ ZIP</button></h4>
+      <div class="table-wrap"><table class="htable dk-table"><thead><tr><th>Datum</th><th>Od / předmět</th><th class="hide-m">Soubory</th><th></th></tr></thead><tbody>${list.map(rowOk).join('')}</tbody></table></div></div>`;
+  }).join('')
     : `<p class="muted dk-empty">${!d.scannedAt ? 'Klikněte na „Prohledat schránku“.' : d.downloaded ? `Vše staženo (${d.downloaded}).` : 'Zatím žádné doklady.'}</p>`;
   if (other.length) {
     html += `<h3 class="dk-h"><button class="linkbtn" data-act="toggleOther">${state.showOther ? '▾' : '▸'} Ostatní a vyřazené (${other.length})</button></h3>`;
@@ -308,31 +322,42 @@ function zipName(x, f, used) {
   used.add(n.toLowerCase());
   return n;
 }
-async function downloadZip() {
-  const ok = (state.data.items || []).filter((x) => x.status === 'ok');
-  const list = [];
-  ok.forEach((x) => x.docs.forEach((f, i) => list.push({ x, f, i })));
-  if (!list.length) { toast('V tomto měsíci zatím nejsou žádné doklady.', true); return; }
+/** ZIP pro každou firmu zvlášť (každý se rozbalí do vlastní složky). onlyZip = jen jedna skupina. */
+async function downloadZip(onlyZip) {
+  const okAll = (state.data.items || []).filter((x) => x.status === 'ok');
+  const rg = range(), multi = rg.months.length > 1;
+  const groups = GROUPS.filter((g) => !onlyZip || g.zip === onlyZip).map((g) => ({ g, items: okAll.filter((x) => groupOf(x) === g) })).filter((x) => x.items.length);
+  if (!groups.length) { toast('V tomto období zatím nejsou žádné doklady.', true); return; }
   const btn = $('#zipBtn'); btn.disabled = true;
-  const used = new Set(), files = [], failed = [], rg = range(), multi = rg.months.length > 1, okDocs = {};
+  const doneIds = [], allFailed = [];
+  let made = 0, total = 0;
   try {
-    let done = 0;
-    const worker = async () => {
-      while (list.length) {
-        const { x, f, i } = list.shift();
-        try { files.push({ name: (multi ? `${x.month}/` : '') + zipName(x, f, used), data: await fetchFile(x.id, i), date: new Date(x.date) }); okDocs[x.id] = (okDocs[x.id] || 0) + 1; }
-        catch (e) { failed.push(`${f.name} (${x.fromName || x.from}): ${e.message}`); }
-        done++; btn.textContent = `⬇ Stahuji ${done}/${done + list.length}…`;
-      }
-    };
-    await Promise.all([worker(), worker(), worker()]);
-    files.sort((a, b) => a.name.localeCompare(b.name));
-    if (failed.length) files.push({ name: '_NESTAZENO.txt', data: new TextEncoder().encode('Tyto soubory se nepodařilo stáhnout:\r\n' + failed.join('\r\n')), date: new Date() });
-    saveBlob(makeZip(files), `Doklady_${rg.zip}.zip`, 'application/zip');
-    const doneIds = ok.filter((x) => okDocs[x.id] === x.docs.length).map((x) => x.id);
+    for (const { g, items } of groups) {
+      const folder = `${g.zip}_${rg.zip}`;
+      const list = [];
+      items.forEach((x) => x.docs.forEach((f, i) => list.push({ x, f, i })));
+      const used = new Set(), files = [], failed = [], okDocs = {};
+      let done = 0;
+      const all = list.length;
+      const worker = async () => {
+        while (list.length) {
+          const { x, f, i } = list.shift();
+          try { files.push({ name: `${folder}/${multi ? `${x.month}/` : ''}${zipName(x, f, used)}`, data: await fetchFile(x.id, i), date: new Date(x.date) }); okDocs[x.id] = (okDocs[x.id] || 0) + 1; }
+          catch (e) { failed.push(`${f.name} (${x.fromName || x.from}): ${e.message}`); }
+          done++; btn.textContent = `⬇ ${g.zip.replace(/_/g, ' ')} ${done}/${all}…`;
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]);
+      files.sort((a, b) => a.name.localeCompare(b.name));
+      if (failed.length) files.push({ name: `${folder}/_NESTAZENO.txt`, data: new TextEncoder().encode('Tyto soubory se nepodařilo stáhnout:\r\n' + failed.join('\r\n')), date: new Date() });
+      if (files.length) { saveBlob(makeZip(files), `${folder}.zip`, 'application/zip'); made++; total += files.length - (failed.length ? 1 : 0); }
+      items.filter((x) => okDocs[x.id] === x.docs.length).forEach((x) => doneIds.push(x.id));
+      allFailed.push(...failed);
+      await new Promise((r) => setTimeout(r, 900));   // prohlížeč stahuje soubory postupně
+    }
     await markDownloaded(doneIds);
-    if (failed.length) toast(`Staženo ${doneIds.length} dokladů a odebráno ze serveru. ${failed.length} souborů selhalo – zůstávají v seznamu (viz _NESTAZENO.txt).`, true);
-    else toast(`Staženo ${files.length} souborů – ze serveru odebráno.`);
+    if (allFailed.length) toast(`Staženo ${made} ZIP (${total} souborů). ${allFailed.length} souborů selhalo – zůstávají v seznamu (viz _NESTAZENO.txt).`, true);
+    else toast(`Staženo ${made} ${made === 1 ? 'ZIP' : 'ZIPy'} (${total} souborů) – ze serveru odebráno.`);
     await load();
   } finally { btn.disabled = false; btn.textContent = '⬇ Stáhnout vše (ZIP)'; }
 }
@@ -450,6 +475,7 @@ document.addEventListener('click', async (e) => {
       $('#moveTitle').textContent = 'Přesunout do měsíce'; $('#moveHint').textContent = 'Když faktura za listopad přišla až v prosinci, přesuňte ji k listopadu.'; $('#moveOk').textContent = 'Přesunout';
       $('#moveForm').to.value = shiftMonth(itemMonth || state.month, -1); $('#moveDlg').showModal();
     }
+    if (act === 'zipgroup') { await downloadZip(t.dataset.g); }
     if (act === 'toggleOther') { state.showOther = !state.showOther; render(); }
     if (act === 'toggleDiag') { const S = state.data.stats; const cur = state.showDiag || (S && !S.both && !state.diagToggled); state.showDiag = !cur; state.diagToggled = true; render(); }
   } catch (err) { toast(err.message, true); }
@@ -466,7 +492,7 @@ $('#ptype').addEventListener('change', (e) => {
   if (isD($('#dFrom').value) && isD($('#dTo').value)) { state.from = $('#dFrom').value; state.to = $('#dTo').value; load(); }
 }));
 $('#scanBtn').addEventListener('click', scan);
-$('#zipBtn').addEventListener('click', downloadZip);
+$('#zipBtn').addEventListener('click', () => downloadZip());
 $('#upBtn').addEventListener('click', () => pickUpload({}));
 
 $('#moveForm').addEventListener('submit', async (e) => {

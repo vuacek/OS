@@ -93,3 +93,6 @@
 .dk-diag-row { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; }
 .dk-why { color: var(--warn-text); }
 @media (max-width: 720px) { .dk-diag { margin: 12px 12px 0; } }
+.dk-group { margin-top: 6px; }
+.dk-gh { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 24px 6px; font-size: 14px; }
+@media (max-width: 720px) { .dk-gh { margin: 12px 12px 6px; } }
