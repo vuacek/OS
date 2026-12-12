@@ -12,6 +12,21 @@
   function del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
   var loggedIn = function () { return !!get('lyvus.os.pwd'); };
 
+  /* Samooprava: když se styly nenačetly (např. hned po přihlášení prohlížeč ještě neposlal přihlašovací klíč),
+     stránka se sama obnoví – nejvýš 2× za sebou. */
+  window.addEventListener('load', function () {
+    try {
+      var cs = getComputedStyle(document.documentElement);
+      var ok = (cs.getPropertyValue('--accent') || '').trim() || (cs.getPropertyValue('--bg') || '').trim();
+      var KEY = 'lyvus.cssfix';
+      if (ok) { sessionStorage.removeItem(KEY); return; }
+      var n = Number(sessionStorage.getItem(KEY) || 0);
+      if (n >= 2) return;
+      sessionStorage.setItem(KEY, String(n + 1));
+      setTimeout(function () { location.reload(); }, 400 + n * 800);
+    } catch (e) { /* ignore */ }
+  });
+
   /** Odhlášení na serveru (smaže cookie); pak teprve přesměrovat, ať se nevrátíme přihlášení. */
   function serverLogout(then) {
     var done = false;

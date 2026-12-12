@@ -97,7 +97,8 @@ export default async function middleware(req: Request): Promise<Response | undef
 
   if (path === '/' || path === '/index.html' || path === '/robots.txt') return undefined;
   // logo a ikony pro přihlašovací stránku
-  if (path === '/os/assets/logo-lyvus.jpg' || path === '/os/assets/favicon.png' || path === '/os/assets/apple-touch-icon.png') return undefined;
+  // logo, ikony a idle.js (obsahuje i samoopravu stylů – musí se načíst vždy, nic citlivého v něm není)
+  if (path === '/os/assets/logo-lyvus.jpg' || path === '/os/assets/favicon.png' || path === '/os/assets/apple-touch-icon.png' || path === '/os/assets/idle.js') return undefined;
 
   const isLogin = path === '/os/login' || path === '/os/login/' || path === '/os/login/index.html';
   const ok = await loggedIn(req);

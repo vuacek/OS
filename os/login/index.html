@@ -47,7 +47,16 @@
       var err = document.getElementById('err'), btn = document.getElementById('btn');
       function set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) { /* ignore */ } }
       function needCode(on) { code.hidden = !on; code.required = on; if (on) { code.value = ''; code.focus(); } }
-      function go() { location.replace('/os/' + next); }
+      // před otevřením OS počkat, až prohlížeč přihlašovací klíč opravdu posílá (jinak se nenačtou styly)
+      function go() {
+        var tries = 0;
+        (function check() {
+          fetch('/os/api/auth', { cache: 'no-store', credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { if (j.ok || ++tries >= 8) location.replace('/os/' + next); else setTimeout(check, 250); })
+            .catch(function () { if (++tries >= 8) location.replace('/os/' + next); else setTimeout(check, 250); });
+        })();
+      }
 
       if (qs.get('timeout')) err.textContent = 'Byl jste odhlášen po 15 minutách bez aktivity.';
       else if (qs.get('err')) err.textContent = 'Přihlášení vypršelo, přihlaste se znovu.';
