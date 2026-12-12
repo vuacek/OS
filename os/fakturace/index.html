@@ -110,6 +110,38 @@
     </form>
   </dialog>
 
+  <!-- Import PDF faktur – kontrola před uložením -->
+  <dialog id="impDlg" class="fk-imp-dlg">
+    <form id="impForm" method="dialog">
+      <div class="dlg-head"><h2>Import PDF faktur</h2><button type="button" class="x" data-close aria-label="Zavřít">×</button></div>
+      <div class="dlg-body">
+        <p class="muted small">Zkontrolujte, ke kterému dodavateli faktura patří (rozpoznáno podle IČO, DIČ nebo jména v části „Dodavatel“), a údaje. Cokoli můžete opravit.</p>
+        <div id="impRows" class="fk-imp-rows"></div>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn" id="impCancel">Zrušit import</button>
+        <span class="spacer"></span>
+        <button type="submit" class="btn primary" id="impSave">Importovat</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Importovaná faktura – detail -->
+  <dialog id="impView" class="fk-imp-dlg">
+    <form id="impViewForm" method="dialog">
+      <div class="dlg-head"><h2 id="impViewTitle">Importovaná faktura</h2><button type="button" class="x" data-close aria-label="Zavřít">×</button></div>
+      <div class="dlg-body"><div id="impViewBody"></div></div>
+      <div class="dlg-foot">
+        <button type="button" class="btn danger" id="impDel">Smazat</button>
+        <button type="button" class="btn" id="impPdf">⬇ Stáhnout PDF</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-close>Zavřít</button>
+        <button type="submit" class="btn primary">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="impFile" accept="application/pdf,.pdf" multiple hidden>
   <input type="file" id="restoreFile" accept="application/json,.json" hidden>
   <div id="toast" class="toast" hidden></div>
   <script src="../assets/qrcode.js"></script>

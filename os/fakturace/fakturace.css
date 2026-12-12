@@ -66,3 +66,17 @@
 .fk-grid > * { min-width: 0; }
 .fk-manage { display: flex; gap: 8px; flex-wrap: wrap; padding: 16px 24px 0; }
 @media (max-width: 720px) { .fk-manage { padding: 12px 10px 0; } }
+
+/* Import PDF faktur */
+.fk-imp-dlg { width: min(860px, 96vw); }
+.fk-imp-rows { display: flex; flex-direction: column; gap: 12px; }
+.fk-imp-row { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.02); }
+.fk-imp-row.warnrow { border-color: rgba(245, 158, 11, 0.45); }
+.fk-imp-row.bad { border-color: rgba(239, 68, 68, 0.5); }
+.fk-imp-row .warn { color: var(--warn-text); margin-top: 6px; }
+.fk-imp-row.bad .warn { color: var(--bad-text); }
+.fk-imp-file { margin-bottom: 8px; overflow-wrap: anywhere; }
+.fk-imp-dlg[open] { display: flex; max-height: 92vh; max-height: 92dvh; }
+.fk-imp-dlg form { display: flex; flex-direction: column; min-height: 0; width: 100%; max-height: inherit; }
+.fk-imp-dlg .dlg-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.fk-imp-dlg .dlg-foot { flex: none; }
