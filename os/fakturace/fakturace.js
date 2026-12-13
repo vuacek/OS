@@ -13,7 +13,7 @@ const PAY = { transfer: 'Bankovním převodem', cash: 'Hotově', card: 'Platebn�
 const DEFAULT_SUPPLIERS = [
   { id: 'lyvus-marketing', name: 'Lyvus Marketing s.r.o.', street: 'Školská 1736/12', zip: '110 00', city: 'Praha 1', country: 'Česká republika', issuer: 'Ing. Hoai Vu Nguyen', numPattern: 'RRRR####', numNext: 1, dueDays: 14, vatPayer: false },
   { id: 'lyvus-properties', name: 'Lyvus Properties s.r.o.', country: 'Česká republika', issuer: 'Ing. Hoai Vu Nguyen', numPattern: 'RRRR####', numNext: 1, dueDays: 14, vatPayer: false },
-  { id: 'manh-duc-nguyen', name: 'Manh Duc Nguyen', country: 'Česká republika', issuer: 'Manh Duc Nguyen', numPattern: 'RRRR####', numNext: 1, dueDays: 14, vatPayer: false },
+  { id: 'manh-duc-nguyen', name: 'Manh Duc Nguyen', ico: '17124280', street: 'Školská 1736/12', zip: '110 00', city: 'Praha 1', country: 'Česká republika', issuer: 'Manh Duc Nguyen', numPattern: 'RRRR####', numNext: 1, dueDays: 14, vatPayer: false },
 ];
 
 /* ---------- pomocné ---------- */
@@ -99,6 +99,15 @@ async function load() {
   else if (!state.suppliers.some((x) => x.id === 'manh-duc-nguyen' || /manh\s*duc\s*nguyen/i.test(String(x.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd')))) {
     // doplnit třetího dodavatele (Manh Duc Nguyen)
     await commit((d) => { d.suppliers.push({ ...DEFAULT_SUPPLIERS[2] }); return d; });
+  }
+  // Manh Duc Nguyen: doplnit IČO 17124280 a sídlo z ARES, pokud chybí (nic nepřepisuje)
+  const mdn = state.suppliers.find((x) => x.id === 'manh-duc-nguyen');
+  if (mdn && !String(mdn.ico || '').trim()) {
+    await commit((d) => {
+      const x = d.suppliers.find((y) => y.id === 'manh-duc-nguyen');
+      if (x) { const def = DEFAULT_SUPPLIERS[2]; x.ico = def.ico; if (!x.street) x.street = def.street; if (!x.zip) x.zip = def.zip; if (!x.city) x.city = def.city; }
+      return d;
+    });
   }
 }
 function startLocal(reason) {
