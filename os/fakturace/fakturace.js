@@ -187,7 +187,7 @@ function renderList() {
       <tbody>${rows || `<tr><td colspan="6" class="muted">${q ? 'Nic nenalezeno.' : 'Zatím žádné faktury.'}</td></tr>`}</tbody></table></div>`;
   }).join('');
   $('#view').innerHTML = `
-    <section class="fk-manage"><button class="btn" data-go="suppliers">🏢 Dodavatelé (${state.suppliers.length})</button><button class="btn" data-go="customers">👥 Odběratelé (${state.customers.length})</button><button class="btn" id="impBtn" type="button">⇪ Import PDF faktur</button></section>
+    <section class="fk-manage"><button class="btn" data-go="suppliers">🏢 Dodavatelé (${state.suppliers.length})</button><button class="btn" data-go="customers">👥 Odběratelé (${state.customers.length})</button><button class="btn" id="impBtn" type="button">⇪ Import PDF faktur</button>${state.invoices.some((i) => i.imported && i.pdf) ? '<button class="btn" id="reparseBtn" type="button" title="Znovu přečíst částky z uložených PDF">↻ Přečíst částky z PDF znovu</button>' : ''}</section>
     <section class="cf-period fk-filters">${chips}<input id="search" placeholder="Hledat číslo, odběratele, IČO…" value="${esc(state.search)}"></section>
     ${sections}
     <p class="legend">Faktury jsou seřazené od nejnovější. Kliknutím fakturu otevřete, upravíte, znovu stáhnete nebo odešlete.</p>`;
@@ -899,3 +899,33 @@ $('#impDel').addEventListener('click', async () => {
   }
 });
 document.querySelectorAll('#impDlg [data-close], #impView [data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+
+
+/* znovu přečíst částky importovaných faktur z uložených PDF */
+async function reparseImported(ids) {
+  const list = state.invoices.filter((i) => i.imported && i.pdf && (!ids || ids.includes(i.id)));
+  if (!list.length) return [];
+  const sups = state.suppliers.map((x) => ({ id: x.id, name: x.name, ico: x.ico, dic: x.dic }));
+  const r = await fetch(IMPORT_URL + 'reparse', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ suppliers: sups, items: list.map((i) => i.pdf) }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.message || `HTTP ${r.status}`);
+  return list.map((i) => ({ inv: i, p: j.parsed && j.parsed[i.pdf.id] })).filter((x) => x.p);
+}
+document.addEventListener('click', async (e) => {
+  if (!e.target.closest('#reparseBtn')) return;
+  const btn = e.target.closest('#reparseBtn');
+  btn.disabled = true; btn.textContent = '↻ Čtu PDF…';
+  try {
+    const res = await reparseImported();
+    const changes = res.filter(({ inv, p }) => p.total && Math.abs((inv.items?.[0]?.price || 0) - p.total) > 0.004);
+    if (!changes.length) { toast('Všechny částky souhlasí s PDF.'); return; }
+    const lines = changes.slice(0, 15).map(({ inv, p }) => `${inv.number}: ${kc(inv.items?.[0]?.price || 0, inv.currency)} → ${kc(p.total, p.currency)}`).join('\n');
+    if (!confirm(`Opravit částky u ${changes.length} faktur podle PDF?\n\n${lines}${changes.length > 15 ? '\n…' : ''}`)) return;
+    const map = new Map(changes.map(({ inv, p }) => [inv.id, p]));
+    if (await commit((d) => {
+      d.invoices.forEach((i) => { const p = map.get(i.id); if (p) { i.items = [{ desc: 'Importovaná faktura (PDF)', qty: 1, unit: '', price: p.total, vat: 0 }]; i.currency = p.currency || i.currency; i.updatedAt = new Date().toISOString(); } });
+      return d;
+    })) { toast(`Opraveno ${changes.length} částek.`); render(); }
+  } catch (err) { toast('Nepodařilo se: ' + err.message, true); }
+  finally { btn.disabled = false; btn.textContent = '↻ Přečíst částky z PDF znovu'; }
+});
