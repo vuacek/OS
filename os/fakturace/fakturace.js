@@ -56,7 +56,7 @@ function counterOf(pattern, number) {
 const state = {
   suppliers: [], customers: [], invoices: [], updatedAt: null, mode: 'server',
   pwd: localStorage.getItem(LS.pwd) || '',
-  view: 'list', filter: '', search: '', expanded: new Set(),
+  view: 'list', filter: '', search: '', expanded: new Set(), sel: new Set(),
   draft: null, draftNew: false, autoNumber: true, saveCustomer: true,
 };
 const supById = (id) => state.suppliers.find((s) => s.id === id);
@@ -160,6 +160,7 @@ function render() {
   else if (state.view === 'suppliers') renderSuppliers();
   else if (state.view === 'customers') renderCustomers();
   else renderList();
+  bulkRefresh();
   window.scrollTo({ top: 0 });
 }
 
@@ -182,8 +183,8 @@ function renderList() {
       const tot = invTotal(i);
       const overdue = !i.paid && i.dueDate && i.dueDate < today;
       const status = (i.paid ? '<span class="pill ok">zaplaceno</span>' : i.sentAt ? `<span class="pill">odesláno ${czDate(i.sentAt.slice(0, 10))}</span>` : i.imported ? '' : '<span class="pill">uloženo</span>') + (i.imported ? ' <span class="pill">📎 importováno</span>' : '');
-      return `<tr class="mrow ${overdue ? 'overdue' : ''}" data-open="${esc(i.id)}">
-        <td class="nowrap"><b>${esc(i.number)}</b><small class="sub">${czDate(i.issueDate)}</small></td>
+      return `<tr class="mrow ${overdue ? 'overdue' : ''} ${state.sel.has(i.id) ? 'selected' : ''}" data-open="${esc(i.id)}">
+        <td class="nowrap"><label class="fk-cb" title="Vybrat"><input type="checkbox" data-sel="${esc(i.id)}" ${state.sel.has(i.id) ? 'checked' : ''}></label><b>${esc(i.number)}</b><small class="sub">${czDate(i.issueDate)}</small></td>
         <td${s.other ? ' class="vend"' : ''}>${s.other ? `<b>${esc(vendorName(i) || '—')}</b><small class="sub">${i.customer?.name ? 'pro ' + esc(i.customer.name) : ''}</small>` : `${esc(i.customer?.name || '')}<small class="sub">${i.customer?.ico ? 'IČO ' + esc(i.customer.ico) : ''}${i.lang && i.lang !== 'cs' ? ' · ' + i.lang.toUpperCase() : ''}</small>`}</td>
         <td class="nowrap hide-m">${czDate(i.dueDate)}${overdue ? '<small class="sub warn">po splatnosti</small>' : ''}</td>
         <td class="hide-m">${status}</td>
@@ -193,7 +194,7 @@ function renderList() {
     return `<div class="table-wrap fk-sec"><div class="fk-sec-head"><h3>${esc(s.name)}</h3><span class="muted small">${list.length} faktur · ${year}: ${kc(yearSum)}</span>
         ${s.other ? '<button class="btn sm" data-imp="1">⇪ Import PDF</button>' : `<button class="btn sm" data-new="${esc(s.id)}">+ Nová faktura</button>`}</div>
       ${s.other ? '<p class="muted small fk-sec-note">Faktury od jiných vystavitelů (např. přijaté faktury). Vznikají jen importem PDF.</p>' : ''}
-      <table class="htable fk-list"><thead><tr><th>Číslo / vystaveno</th><th>${s.other ? 'Vystavitel' : 'Odběratel'}</th><th class="hide-m">Splatnost</th><th class="hide-m">Stav</th><th class="num">Částka</th><th></th></tr></thead>
+      <table class="htable fk-list"><thead><tr><th>${list.length ? `<label class="fk-cb" title="Vybrat všechny faktury v úseku"><input type="checkbox" data-selall="${esc(s.id)}" ${list.every((i) => state.sel.has(i.id)) ? 'checked' : ''}></label>` : ''}Číslo / vystaveno</th><th>${s.other ? 'Vystavitel' : 'Odběratel'}</th><th class="hide-m">Splatnost</th><th class="hide-m">Stav</th><th class="num">Částka</th><th></th></tr></thead>
       <tbody>${rows || `<tr><td colspan="6" class="muted">${q ? 'Nic nenalezeno.' : s.other ? 'Zatím žádné ostatní faktury.' : 'Zatím žádné faktury.'}</td></tr>`}</tbody></table>
       ${!q && list.length > LIMIT ? `<button class="fk-more" type="button" data-more="${esc(s.id)}">${open ? '▲ Sbalit – zobrazit jen posledních 5' : `▼ Zobrazit všech ${list.length} faktur (dalších ${list.length - LIMIT})`}</button>` : ''}</div>`;
   }).join('');
@@ -202,6 +203,8 @@ function renderList() {
     <section class="cf-period fk-filters">${chips}<input id="search" placeholder="Hledat číslo, odběratele, IČO…" value="${esc(state.search)}"></section>
     ${sections}
     <p class="legend">Faktury jsou seřazené od nejnovější. Kliknutím fakturu otevřete, upravíte, znovu stáhnete nebo odešlete.</p>`;
+  state.secIds = Object.fromEntries(sups.map((s) => [s.id, state.invoices.filter((i) => inSec(s)(i) && match(i)).map((i) => i.id)]));
+  bulkRefresh();
   const s = $('#search');
   s.addEventListener('input', () => { state.search = s.value; const pos = s.selectionStart; renderList(); const n = $('#search'); n.focus(); n.setSelectionRange(pos, pos); });
 }
@@ -710,20 +713,156 @@ $('#cusDel').onclick = async () => {
 };
 [supDlg, cusDlg].forEach((dl) => dl.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) dl.close(); }));
 
+/* ================= Hromadné akce s vybranými fakturami ================= */
+const selInvoices = () => state.invoices.filter((i) => state.sel.has(i.id));
+function bulkRefresh() {
+  // vybrané, které už neexistují, vyřadit
+  const ids = new Set(state.invoices.map((i) => i.id));
+  [...state.sel].forEach((id) => { if (!ids.has(id)) state.sel.delete(id); });
+  const list = selInvoices(), bar = $('#bulkBar');
+  bar.hidden = state.view !== 'list' || !list.length;
+  document.body.classList.toggle('has-bulk', !bar.hidden);
+  if (bar.hidden) return;
+  const sums = {};
+  list.forEach((i) => { sums[i.currency || 'CZK'] = (sums[i.currency || 'CZK'] || 0) + invTotal(i); });
+  const n = list.length;
+  $('#bulkInfo').innerHTML = `Vybráno <b>${n}</b> ${n === 1 ? 'faktura' : n <= 4 ? 'faktury' : 'faktur'} · ${Object.entries(sums).map(([c, v]) => kc(v, c)).join(' + ')}`;
+  $('#bulkMoveBtn').hidden = !list.every((i) => i.imported);
+}
+const plural = (n) => `${n} ${n === 1 ? 'fakturu' : n <= 4 ? 'faktury' : 'faktur'}`;
+let bulkAction = null;
+function bulkDialog(title, body, goText, danger, action) {
+  $('#bulkTitle').textContent = title;
+  $('#bulkBody').innerHTML = body;
+  const go = $('#bulkGo');
+  go.textContent = goText; go.className = 'btn ' + (danger ? 'danger' : 'primary');
+  bulkAction = action;
+  const conf = $('#bulkConfirm');
+  go.disabled = !!conf;
+  if (conf) conf.addEventListener('input', () => { go.disabled = conf.value.trim().toUpperCase() !== 'SMAZAT'; });
+  $('#bulkDlg').showModal();
+}
+$('#bulkForm').addEventListener('submit', async (e) => { e.preventDefault(); const a = bulkAction; if (!a) return; $('#bulkGo').disabled = true; if (await a()) $('#bulkDlg').close(); else $('#bulkGo').disabled = false; });
+document.querySelectorAll('#bulkDlg [data-close]').forEach((b) => b.addEventListener('click', () => $('#bulkDlg').close()));
+
+async function invoicePdfBytes(i) {
+  if (i.imported) {
+    if (!i.pdf) return null;
+    const r = await fetch(`${IMPORT_URL}pdf&id=${encodeURIComponent(i.pdf.id)}&n=${i.pdf.chunks}&name=${encodeURIComponent(i.pdf.name || 'faktura.pdf')}`, { credentials: 'same-origin' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return { name: i.pdf.name || `${i.number}.pdf`, data: new Uint8Array(await r.arrayBuffer()) };
+  }
+  const sup = supById(i.supplierId) || {};
+  const r = INV.render(i, sup);
+  const blob = INV.pdf(r.pages, fileName(i).replace(/\.pdf$/, ''));
+  return { name: fileName(i), data: new Uint8Array(await blob.arrayBuffer()) };
+}
+const ZCRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function zcrc(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = ZCRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let off = 0;
+  const d = new Date();
+  const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = zcrc(f.data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+    h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true);
+    h.setUint32(18, f.data.length, true); h.setUint32(22, f.data.length, true); h.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(h.buffer), name, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true); c.setUint32(20, f.data.length, true); c.setUint32(24, f.data.length, true);
+    c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + f.data.length;
+  }
+  const csize = central.reduce((s, p) => s + p.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/zip' });
+}
+async function bulkPdf(list) {
+  const btn = document.querySelector('[data-bulk="pdf"]');
+  btn.disabled = true;
+  const files = [], used = new Set(), failed = [];
+  try {
+    let k = 0;
+    for (const i of list) {
+      btn.textContent = `Připravuji ${++k}/${list.length}…`;
+      try {
+        const f = await invoicePdfBytes(i);
+        if (!f) { failed.push(i.number); continue; }
+        let nm = f.name, n = 2;
+        while (used.has(nm.toLowerCase())) nm = f.name.replace(/(\.pdf)?$/i, ` (${n++})$1`);
+        used.add(nm.toLowerCase()); files.push({ name: nm, data: f.data });
+      } catch { failed.push(i.number); }
+    }
+    if (files.length === 1) download(files[0].name, files[0].data, 'application/pdf');
+    else if (files.length) download(`Faktury_${iso(new Date())}.zip`, makeZip(files), 'application/zip');
+    toast(failed.length ? `Staženo ${files.length}, nepodařilo se: ${failed.join(', ')}` : `Staženo ${files.length} PDF.`, !!failed.length);
+  } finally { btn.disabled = false; btn.textContent = '⬇ Stáhnout PDF'; }
+}
+$('#bulkBar').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-bulk]'); if (!b) return;
+  const list = selInvoices(), ids = new Set(list.map((i) => i.id)), act = b.dataset.bulk;
+  if (!list.length) return;
+  if (act === 'clear') { state.sel.clear(); renderList(); return; }
+  if (act === 'pdf') { bulkPdf(list); return; }
+  if (act === 'csv') { exportCsv(list); return; }
+  if (act === 'paid' || act === 'unpaid') {
+    const paid = act === 'paid';
+    if (await commit((d) => { d.invoices.forEach((i) => { if (ids.has(i.id)) { i.paid = paid; i.updatedAt = new Date().toISOString(); } }); return d; })) {
+      toast(`${plural(list.length)} označeno jako ${paid ? 'zaplacené' : 'nezaplacené'}.`); renderList();
+    }
+    return;
+  }
+  if (act === 'move') {
+    bulkDialog('Přesunout vybrané faktury', `<p>Přesunout <b>${plural(list.length)}</b> k dodavateli:</p><label class="stack"><select id="bulkTarget">${supOpts('')}</select></label><p class="muted small">Přesunout jde jen importované faktury (📎).</p>`, 'Přesunout', false, async () => {
+      const t = $('#bulkTarget').value;
+      const ok = await commit((d) => { d.invoices.forEach((i) => { if (ids.has(i.id)) { i.supplierId = t; i.updatedAt = new Date().toISOString(); } }); return d; });
+      if (ok) { toast(`Přesunuto ${plural(list.length)}.`); renderList(); }
+      return ok;
+    });
+    return;
+  }
+  if (act === 'del') {
+    const imp = list.filter((i) => i.imported).length, own = list.length - imp;
+    bulkDialog('Smazat vybrané faktury', `<p class="fk-del-count">Smaže se ${plural(list.length)}${own ? ` (z toho ${own} vystavených v aplikaci)` : ''}.</p>
+      <p class="muted small">${imp ? 'U importovaných se smažou i uložená PDF. ' : ''}Tuto akci nelze vrátit.</p>
+      <label class="stack">Pro potvrzení napište <b>SMAZAT</b><input id="bulkConfirm" autocomplete="off" autocapitalize="characters" placeholder="SMAZAT"></label>`, `Smazat ${list.length}`, true, async () => {
+      if ($('#bulkConfirm').value.trim().toUpperCase() !== 'SMAZAT') return false;
+      const ok = await commit((d) => { d.invoices = d.invoices.filter((i) => !ids.has(i.id)); return d; });
+      if (ok) { await dropPdfs(list.filter((i) => i.imported)); state.sel.clear(); toast(`Smazáno ${plural(list.length)}.`); renderList(); }
+      return ok;
+    });
+  }
+});
+
 /* ================= Ostatní ================= */
 let tt;
 function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, err ? 6000 : 2400); }
 function download(name, content, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
-function exportCsv() {
+function exportCsv(only) {
   const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const head = ['Dodavatel', 'Číslo', 'Vystaveno', 'Splatnost', 'Odběratel', 'IČO odběratele', 'Částka', 'Měna', 'Jazyk', 'Odesláno', 'Zaplaceno'];
-  const rows = state.invoices.slice().sort(sortInv).map((i) => [supById(i.supplierId)?.name || ('Ostatní' + (vendorName(i) ? ': ' + vendorName(i) : '')), i.number, czDate(i.issueDate), czDate(i.dueDate), i.customer?.name, i.customer?.ico, String(invTotal(i)).replace('.', ','), i.currency, i.lang, i.sentAt ? czDate(i.sentAt.slice(0, 10)) : '', i.paid ? 'ano' : '']);
+  const rows = (only || state.invoices).slice().sort(sortInv).map((i) => [supById(i.supplierId)?.name || ('Ostatní' + (vendorName(i) ? ': ' + vendorName(i) : '')), i.number, czDate(i.issueDate), czDate(i.dueDate), i.customer?.name, i.customer?.ico, String(invTotal(i)).replace('.', ','), i.currency, i.lang, i.sentAt ? czDate(i.sentAt.slice(0, 10)) : '', i.paid ? 'ano' : '']);
   download(`faktury-${iso(new Date())}.csv`, '\ufeff' + [head, ...rows].map((r) => r.map(cell).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 
 $('#newBtn').onclick = () => startNew(state.filter === OTHER ? '' : state.filter);
 $('#view').addEventListener('click', (e) => {
   if (state.view !== 'list') return;
+  if (e.target.closest('.fk-cb')) {
+    const cb = e.target.closest('.fk-cb').querySelector('input');
+    if (e.target !== cb) return; // klik na label → prohlížeč přepne checkbox sám
+    if (cb.dataset.sel) { if (cb.checked) state.sel.add(cb.dataset.sel); else state.sel.delete(cb.dataset.sel); }
+    if (cb.dataset.selall) (state.secIds[cb.dataset.selall] || []).forEach((id) => (cb.checked ? state.sel.add(id) : state.sel.delete(id)));
+    const y = window.scrollY; renderList(); window.scrollTo({ top: y });
+    return;
+  }
   const go = e.target.closest('[data-go]'); if (go) { state.view = go.dataset.go; render(); return; }
   const f = e.target.closest('[data-filter]'); if (f) { state.filter = f.dataset.filter; render(); return; }
   const n = e.target.closest('[data-new]'); if (n) { startNew(n.dataset.new); return; }

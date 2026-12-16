@@ -159,6 +159,31 @@
     </form>
   </dialog>
 
+  <div id="bulkBar" class="fk-bulk" hidden>
+    <span class="fk-bulk-info" id="bulkInfo"></span>
+    <div class="fk-bulk-acts">
+      <button type="button" class="btn sm" data-bulk="pdf">⬇ Stáhnout PDF</button>
+      <button type="button" class="btn sm" data-bulk="paid">✓ Zaplaceno</button>
+      <button type="button" class="btn sm" data-bulk="unpaid">↺ Nezaplaceno</button>
+      <button type="button" class="btn sm" data-bulk="move" id="bulkMoveBtn">⇄ Přesunout</button>
+      <button type="button" class="btn sm" data-bulk="csv">📊 Export</button>
+      <button type="button" class="btn sm danger-ghost" data-bulk="del">🗑 Smazat</button>
+      <button type="button" class="btn sm" data-bulk="clear">✕ Zrušit výběr</button>
+    </div>
+  </div>
+
+  <dialog id="bulkDlg" class="fk-del-dlg">
+    <form id="bulkForm" method="dialog">
+      <div class="dlg-head"><h2 id="bulkTitle">Hromadná akce</h2><button type="button" class="x" data-close aria-label="Zavřít">×</button></div>
+      <div class="dlg-body" id="bulkBody"></div>
+      <div class="dlg-foot">
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-close>Zrušit</button>
+        <button type="submit" class="btn" id="bulkGo">Potvrdit</button>
+      </div>
+    </form>
+  </dialog>
+
   <input type="file" id="impFile" accept="application/pdf,.pdf" multiple hidden>
   <input type="file" id="restoreFile" accept="application/json,.json" hidden>
   <div id="toast" class="toast" hidden></div>

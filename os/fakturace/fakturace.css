@@ -110,3 +110,35 @@
   .fk-list td:nth-child(6) { padding-left: 2px; padding-right: 6px; text-overflow: clip; }
   .fk-list td:nth-child(1) b { white-space: normal; overflow-wrap: anywhere; }
 }
+
+/* výběr faktur a hromadné akce */
+.fk-cb { display: inline-flex; align-items: center; vertical-align: middle; margin-right: 8px; padding: 4px; margin-left: -4px; cursor: pointer; }
+.fk-cb input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.fk-list td:nth-child(1) .fk-cb + b { display: inline; }
+.fk-list td:nth-child(1) .fk-cb { float: left; margin-top: 2px; }
+.fk-list tr.selected td { background: rgba(255, 255, 255, 0.06); }
+.fk-bulk { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 50; width: min(1100px, calc(100vw - 20px)); display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 10px 14px; background: var(--surface, #1b1f24); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55); }
+.fk-bulk[hidden] { display: none; }
+.fk-bulk-info { font-size: 13.5px; white-space: nowrap; }
+.fk-bulk-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+body.has-bulk .footer { padding-bottom: 110px; }
+@media (max-width: 720px) {
+  .fk-bulk { bottom: 8px; padding: 8px 10px; gap: 6px; }
+  .fk-bulk-info { width: 100%; white-space: normal; font-size: 13px; }
+  .fk-bulk-acts { margin-left: 0; flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; }
+  .fk-bulk-acts .btn { flex: 0 0 auto; }
+  body.has-bulk .footer { padding-bottom: 130px; }
+}
+body.has-bulk .toast { bottom: 96px; }
+@media (max-width: 720px) {
+  .fk-list th:nth-child(1) { width: 38%; }
+  .fk-list th:nth-child(5) { width: 28%; }
+  .fk-cb { margin-right: 4px; }
+  body.has-bulk .toast { bottom: 110px; }
+}
+@media (max-width: 720px) {
+  .fk-list th:nth-child(6), .fk-list td:nth-child(6) { display: none; }
+  .fk-list th:nth-child(1) { width: 37%; }
+  .fk-list th:nth-child(5) { width: 29%; }
+  .fk-list th:nth-child(2) { overflow: hidden; text-overflow: ellipsis; }
+}
