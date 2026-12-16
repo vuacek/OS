@@ -89,3 +89,5 @@
 .fk-list td.vend { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
 .fk-list td.vend b, .fk-list td.vend .sub { white-space: normal; }
 @media (max-width: 720px) { .fk-list th { white-space: normal; } .fk-list td.nowrap:first-child { white-space: normal; } }
+.fk-more { display: block; width: 100%; padding: 10px 14px; background: transparent; border: 0; border-top: 1px solid var(--line); color: var(--accent-text); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; text-align: center; }
+.fk-more:hover { background: rgba(255, 255, 255, 0.04); }

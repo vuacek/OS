@@ -56,7 +56,7 @@ function counterOf(pattern, number) {
 const state = {
   suppliers: [], customers: [], invoices: [], updatedAt: null, mode: 'server',
   pwd: localStorage.getItem(LS.pwd) || '',
-  view: 'list', filter: '', search: '',
+  view: 'list', filter: '', search: '', expanded: new Set(),
   draft: null, draftNew: false, autoNumber: true, saveCustomer: true,
 };
 const supById = (id) => state.suppliers.find((s) => s.id === id);
@@ -177,7 +177,8 @@ function renderList() {
   const sections = sups.map((s) => {
     const list = state.invoices.filter((i) => inSec(s)(i) && match(i)).sort(sortInv);
     const yearSum = state.invoices.filter((i) => inSec(s)(i) && String(i.issueDate || '').startsWith(String(year))).reduce((t, i) => t + invTotal(i), 0);
-    const rows = list.map((i) => {
+    const LIMIT = 5, open = q || state.expanded.has(s.id), shown = open ? list : list.slice(0, LIMIT);
+    const rows = shown.map((i) => {
       const tot = invTotal(i);
       const overdue = !i.paid && i.dueDate && i.dueDate < today;
       const status = (i.paid ? '<span class="pill ok">zaplaceno</span>' : i.sentAt ? `<span class="pill">odesláno ${czDate(i.sentAt.slice(0, 10))}</span>` : i.imported ? '' : '<span class="pill">uloženo</span>') + (i.imported ? ' <span class="pill">📎 importováno</span>' : '');
@@ -193,7 +194,8 @@ function renderList() {
         ${s.other ? '<button class="btn sm" data-imp="1">⇪ Import PDF</button>' : `<button class="btn sm" data-new="${esc(s.id)}">+ Nová faktura</button>`}</div>
       ${s.other ? '<p class="muted small fk-sec-note">Faktury od jiných vystavitelů (např. přijaté faktury). Vznikají jen importem PDF.</p>' : ''}
       <table class="htable fk-list"><thead><tr><th>Číslo / vystaveno</th><th>${s.other ? 'Vystavitel' : 'Odběratel'}</th><th class="hide-m">Splatnost</th><th class="hide-m">Stav</th><th class="num">Částka</th><th></th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="6" class="muted">${q ? 'Nic nenalezeno.' : s.other ? 'Zatím žádné ostatní faktury.' : 'Zatím žádné faktury.'}</td></tr>`}</tbody></table></div>`;
+      <tbody>${rows || `<tr><td colspan="6" class="muted">${q ? 'Nic nenalezeno.' : s.other ? 'Zatím žádné ostatní faktury.' : 'Zatím žádné faktury.'}</td></tr>`}</tbody></table>
+      ${!q && list.length > LIMIT ? `<button class="fk-more" type="button" data-more="${esc(s.id)}">${open ? '▲ Sbalit – zobrazit jen posledních 5' : `▼ Zobrazit všech ${list.length} faktur (dalších ${list.length - LIMIT})`}</button>` : ''}</div>`;
   }).join('');
   $('#view').innerHTML = `
     <section class="fk-manage"><button class="btn" data-go="suppliers">🏢 Dodavatelé (${state.suppliers.length})</button><button class="btn" data-go="customers">👥 Odběratelé (${state.customers.length})</button><button class="btn" id="impBtn" type="button">⇪ Import PDF faktur</button>${state.invoices.some((i) => i.imported && i.pdf) ? '<button class="btn" id="reparseBtn" type="button" title="Znovu přečíst částky z uložených PDF">↻ Přečíst částky z PDF znovu</button>' : ''}${state.invoices.some((i) => i.imported) ? '<button class="btn danger-ghost" id="delImpBtn" type="button">🗑 Smazat importované</button>' : ''}</section>
@@ -726,6 +728,7 @@ $('#view').addEventListener('click', (e) => {
   const f = e.target.closest('[data-filter]'); if (f) { state.filter = f.dataset.filter; render(); return; }
   const n = e.target.closest('[data-new]'); if (n) { startNew(n.dataset.new); return; }
   if (e.target.closest('[data-imp]')) { $('#impFile').click(); return; }
+  const mo = e.target.closest('[data-more]'); if (mo) { const id = mo.dataset.more; if (state.expanded.has(id)) state.expanded.delete(id); else state.expanded.add(id); const y = window.scrollY; renderList(); window.scrollTo({ top: y }); return; }
   const dp = e.target.closest('[data-dup]'); if (dp) { duplicateInvoice(dp.dataset.dup); return; }
   const pd = e.target.closest('[data-pdf]'); if (pd) { downloadImported(pd.dataset.pdf); return; }
   const o = e.target.closest('[data-open]'); if (o) { const inv = state.invoices.find((x) => x.id === o.dataset.open); if (inv && inv.imported) openImported(inv.id); else openInvoice(o.dataset.open); }
