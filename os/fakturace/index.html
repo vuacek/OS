@@ -141,6 +141,24 @@
     </form>
   </dialog>
 
+  <!-- Hromadné smazání importovaných faktur (s ochranou) -->
+  <dialog id="delImpDlg" class="fk-del-dlg">
+    <form id="delImpForm" method="dialog">
+      <div class="dlg-head"><h2>Smazat importované faktury</h2><button type="button" class="x" data-close aria-label="Zavřít">×</button></div>
+      <div class="dlg-body">
+        <label class="stack">Které faktury smazat<select name="scope" id="delScope"></select></label>
+        <p id="delCount" class="fk-del-count"></p>
+        <p class="muted small">Smažou se jen <b>importované</b> faktury (📎) včetně uložených PDF. Faktury vystavené v aplikaci zůstanou.</p>
+        <label class="stack">Pro potvrzení napište <b>SMAZAT</b><input name="confirm" id="delConfirm" autocomplete="off" autocapitalize="characters" placeholder="SMAZAT"></label>
+      </div>
+      <div class="dlg-foot">
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-close>Zrušit</button>
+        <button type="submit" class="btn danger" id="delGo" disabled>Smazat</button>
+      </div>
+    </form>
+  </dialog>
+
   <input type="file" id="impFile" accept="application/pdf,.pdf" multiple hidden>
   <input type="file" id="restoreFile" accept="application/json,.json" hidden>
   <div id="toast" class="toast" hidden></div>

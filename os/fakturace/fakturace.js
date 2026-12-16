@@ -187,7 +187,7 @@ function renderList() {
       <tbody>${rows || `<tr><td colspan="6" class="muted">${q ? 'Nic nenalezeno.' : 'Zatím žádné faktury.'}</td></tr>`}</tbody></table></div>`;
   }).join('');
   $('#view').innerHTML = `
-    <section class="fk-manage"><button class="btn" data-go="suppliers">🏢 Dodavatelé (${state.suppliers.length})</button><button class="btn" data-go="customers">👥 Odběratelé (${state.customers.length})</button><button class="btn" id="impBtn" type="button">⇪ Import PDF faktur</button>${state.invoices.some((i) => i.imported && i.pdf) ? '<button class="btn" id="reparseBtn" type="button" title="Znovu přečíst částky z uložených PDF">↻ Přečíst částky z PDF znovu</button>' : ''}</section>
+    <section class="fk-manage"><button class="btn" data-go="suppliers">🏢 Dodavatelé (${state.suppliers.length})</button><button class="btn" data-go="customers">👥 Odběratelé (${state.customers.length})</button><button class="btn" id="impBtn" type="button">⇪ Import PDF faktur</button>${state.invoices.some((i) => i.imported && i.pdf) ? '<button class="btn" id="reparseBtn" type="button" title="Znovu přečíst částky z uložených PDF">↻ Přečíst částky z PDF znovu</button>' : ''}${state.invoices.some((i) => i.imported) ? '<button class="btn danger-ghost" id="delImpBtn" type="button">🗑 Smazat importované</button>' : ''}</section>
     <section class="cf-period fk-filters">${chips}<input id="search" placeholder="Hledat číslo, odběratele, IČO…" value="${esc(state.search)}"></section>
     ${sections}
     <p class="legend">Faktury jsou seřazené od nejnovější. Kliknutím fakturu otevřete, upravíte, znovu stáhnete nebo odešlete.</p>`;
@@ -928,4 +928,42 @@ document.addEventListener('click', async (e) => {
     })) { toast(`Opraveno ${changes.length} částek.`); render(); }
   } catch (err) { toast('Nepodařilo se: ' + err.message, true); }
   finally { btn.disabled = false; btn.textContent = '↻ Přečíst částky z PDF znovu'; }
+});
+
+
+/* hromadné smazání importovaných faktur – potvrzení napsáním „SMAZAT“ */
+const delList = () => {
+  const sc = $('#delScope').value;
+  return state.invoices.filter((i) => i.imported && (sc === '*' || i.supplierId === sc));
+};
+function delRefresh() {
+  const n = delList().length;
+  $('#delCount').textContent = n ? `Smaže se ${n} ${n === 1 ? 'faktura' : n >= 2 && n <= 4 ? 'faktury' : 'faktur'}.` : 'Žádné importované faktury.';
+  $('#delGo').disabled = !(n && $('#delConfirm').value.trim().toUpperCase() === 'SMAZAT');
+  $('#delGo').textContent = n ? `Smazat ${n}` : 'Smazat';
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#delImpBtn')) return;
+  const cnt = (id) => state.invoices.filter((i) => i.imported && (id === '*' || i.supplierId === id)).length;
+  $('#delScope').innerHTML = `<option value="*">Všichni dodavatelé (${cnt('*')})</option>` + state.suppliers.filter((x) => cnt(x.id)).map((x) => `<option value="${esc(x.id)}">${esc(x.name)} (${cnt(x.id)})</option>`).join('');
+  $('#delConfirm').value = '';
+  delRefresh();
+  $('#delImpDlg').showModal();
+});
+$('#delScope').addEventListener('change', delRefresh);
+$('#delConfirm').addEventListener('input', delRefresh);
+document.querySelectorAll('#delImpDlg [data-close]').forEach((b) => b.addEventListener('click', () => $('#delImpDlg').close()));
+$('#delImpForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if ($('#delConfirm').value.trim().toUpperCase() !== 'SMAZAT') return;
+  const list = delList();
+  if (!list.length) return;
+  const ids = new Set(list.map((i) => i.id));
+  $('#delGo').disabled = true; $('#delGo').textContent = 'Mažu…';
+  if (await commit((d) => { d.invoices = d.invoices.filter((i) => !ids.has(i.id)); return d; })) {
+    await dropPdfs(list);
+    $('#delImpDlg').close();
+    toast(`Smazáno ${list.length} importovaných faktur.`);
+    render();
+  } else { delRefresh(); }
 });

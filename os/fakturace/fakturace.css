@@ -80,3 +80,7 @@
 .fk-imp-dlg form { display: flex; flex-direction: column; min-height: 0; width: 100%; max-height: inherit; }
 .fk-imp-dlg .dlg-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .fk-imp-dlg .dlg-foot { flex: none; }
+
+.fk-del-dlg { width: min(460px, 96vw); }
+.fk-del-count { font-weight: 700; color: var(--bad-text); }
+.btn.danger-ghost { color: var(--bad-text); border-color: rgba(239, 68, 68, 0.35); }
