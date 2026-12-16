@@ -91,3 +91,22 @@
 @media (max-width: 720px) { .fk-list th { white-space: normal; } .fk-list td.nowrap:first-child { white-space: normal; } }
 .fk-more { display: block; width: 100%; padding: 10px 14px; background: transparent; border: 0; border-top: 1px solid var(--line); color: var(--accent-text); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; text-align: center; }
 .fk-more:hover { background: rgba(255, 255, 255, 0.04); }
+
+/* stejné šířky sloupců ve všech úsecích (Lyvus Marketing, Properties, Manh Duc, Ostatní) */
+.fk-list { table-layout: fixed; width: 100%; }
+.fk-list th:nth-child(1) { width: 19%; }
+.fk-list th:nth-child(2) { width: auto; }
+.fk-list th:nth-child(3) { width: 13%; }
+.fk-list th:nth-child(4) { width: 17%; }
+.fk-list th:nth-child(5) { width: 15%; }
+.fk-list th:nth-child(6) { width: 104px; }
+.fk-list td { overflow: hidden; text-overflow: ellipsis; }
+.fk-list td:nth-child(1) b { display: block; overflow: hidden; text-overflow: ellipsis; }
+.fk-list td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .fk-list th:nth-child(1) { width: 30%; }
+  .fk-list th:nth-child(5) { width: 30%; }
+  .fk-list th:nth-child(6) { width: 50px; }
+  .fk-list td:nth-child(6) { padding-left: 2px; padding-right: 6px; text-overflow: clip; }
+  .fk-list td:nth-child(1) b { white-space: normal; overflow-wrap: anywhere; }
+}
