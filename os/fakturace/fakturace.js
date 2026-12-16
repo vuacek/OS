@@ -60,6 +60,11 @@ const state = {
   draft: null, draftNew: false, autoNumber: true, saveCustomer: true,
 };
 const supById = (id) => state.suppliers.find((s) => s.id === id);
+// „Ostatní faktury“ – importované faktury od jiných vystavitelů (nebo přijaté faktury)
+const OTHER = 'ostatni';
+const isOther = (i) => !supById(i.supplierId);
+const supOpts = (sel, empty) => (empty ? `<option value="">${empty}</option>` : '') + state.suppliers.map((x) => `<option value="${esc(x.id)}" ${x.id === sel ? 'selected' : ''}>${esc(x.name)}</option>`).join('') + `<option value="${OTHER}" ${sel === OTHER ? 'selected' : ''}>Ostatní faktury</option>`;
+const vendorName = (i) => (i.vendor && (i.vendor.name || (i.vendor.ico ? 'IČO ' + i.vendor.ico : ''))) || '';
 
 /* ---------- server ---------- */
 async function apiFetch(url, method, body) {
@@ -160,31 +165,35 @@ function render() {
 
 function renderList() {
   const q = state.search.trim().toLowerCase();
-  const match = (i) => !q || [i.number, i.customer?.name, i.customer?.ico, i.email].some((x) => String(x || '').toLowerCase().includes(q));
+  const match = (i) => !q || [i.number, i.customer?.name, i.customer?.ico, i.email, i.vendor?.name, i.vendor?.ico].some((x) => String(x || '').toLowerCase().includes(q));
   const year = new Date().getFullYear();
   const chips = `<button class="chip ${!state.filter ? 'on' : ''}" data-filter="">Všichni dodavatelé</button>` +
-    state.suppliers.map((s) => `<button class="chip ${state.filter === s.id ? 'on' : ''}" data-filter="${esc(s.id)}">${esc(s.name)} <span class="muted">(${state.invoices.filter((i) => i.supplierId === s.id).length})</span></button>`).join('');
-  const sups = state.filter ? state.suppliers.filter((s) => s.id === state.filter) : state.suppliers;
+    state.suppliers.map((s) => `<button class="chip ${state.filter === s.id ? 'on' : ''}" data-filter="${esc(s.id)}">${esc(s.name)} <span class="muted">(${state.invoices.filter((i) => i.supplierId === s.id).length})</span></button>`).join('') +
+    `<button class="chip ${state.filter === OTHER ? 'on' : ''}" data-filter="${OTHER}">Ostatní faktury <span class="muted">(${state.invoices.filter(isOther).length})</span></button>`;
+  const sups = (state.filter ? state.suppliers.filter((s) => s.id === state.filter) : state.suppliers).slice();
+  if (!state.filter || state.filter === OTHER) sups.push({ id: OTHER, name: 'Ostatní faktury', other: true });
+  const inSec = (s) => (i) => (s.other ? isOther(i) : i.supplierId === s.id);
   const today = iso(new Date());
   const sections = sups.map((s) => {
-    const list = state.invoices.filter((i) => i.supplierId === s.id && match(i)).sort(sortInv);
-    const yearSum = state.invoices.filter((i) => i.supplierId === s.id && String(i.issueDate || '').startsWith(String(year))).reduce((t, i) => t + invTotal(i), 0);
+    const list = state.invoices.filter((i) => inSec(s)(i) && match(i)).sort(sortInv);
+    const yearSum = state.invoices.filter((i) => inSec(s)(i) && String(i.issueDate || '').startsWith(String(year))).reduce((t, i) => t + invTotal(i), 0);
     const rows = list.map((i) => {
       const tot = invTotal(i);
       const overdue = !i.paid && i.dueDate && i.dueDate < today;
       const status = (i.paid ? '<span class="pill ok">zaplaceno</span>' : i.sentAt ? `<span class="pill">odesláno ${czDate(i.sentAt.slice(0, 10))}</span>` : i.imported ? '' : '<span class="pill">uloženo</span>') + (i.imported ? ' <span class="pill">📎 importováno</span>' : '');
       return `<tr class="mrow ${overdue ? 'overdue' : ''}" data-open="${esc(i.id)}">
         <td class="nowrap"><b>${esc(i.number)}</b><small class="sub">${czDate(i.issueDate)}</small></td>
-        <td>${esc(i.customer?.name || '')}<small class="sub">${i.customer?.ico ? 'IČO ' + esc(i.customer.ico) : ''}${i.lang && i.lang !== 'cs' ? ' · ' + i.lang.toUpperCase() : ''}</small></td>
+        <td${s.other ? ' class="vend"' : ''}>${s.other ? `<b>${esc(vendorName(i) || '—')}</b><small class="sub">${i.customer?.name ? 'pro ' + esc(i.customer.name) : ''}</small>` : `${esc(i.customer?.name || '')}<small class="sub">${i.customer?.ico ? 'IČO ' + esc(i.customer.ico) : ''}${i.lang && i.lang !== 'cs' ? ' · ' + i.lang.toUpperCase() : ''}</small>`}</td>
         <td class="nowrap hide-m">${czDate(i.dueDate)}${overdue ? '<small class="sub warn">po splatnosti</small>' : ''}</td>
         <td class="hide-m">${status}</td>
         <td class="num strong nowrap">${kc(tot, i.currency)}</td>
-        <td class="nowrap">${i.imported ? `<button class="btn sm" data-pdf="${esc(i.id)}" title="Stáhnout PDF">⬇ PDF</button>` : `<button class="btn sm" data-dup="${esc(i.id)}" title="Vystavit znovu – kopie s novým číslem a splatností">⧉ Znovu</button>`}</td></tr>`;
+        <td class="nowrap">${i.imported ? `<button class="btn sm" data-pdf="${esc(i.id)}" title="Stáhnout PDF">⬇<span class="hide-m"> PDF</span></button>` : `<button class="btn sm" data-dup="${esc(i.id)}" title="Vystavit znovu – kopie s novým číslem a splatností">⧉<span class="hide-m"> Znovu</span></button>`}</td></tr>`;
     }).join('');
     return `<div class="table-wrap fk-sec"><div class="fk-sec-head"><h3>${esc(s.name)}</h3><span class="muted small">${list.length} faktur · ${year}: ${kc(yearSum)}</span>
-        <button class="btn sm" data-new="${esc(s.id)}">+ Nová faktura</button></div>
-      <table class="htable fk-list"><thead><tr><th>Číslo / vystaveno</th><th>Odběratel</th><th class="hide-m">Splatnost</th><th class="hide-m">Stav</th><th class="num">Částka</th><th></th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="6" class="muted">${q ? 'Nic nenalezeno.' : 'Zatím žádné faktury.'}</td></tr>`}</tbody></table></div>`;
+        ${s.other ? '<button class="btn sm" data-imp="1">⇪ Import PDF</button>' : `<button class="btn sm" data-new="${esc(s.id)}">+ Nová faktura</button>`}</div>
+      ${s.other ? '<p class="muted small fk-sec-note">Faktury od jiných vystavitelů (např. přijaté faktury). Vznikají jen importem PDF.</p>' : ''}
+      <table class="htable fk-list"><thead><tr><th>Číslo / vystaveno</th><th>${s.other ? 'Vystavitel' : 'Odběratel'}</th><th class="hide-m">Splatnost</th><th class="hide-m">Stav</th><th class="num">Částka</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="6" class="muted">${q ? 'Nic nenalezeno.' : s.other ? 'Zatím žádné ostatní faktury.' : 'Zatím žádné faktury.'}</td></tr>`}</tbody></table></div>`;
   }).join('');
   $('#view').innerHTML = `
     <section class="fk-manage"><button class="btn" data-go="suppliers">🏢 Dodavatelé (${state.suppliers.length})</button><button class="btn" data-go="customers">👥 Odběratelé (${state.customers.length})</button><button class="btn" id="impBtn" type="button">⇪ Import PDF faktur</button>${state.invoices.some((i) => i.imported && i.pdf) ? '<button class="btn" id="reparseBtn" type="button" title="Znovu přečíst částky z uložených PDF">↻ Přečíst částky z PDF znovu</button>' : ''}${state.invoices.some((i) => i.imported) ? '<button class="btn danger-ghost" id="delImpBtn" type="button">🗑 Smazat importované</button>' : ''}</section>
@@ -706,16 +715,17 @@ function download(name, content, type) { const a = document.createElement('a'); 
 function exportCsv() {
   const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const head = ['Dodavatel', 'Číslo', 'Vystaveno', 'Splatnost', 'Odběratel', 'IČO odběratele', 'Částka', 'Měna', 'Jazyk', 'Odesláno', 'Zaplaceno'];
-  const rows = state.invoices.slice().sort(sortInv).map((i) => [supById(i.supplierId)?.name, i.number, czDate(i.issueDate), czDate(i.dueDate), i.customer?.name, i.customer?.ico, String(invTotal(i)).replace('.', ','), i.currency, i.lang, i.sentAt ? czDate(i.sentAt.slice(0, 10)) : '', i.paid ? 'ano' : '']);
+  const rows = state.invoices.slice().sort(sortInv).map((i) => [supById(i.supplierId)?.name || ('Ostatní' + (vendorName(i) ? ': ' + vendorName(i) : '')), i.number, czDate(i.issueDate), czDate(i.dueDate), i.customer?.name, i.customer?.ico, String(invTotal(i)).replace('.', ','), i.currency, i.lang, i.sentAt ? czDate(i.sentAt.slice(0, 10)) : '', i.paid ? 'ano' : '']);
   download(`faktury-${iso(new Date())}.csv`, '\ufeff' + [head, ...rows].map((r) => r.map(cell).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 
-$('#newBtn').onclick = () => startNew(state.filter);
+$('#newBtn').onclick = () => startNew(state.filter === OTHER ? '' : state.filter);
 $('#view').addEventListener('click', (e) => {
   if (state.view !== 'list') return;
   const go = e.target.closest('[data-go]'); if (go) { state.view = go.dataset.go; render(); return; }
   const f = e.target.closest('[data-filter]'); if (f) { state.filter = f.dataset.filter; render(); return; }
   const n = e.target.closest('[data-new]'); if (n) { startNew(n.dataset.new); return; }
+  if (e.target.closest('[data-imp]')) { $('#impFile').click(); return; }
   const dp = e.target.closest('[data-dup]'); if (dp) { duplicateInvoice(dp.dataset.dup); return; }
   const pd = e.target.closest('[data-pdf]'); if (pd) { downloadImported(pd.dataset.pdf); return; }
   const o = e.target.closest('[data-open]'); if (o) { const inv = state.invoices.find((x) => x.id === o.dataset.open); if (inv && inv.imported) openImported(inv.id); else openInvoice(o.dataset.open); }
@@ -766,8 +776,10 @@ $('#impFile').addEventListener('change', async (e) => {
       if (r.status === 401) { showLogin('bad'); return; }
       if (!r.ok) { impState.rows.push({ name: f.name, error: j.message || `HTTP ${r.status}` }); continue; }
       const p = j.parsed || {};
-      impState.rows.push({ name: f.name, pdf: j.pdf, readable: j.readable, how: p.supplierHow, asCustomer: p.asCustomer,
-        supplierId: p.asCustomer ? '' : (p.supplierId || ''), number: p.number || '', vs: p.vs || '', issueDate: p.issueDate || '', taxDate: p.taxDate || p.issueDate || '',
+      const other = p.asCustomer || !p.supplierId;
+      impState.rows.push({ name: f.name, pdf: j.pdf, readable: j.readable, how: other ? (p.asCustomer ? 'Lyvus je odběratel → Ostatní' : 'jiný vystavitel → Ostatní') : p.supplierHow, asCustomer: false,
+        vendor: { name: p.issuer?.name || '', ico: p.issuer?.ico || '', dic: p.issuer?.dic || '' },
+        supplierId: other ? OTHER : p.supplierId, number: p.number || '', vs: p.vs || '', issueDate: p.issueDate || '', taxDate: p.taxDate || p.issueDate || '',
         dueDate: p.dueDate || '', total: p.total || 0, currency: p.currency || 'CZK', customer: { name: p.customer?.name || '', ico: p.customer?.ico || '', dic: p.customer?.dic || '' } });
     } catch (err) { impState.rows.push({ name: f.name, error: err.message }); }
   }
@@ -779,18 +791,19 @@ function impWarn(r) {
   if (!r.readable) w.push('PDF nejde přečíst (sken) – vyplňte údaje ručně');
   if (r.asCustomer) w.push('Lyvus je na faktuře jako odběratel – nejde o přijatou fakturu?');
   if (!r.supplierId) w.push('Vyberte dodavatele');
-  if (r.supplierId && r.number && state.invoices.some((i) => i.supplierId === r.supplierId && i.number === r.number)) w.push(`Faktura ${r.number} u tohoto dodavatele už existuje`);
+  if (r.supplierId && r.number && state.invoices.some((i) => i.supplierId === r.supplierId && i.number === r.number && (r.supplierId !== OTHER || (i.vendor?.ico || '') === (r.vendor?.ico || '')))) w.push(`Faktura ${r.number} u tohoto dodavatele už existuje`);
   return w;
 }
 function renderImport() {
-  const opts = (sel) => `<option value="">— vyberte dodavatele —</option>` + state.suppliers.map((x) => `<option value="${esc(x.id)}" ${x.id === sel ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+  const opts = (sel) => supOpts(sel, '— vyberte dodavatele —');
   $('#impRows').innerHTML = impState.rows.map((r, i) => {
     if (r.error) return `<div class="fk-imp-row bad"><b>📄 ${esc(r.name)}</b><div class="warn">${esc(r.error)}</div></div>`;
     const w = impWarn(r);
     return `<div class="fk-imp-row ${w.length ? 'warnrow' : ''}" data-i="${i}">
-      <div class="fk-imp-file">📄 <b>${esc(r.name)}</b>${r.how && r.supplierId ? ` <span class="muted small">· dodavatel rozpoznán ${esc(r.how)}</span>` : ''}</div>
+      <div class="fk-imp-file">📄 <b>${esc(r.name)}</b>${r.how && r.supplierId ? ` <span class="muted small">· ${r.supplierId === OTHER ? '' : 'dodavatel rozpoznán '}${esc(r.how)}</span>` : ''}</div>
       <div class="fk-grid">
         <label class="stack span3">Dodavatel (kdo fakturu vydal)<select data-f="supplierId">${opts(r.supplierId)}</select></label>
+        ${r.supplierId === OTHER ? `<label class="stack span2">Vystavitel (od koho)<input data-f="vendor.name" value="${esc(r.vendor.name)}"></label><label class="stack">IČO vystavitele<input data-f="vendor.ico" value="${esc(r.vendor.ico)}" inputmode="numeric"></label>` : ''}
         <label class="stack">Číslo faktury<input data-f="number" value="${esc(r.number)}"></label>
         <label class="stack">Vystaveno<input type="date" data-f="issueDate" value="${esc(r.issueDate)}"></label>
         <label class="stack">Splatnost<input type="date" data-f="dueDate" value="${esc(r.dueDate)}"></label>
@@ -812,6 +825,7 @@ $('#impRows').addEventListener('change', (e) => {
   const r = impState.rows[Number(row.dataset.i)];
   const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
   if (f.startsWith('customer.')) r.customer[f.slice(9)] = v;
+  else if (f.startsWith('vendor.')) r.vendor[f.slice(7)] = v;
   else if (f === 'total') r.total = parseNum(v) || 0;
   else r[f] = v;
   if (f === 'supplierId') r.asCustomer = false;
@@ -834,6 +848,7 @@ $('#impForm').addEventListener('submit', async (e) => {
     issueDate: r.issueDate || iso(new Date()), taxDate: r.taxDate || r.issueDate || '', dueDate: r.dueDate || '',
     customer: { name: r.customer.name, ico: r.customer.ico, dic: r.customer.dic || '', street: '', zip: '', city: '', country: '' }, customerId: '', email: '',
     items: [{ desc: 'Importovaná faktura (PDF)', qty: 1, unit: '', price: Number(r.total) || 0, vat: 0 }], note: '', issuer: '',
+    ...(r.supplierId === OTHER ? { vendor: { name: r.vendor.name.trim(), ico: r.vendor.ico.trim(), dic: r.vendor.dic || '' } } : {}),
     imported: true, pdf: r.pdf, createdAt: now, updatedAt: now,
   }));
   if (await commit((d) => { d.invoices.push(...recs); return d; })) {
@@ -854,7 +869,9 @@ function openImported(id) {
   $('#impViewTitle').textContent = `Faktura ${i.number}`;
   const tot = i.items && i.items[0] ? i.items[0].price : 0;
   $('#impViewBody').innerHTML = `<div class="fk-grid">
-    <label class="stack span3">Dodavatel<select name="supplierId">${state.suppliers.map((x) => `<option value="${esc(x.id)}" ${x.id === i.supplierId ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+    <label class="stack span3">Dodavatel<select name="supplierId">${supOpts(isOther(i) ? OTHER : i.supplierId)}</select></label>
+    <label class="stack span2">Vystavitel (u ostatních)<input name="vname" value="${esc(i.vendor?.name || '')}"></label>
+    <label class="stack">IČO vystavitele<input name="vico" value="${esc(i.vendor?.ico || '')}" inputmode="numeric"></label>
     <label class="stack">Číslo faktury<input name="number" value="${esc(i.number)}"></label>
     <label class="stack">Vystaveno<input type="date" name="issueDate" value="${esc(i.issueDate)}"></label>
     <label class="stack">Splatnost<input type="date" name="dueDate" value="${esc(i.dueDate)}"></label>
@@ -884,6 +901,7 @@ $('#impViewForm').addEventListener('submit', async (e) => {
     if (i) {
       Object.assign(i, { supplierId: f.supplierId.value, number: f.number.value.trim(), issueDate: f.issueDate.value, dueDate: f.dueDate.value, currency: f.currency.value, paid: f.paid.checked, updatedAt: new Date().toISOString() });
       i.customer = { ...(i.customer || {}), name: f.cname.value.trim(), ico: f.cico.value.trim() };
+      if (i.supplierId === OTHER) i.vendor = { ...(i.vendor || {}), name: f.vname.value.trim(), ico: f.vico.value.trim() }; else delete i.vendor;
       i.items = [{ desc: 'Importovaná faktura (PDF)', qty: 1, unit: '', price: parseNum(f.total.value) || 0, vat: 0 }];
     }
     return d;
@@ -934,7 +952,7 @@ document.addEventListener('click', async (e) => {
 /* hromadné smazání importovaných faktur – potvrzení napsáním „SMAZAT“ */
 const delList = () => {
   const sc = $('#delScope').value;
-  return state.invoices.filter((i) => i.imported && (sc === '*' || i.supplierId === sc));
+  return state.invoices.filter((i) => i.imported && (sc === '*' || (sc === OTHER ? isOther(i) : i.supplierId === sc)));
 };
 function delRefresh() {
   const n = delList().length;
@@ -944,8 +962,8 @@ function delRefresh() {
 }
 document.addEventListener('click', (e) => {
   if (!e.target.closest('#delImpBtn')) return;
-  const cnt = (id) => state.invoices.filter((i) => i.imported && (id === '*' || i.supplierId === id)).length;
-  $('#delScope').innerHTML = `<option value="*">Všichni dodavatelé (${cnt('*')})</option>` + state.suppliers.filter((x) => cnt(x.id)).map((x) => `<option value="${esc(x.id)}">${esc(x.name)} (${cnt(x.id)})</option>`).join('');
+  const cnt = (id) => state.invoices.filter((i) => i.imported && (id === '*' || (id === OTHER ? isOther(i) : i.supplierId === id))).length;
+  $('#delScope').innerHTML = `<option value="*">Všichni dodavatelé (${cnt('*')})</option>` + state.suppliers.filter((x) => cnt(x.id)).map((x) => `<option value="${esc(x.id)}">${esc(x.name)} (${cnt(x.id)})</option>`).join('') + (cnt(OTHER) ? `<option value="${OTHER}">Ostatní faktury (${cnt(OTHER)})</option>` : '');
   $('#delConfirm').value = '';
   delRefresh();
   $('#delImpDlg').showModal();
